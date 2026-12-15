@@ -63,11 +63,11 @@ export const SDG_TRACKS = [
     title: 'Healthcare & Clinical Access',
     subtitle: 'Preventive Diagnostics & Rural Care Delivery',
     summary:
-      'Digital health platforms and clinical decision tools that expand early disease screening, rural triage, and continuous patient adherence.',
+      'Preventive diagnostics, rural triage, and continuous patient care.',
     prompts: [
-      'AI-assisted rural symptom triage and primary-to-tertiary referral routing',
-      'Low-bandwidth maternal, pediatric, and chronic medication adherence systems',
-      'Accessible mental well-being early-risk screening and support tools',
+      'AI-assisted rural symptom triage and referral routing',
+      'Low-bandwidth maternal and chronic care adherence tools',
+      'Accessible early-risk mental health screening apps',
     ],
     evaluation:
       'Clinical safety guardrails, offline-first reliability, and inclusive patient usability.',
@@ -84,11 +84,11 @@ export const SDG_TRACKS = [
     title: 'Equitable Education & Skill Pathways',
     subtitle: 'Adaptive Learning & Practical Employability',
     summary:
-      'Inclusive learning environments bridging regional language gaps, virtual laboratory access, and verified industry skill pathways.',
+      'Regional-language STEM sandboxes and inclusive skill-building platforms.',
     prompts: [
-      'Vernacular interactive STEM and programming sandboxes for underserved learners',
-      'Assistive learning interfaces for visually impaired and neurodiverse students',
-      'Automated skill-gap diagnostics paired with project-verified portfolios',
+      'Vernacular STEM and coding sandboxes for learners',
+      'Assistive interfaces for visually impaired and neurodiverse students',
+      'Skill-gap diagnostics paired with verified project portfolios',
     ],
     evaluation:
       'Pedagogical clarity, multilingual accessibility, and lightweight device performance.',
@@ -105,11 +105,11 @@ export const SDG_TRACKS = [
     title: 'Clean Energy & Climate Resilience',
     subtitle: 'Microgrid Intelligence & Hazard Readiness',
     summary:
-      'Predictive software and control systems accelerating renewable energy adoption, grid stability, and hyperlocal climate adaptation.',
+      'Solar microgrid forecasting and hyperlocal climate risk alerts.',
     prompts: [
-      'Campus and community solar microgrid load-forecasting and peak balancing',
-      'Hyperlocal heatwave, flood, and air-quality early-warning alert networks',
-      'Automated carbon footprint auditing for regional manufacturing and logistics',
+      'Campus solar microgrid load-forecasting and peak balancing',
+      'Hyperlocal heatwave, flood, and air-quality alert networks',
+      'Carbon footprint auditing for regional logistics and plants',
     ],
     evaluation:
       'Forecasting accuracy, live telemetry integration, and measurable emission reduction.',
@@ -126,11 +126,11 @@ export const SDG_TRACKS = [
     title: 'Clean Water & Sustainable Agritech',
     subtitle: 'Precision Irrigation & Food Supply Security',
     summary:
-      'Resource-efficient water quality monitoring, groundwater protection, and post-harvest supply tools for resilient agriculture.',
+      'Water-quality analytics, groundwater alerts, and farm supply tracking.',
     prompts: [
-      'Real-time groundwater depletion alerts and precision drip-irrigation scheduling',
-      'Water contamination detection and municipal distribution leak analytics',
-      'Cold-chain spoilage prevention and direct farm-to-market price transparency',
+      'Groundwater depletion alerts and drip-irrigation scheduling',
+      'Water contamination detection and distribution leak analytics',
+      'Cold-chain spoilage prevention and farm-to-market price transparency',
     ],
     evaluation:
       'Field deployability, water/crop resource savings, and farmer usability.',
@@ -147,11 +147,11 @@ export const SDG_TRACKS = [
     title: 'Resilient Industry & Civic Infrastructure',
     subtitle: 'Interoperable Public Systems & Predictive Maintenance',
     summary:
-      'Dependable digital public infrastructure, fault-tolerant utility monitoring, and open data exchange protocols.',
+      'Predictive utility maintenance and interoperable civic data workflows.',
     prompts: [
-      'Predictive fault detection for public transit fleets and power utilities',
-      'Consent-driven civic data interoperability and citizen service workflows',
-      'Digital twin and supply-chain disruption resilience for small enterprises',
+      'Predictive fault detection for transit fleets and power grids',
+      'Consent-driven civic data exchange and citizen service workflows',
+      'Supply-chain disruption resilience for small regional enterprises',
     ],
     evaluation:
       'System architecture robustness, API standards compliance, and security.',
@@ -168,11 +168,11 @@ export const SDG_TRACKS = [
     title: 'Sustainable Cities & Circular Economy',
     subtitle: 'Zero-Waste Urban Loops & Smart Mobility',
     summary:
-      'Circular resource systems improving municipal waste recovery, low-emission urban transit, and sustainable material lifecycles.',
+      'Smart waste sorting, urban transit loops, and circular material tracking.',
     prompts: [
-      'Computer-vision waste sorting and dynamic municipal collection routing',
-      'First-and-last-mile public transit optimization and commuter safety mapping',
-      'Industrial byproduct exchange and circular packaging lifecycle trackers',
+      'Vision-based waste sorting and municipal collection routing',
+      'First-and-last-mile public transit and commuter safety mapping',
+      'Industrial byproduct exchange and packaging lifecycle trackers',
     ],
     evaluation:
       'Circularity impact, urban scalability, and operational cost reduction.',
@@ -189,11 +189,11 @@ export const SDG_TRACKS = [
     title: 'Inclusive Livelihoods & Transparent Institutions',
     subtitle: 'Worker Protection, Fair Access & Civic Trust',
     summary:
-      'Digital tools that strengthen workplace safety, micro-enterprise credit access, and verifiable public accountability.',
+      'Worker safety credentials, fair credit, and civic accountability tools.',
     prompts: [
-      'Multilingual gig-worker wage, safety, and skill-credential verification',
-      'Tamper-evident public procurement and community grievance tracking',
-      'Accessible legal-aid and government scheme eligibility navigation',
+      'Multilingual gig-worker wage, safety, and skill verification',
+      'Tamper-evident public procurement and grievance tracking',
+      'Accessible legal-aid and public scheme eligibility navigation',
     ],
     evaluation:
       'Auditability, user trust, and barrier-free access across literacy levels.',
@@ -211,11 +211,11 @@ export const SDG_TRACKS = [
     title: 'Open Cross-SDG Social Innovation',
     subtitle: 'Multi-Goal Engineering for Measurable Impact',
     summary:
-      'An open track for original full-stack or hardware-software prototypes addressing any measurable UN Sustainable Development Goal target.',
+      'Original software prototypes tackling any measurable UN SDG target.',
     prompts: [
-      'Biodiversity, forest-fire, or coastal ecosystem monitoring systems',
-      'Women\u2019s safety, financial inclusion, and community health networks',
-      'Original cross-cutting solutions tackling poverty alleviation and disaster relief',
+      'Biodiversity, forest-fire, or coastal monitoring software',
+      'Safety, financial inclusion, and community health networks',
+      'Cross-cutting software tools for poverty and disaster relief',
     ],
     evaluation:
       'Problem originality, working prototype completeness, and clear UN SDG target mapping.',
@@ -232,8 +232,7 @@ export const TIMELINE_EVENTS = [
     phase: 'REGISTRATION',
     accent: 'gold',
     title: 'Registrations Open on Unstop',
-    details:
-      'Form a squad of 2 to 4 engineering students, select one of the eight UN SDG innovation tracks, and complete your online team enrollment.',
+    details: 'Register a 2\u20134 student squad under any UN SDG track.',
     spec1Label: 'TEAM SIZE',
     spec1Value: '2\u20134 Students',
     spec2Label: 'ROUND 1 FEE',
@@ -247,8 +246,7 @@ export const TIMELINE_EVENTS = [
     phase: 'RESOURCES',
     accent: 'gold',
     title: 'Official Pitch Deck Template',
-    details:
-      'Download the standardized Algo15 presentation template outlining problem validation, technical architecture, and measurable SDG impact.',
+    details: 'Download the standardized Round 1 presentation deck template.',
     spec1Label: 'DELIVERABLE',
     spec1Value: 'Official PPT Format',
     spec2Label: 'ACCESS',
@@ -262,8 +260,7 @@ export const TIMELINE_EVENTS = [
     phase: 'DEADLINE',
     accent: 'gold',
     title: 'Registration & Track Lock',
-    details:
-      'Final cutoff to finalize your 2\u20134 member roster, complete fee payment, and lock your chosen SDG problem statement before Round 1 begins.',
+    details: 'Finalize 2\u20134 member roster, \u20b9150 fee, and track lock.',
     spec1Label: 'CUTOFF TIME',
     spec1Value: '11:59 PM IST',
     spec2Label: 'STATUS',
@@ -277,8 +274,7 @@ export const TIMELINE_EVENTS = [
     phase: 'ROUND 01 \u2022 ONLINE',
     accent: 'gold',
     title: 'Online Prototype & Deck Sprint',
-    details:
-      'Submit your completed SDG pitch deck (PPT), working software prototype, source repository link, and demo walkthrough video remotely.',
+    details: 'Submit PPT, working MVP, source repo, and demo video online.',
     spec1Label: 'SUBMISSION',
     spec1Value: 'PPT + MVP + Video',
     spec2Label: 'MODE',
@@ -292,8 +288,7 @@ export const TIMELINE_EVENTS = [
     phase: 'SELECTION',
     accent: 'blue',
     title: 'Finalist Shortlist Announcement',
-    details:
-      'Jury evaluation results are published. Top-scoring squads receive official invitations and qualify for the on-campus grand finale.',
+    details: 'Jury shortlist published; finalists advance at \u20b90 fee.',
     spec1Label: 'EVALUATION',
     spec1Value: 'Merit Jury Review',
     spec2Label: 'FINALE FEE',
@@ -307,8 +302,7 @@ export const TIMELINE_EVENTS = [
     phase: 'ROUND 02 \u2022 DAY 01',
     accent: 'blue',
     title: '24-Hour On-Campus Kickoff',
-    details:
-      'Shortlisted finalist teams report on campus at KPRIET, Coimbatore for the opening briefing and launch of the 24-hour non-stop build.',
+    details: 'Shortlisted squads check in at KPRIET, Coimbatore to build.',
     spec1Label: 'VENUE',
     spec1Value: 'KPRIET, Coimbatore',
     spec2Label: 'DURATION',
@@ -322,8 +316,7 @@ export const TIMELINE_EVENTS = [
     phase: 'MENTORSHIP',
     accent: 'blue',
     title: 'Overnight Build & Checkpoints',
-    details:
-      'Code, test, and refine your working solution across the night with scheduled technical and product reviews from faculty and industry mentors.',
+    details: 'Overnight software sprint with live mentor reviews.',
     spec1Label: 'REVIEWS',
     spec1Value: 'Live Mentor Audits',
     spec2Label: 'REQUIREMENT',
@@ -337,8 +330,7 @@ export const TIMELINE_EVENTS = [
     phase: 'CHAMPIONSHIP',
     accent: 'gold',
     title: 'Final Jury Pitch & \u20b930,000 Awards',
-    details:
-      'Demonstrate your finished live prototype before the final judging panel, followed by merit honors and the \u20b930,000 cash prize ceremony.',
+    details: 'Live demo pitch to the jury and \u20b930,000 cash awards.',
     spec1Label: 'PRIZE POOL',
     spec1Value: '\u20b930,000 Cash',
     spec2Label: 'VENUE',
@@ -382,8 +374,8 @@ export const ROUND1_CRITERIA = [
     weight: 'REQUIRED',
     title: 'Complete Required Submissions',
     summary:
-      'Every team must submit all four mandatory Round 1 deliverables\u2014official pitch deck (PPT), working MVP prototype, source code repository, and demo walkthrough video.',
-    note: 'Incomplete entries are filtered prior to scoring.',
+      'Submit official PPT, working MVP, repo link, and short demo video.',
+    note: 'Incomplete entries are filtered before scoring.',
   },
   {
     num: '02',
@@ -391,8 +383,8 @@ export const ROUND1_CRITERIA = [
     weight: '15%',
     title: 'Problem Relevance to SDG Theme',
     summary:
-      "How accurately the chosen problem statement reflects a genuine, pressing challenge within the team's selected Algo15 UN SDG innovation track.",
-    note: 'Grounded in clear domain context.',
+      'Clear alignment with a genuine challenge inside your chosen SDG track.',
+    note: 'Grounded in real domain context.',
   },
   {
     num: '03',
@@ -400,7 +392,7 @@ export const ROUND1_CRITERIA = [
     weight: '20%',
     title: 'Solution Relevance to Problem',
     summary:
-      'How directly and practically the proposed system solves the actual root cause of the stated problem rather than offering generic or tangential features.',
+      'Directly addresses the root problem with focused software features.',
     note: 'Clear problem-to-feature traceability.',
   },
   {
@@ -409,8 +401,8 @@ export const ROUND1_CRITERIA = [
     weight: '20%',
     title: 'Efficiency of the Solution',
     summary:
-      'Algorithmic efficiency, low-latency responsiveness, clean system architecture, and sensible compute or bandwidth footprint for real-world deployment.',
-    note: 'Optimized resource and runtime design.',
+      'Clean architecture, responsive execution, and sensible compute use.',
+    note: 'Optimized runtime and data design.',
   },
   {
     num: '05',
@@ -418,8 +410,8 @@ export const ROUND1_CRITERIA = [
     weight: '15%',
     title: 'UN SDG Target Mapping',
     summary:
-      'Explicit mapping of solution outcomes to measurable UN Sustainable Development Goal targets with realistic social, environmental, or economic impact metrics.',
-    note: 'Quantifiable sustainability outcomes.',
+      'Measurable outcomes mapped cleanly to UN Sustainable Development Goals.',
+    note: 'Quantifiable sustainability impact.',
   },
   {
     num: '06',
@@ -427,8 +419,8 @@ export const ROUND1_CRITERIA = [
     weight: '15%',
     title: 'Working Prototype & Demo Proof',
     summary:
-      'Functional end-to-end execution demonstrated in the live walkthrough video and verifiable repository commits\u2014slide-only concepts do not qualify.',
-    note: 'Code-backed working MVP required.',
+      'Live working MVP shown in the demo video and repo commits.',
+    note: 'Code-backed software required.',
   },
   {
     num: '07',
@@ -436,8 +428,8 @@ export const ROUND1_CRITERIA = [
     weight: '10%',
     title: 'Innovation & Technical Novelty',
     summary:
-      'Originality of the engineering approach, thoughtful integration of algorithms or data workflows, and clear differentiation from existing off-the-shelf tools.',
-    note: 'Creative problem-solving depth.',
+      'Original engineering depth beyond generic templates or wrappers.',
+    note: 'Thoughtful technical differentiation.',
   },
   {
     num: '08',
@@ -445,8 +437,8 @@ export const ROUND1_CRITERIA = [
     weight: '05%',
     title: 'Usability & Practical Feasibility',
     summary:
-      'Intuitive user workflow, accessibility across target user groups, and realistic path for field adoption by communities, institutions, or civic agencies.',
-    note: 'Ready for real-world users.',
+      'Accessible interface built for realistic field or community adoption.',
+    note: 'Ready for target users.',
   },
 ];
 
@@ -456,72 +448,70 @@ export const FAQ_ITEMS = [
     category: 'ELIGIBILITY',
     filterGroup: 'ELIGIBILITY & FEES',
     question:
-      'Who is eligible to participate in Algo15, and what is the required team size?',
+      'Who is eligible to participate in Algo15, and what is the team size?',
     answer:
-      'All undergraduate engineering students from any recognized college or university are eligible. Each squad must consist of 2 to 4 student builders. Inter-specialization teams are welcome, and every member must be registered under a single team entry on Unstop before February 12, 2027.',
+      'Any undergraduate engineering team of 2 to 4 builders may participate. Register together on Unstop before February 12, 2027.',
   },
   {
     num: '02',
     category: 'FEES',
     filterGroup: 'ELIGIBILITY & FEES',
     question:
-      'What is the registration fee, and is there any separate charge for the campus finale?',
+      'What is the registration fee, and does Round 2 cost extra?',
     answer:
-      'Round 1 carries a registration fee of \u20b9150 per participant, payable during team enrollment on Unstop. Squads shortlisted for the Round 2 24-hour on-campus grand finale at KPRIET, Coimbatore advance at zero additional fee (\u20b90).',
+      'Round 1 costs \u20b9150 per participant on Unstop. Round 2 is completely free (\u20b90) for shortlisted finalists.',
   },
   {
     num: '03',
     category: 'ROUND 01',
     filterGroup: 'ROUND 01 ONLINE',
-    defaultOpen: true,
-    question: 'How does Round 1 work, and what deliverables must our team submit?',
+    question: 'How does Round 1 work, and what deliverables are required?',
     answer:
-      'Round 1 takes place 100% online on February 13\u201314, 2027. Every team must submit four mandatory deliverables: the official Algo15 pitch deck (PPT), a functional working MVP prototype, your source code repository link, and a short demo walkthrough video. Slide-only submissions without a working prototype will not qualify.',
+      'Round 1 runs online on February 13\u201314, 2027. Submit the official PPT, working MVP, source repo link, and a short demo video.',
   },
   {
     num: '04',
     category: 'THEMES',
     filterGroup: 'ROUND 01 ONLINE',
     question:
-      'Can we build across multiple UN Sustainable Development Goals or bring our own problem statement?',
+      'Can we address multiple UN SDGs or pitch an original problem?',
     answer:
-      'Yes. You may select any of the seven dedicated UN SDG tracks or enter Track 08 (Open Cross-SDG Social Innovation) to propose an original engineering solution mapped to measurable UN SDG targets. All problem statements must clearly demonstrate relevance to the chosen track and real-world impact.',
+      'Yes. Choose any of the 7 SDG tracks or Track 08 (Open Cross-SDG) to map your software prototype to measurable UN SDG targets.',
   },
   {
     num: '05',
     category: 'ROUND 02',
     filterGroup: 'ROUND 02 FINALE',
-    defaultOpen: true,
     question:
-      'When and where is the Round 2 Grand Finale held, and how will judging work?',
+      'When and where is the Round 2 Grand Finale held?',
     answer:
-      'Shortlisted teams from Round 1 (announced February 18, 2027) will compete in a continuous 24-hour on-campus build on February 25\u201326, 2027 at KPRIET, Coimbatore. High-speed Wi-Fi, continuous power supply, and full food & refreshments are provided on campus, and the detailed Round 2 evaluation rubric and schedule will be shared directly with shortlisted squads.',
+      'Shortlisted squads compete in a 24-hour sprint on February 25\u201326, 2027 at KPRIET, Coimbatore. Wi-Fi, power, food & refreshments are provided; the Round 2 rubric is shared with qualifiers.',
   },
   {
     num: '06',
     category: 'BUILD RULES',
     filterGroup: 'ROUND 01 ONLINE',
     question:
-      'Are open-source libraries, APIs, and AI tools permitted during the hackathon?',
+      'Are open-source libraries, APIs, and AI tools allowed?',
     answer:
-      'Yes. Teams may use open-source frameworks, public datasets, cloud APIs, and AI developer tools to accelerate engineering, provided your core solution architecture and prototype are built by your team for Algo15 and all external dependencies are transparently documented in your repository and pitch.',
+      'Yes. Open-source tools, public APIs, and AI assistants are allowed when core architecture is built by your team and documented.',
   },
   {
     num: '07',
     category: 'FINALE PREP',
     filterGroup: 'ROUND 02 FINALE',
     question:
-      'What should shortlisted finalists bring to KPRIET for the 24-hour on-campus sprint?',
+      'What should shortlisted finalists bring to KPRIET?',
     answer:
-      'All Round 2 finalists must bring their own laptops, chargers, and valid college student ID cards for campus check-in on February 25, 2027. High-speed Wi-Fi, dedicated power supply, and food & refreshments are provided throughout the 24-hour on-campus finale at KPRIET, Coimbatore.',
+      'Bring laptops, chargers, and college ID cards. High-speed Wi-Fi, continuous power supply, and full food & refreshments are provided on campus.',
   },
   {
     num: '08',
     category: 'AWARDS',
     filterGroup: 'ROUND 02 FINALE',
-    question: 'What prizes and certificates do participants receive?',
+    question: 'What prizes and certificates are awarded?',
     answer:
-      'Top-performing finalist teams share the \u20b930,000 cash prize pool and merit honors at the closing ceremony. Every team that submits a valid Round 1 entry receives official participation certification, and all Round 2 finalists receive on-campus finalist credentials from the Department of CSE, KPRIET.',
+      'Top finalists share the \u20b930,000 cash prize pool. All valid Round 1 squads earn participation certificates and finalists receive CSE, KPRIET credentials.',
   },
 ];
 

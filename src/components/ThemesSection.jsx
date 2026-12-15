@@ -9,6 +9,10 @@ import {
   observeResize,
 } from '../utils/canvasLifecycle';
 import { expDamp, getPerfProfile, getWebglDpr } from '../utils/perfProfile';
+import {
+  isProgrammaticScrollBypassed,
+  setProgrammaticScrollBypass,
+} from '../utils/scrollBypass';
 
 function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
   const words = text.split(' ');
@@ -63,12 +67,18 @@ export default function ThemesSection() {
   const mountRef = useRef(null);
   const cursorPillRef = useRef(null);
   const activeTrackRef = useRef(0);
+  const modalOpenRef = useRef(false);
 
-  const [viewMode, setViewMode] = useState('gallery');
+  const [viewMode, setViewMode] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768
+      ? 'list'
+      : 'gallery'
+  );
   const [galleryNear, setGalleryNear] = useState(false);
   const [contextLost, setContextLost] = useState(false);
 
   function switchViewMode(nextMode) {
+    setProgrammaticScrollBypass(700);
     setViewMode(nextMode);
     if (nextMode === 'gallery') {
       setGalleryNear(true);
@@ -77,7 +87,7 @@ export default function ThemesSection() {
       const topY =
         sectionRef.current.getBoundingClientRect().top +
         (window.scrollY || window.pageYOffset || 0);
-      window.scrollTo({ top: Math.max(0, topY), behavior: 'auto' });
+      window.scrollTo({ top: Math.max(0, topY), behavior: 'instant' });
     }
   }
 
@@ -96,10 +106,12 @@ export default function ThemesSection() {
 
   // Lock background page scroll while Track Brief modal is open
   useEffect(() => {
+    modalOpenRef.current = modalTrackId !== null;
     if (modalTrackId === null) return undefined;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
+      modalOpenRef.current = false;
       document.body.style.overflow = prevOverflow;
     };
   }, [modalTrackId]);
@@ -172,6 +184,16 @@ export default function ThemesSection() {
     const STEP = (2 * Math.PI) / 28;
     const START_TH = 0.16;
     const END_TH = -7 * STEP + 0.08;
+    const TH_SPAN = END_TH - START_TH;
+    function clamp01(v) {
+      return Math.max(0, Math.min(1, v));
+    }
+    function thToProgress(th) {
+      return clamp01((th - START_TH) / TH_SPAN);
+    }
+    function progressToTh(p) {
+      return START_TH + clamp01(p) * TH_SPAN;
+    }
     function clampTh(th) {
       return Math.max(END_TH, Math.min(START_TH, th));
     }
@@ -662,6 +684,7 @@ export default function ThemesSection() {
       );
     }
     syncSectionScrollBounds();
+    const stopBodyResize = observeResize(document.body, syncSectionScrollBounds);
 
     function computeScrollTh() {
       if (reduced) return START_TH;
@@ -670,12 +693,17 @@ export default function ThemesSection() {
         0,
         Math.min(1, (sy - cachedSectionTop) / cachedSectionTravel)
       );
-      return START_TH + progress * (END_TH - START_TH);
+      return START_TH + progress * TH_SPAN;
     }
 
     const walkPose = getWalkPose();
     let scrollTh = computeScrollTh();
     let dragTh = 0;
+    let wheelGating = false;
+    let lastSyncedSy = -1;
+    let lastExternalSy = window.scrollY || window.pageYOffset || 0;
+    let endSettledAt = 0;
+    let startSettledAt = 0;
     let camState = {
       th: scrollTh,
       r: walkPose.r,
@@ -813,14 +841,20 @@ export default function ThemesSection() {
         : activeTrackRef.current;
       const nextIdx = Math.max(0, Math.min(7, currentIdx + dir));
       const desiredTh = clampTh(
-        -nextIdx * STEP + (nextIdx === 0 ? 0.16 : 0.1)
+        -nextIdx * STEP + (nextIdx === 0 ? 0.16 : 0.08)
       );
       if (focusState) {
         exitFocus(desiredTh);
       } else {
-        scrollTh = computeScrollTh();
-        dragTh = desiredTh - scrollTh;
         targetTh = desiredTh;
+        dragTh = 0;
+        wheelGating = true;
+        endSettledAt = 0;
+        startSettledAt = 0;
+        const p = thToProgress(desiredTh);
+        const targetSy = cachedSectionTop + p * cachedSectionTravel;
+        lastSyncedSy = targetSy;
+        window.scrollTo({ top: targetSy, behavior: 'instant' });
       }
     }
 
@@ -845,10 +879,24 @@ export default function ThemesSection() {
     }
 
     function onPageScroll() {
+      const sy = window.scrollY || window.pageYOffset || 0;
+      if (Math.abs(sy - lastSyncedSy) < 1.5) return;
+      const jumpDist = Math.abs(sy - lastExternalSy);
+      lastExternalSy = sy;
+      syncSectionScrollBounds();
+      wheelGating = false;
+      endSettledAt = 0;
+      startSettledAt = 0;
       if (focusState) return;
       scrollTh = computeScrollTh();
       targetTh = clampTh(scrollTh + dragTh);
       dragTh = targetTh - scrollTh;
+      if (
+        isProgrammaticScrollBypassed() ||
+        jumpDist > Math.max(420, window.innerHeight * 0.7)
+      ) {
+        camState.th = targetTh;
+      }
     }
     window.addEventListener('scroll', onPageScroll, { passive: true });
 
@@ -928,14 +976,217 @@ export default function ThemesSection() {
       setHoveringPlaque(false);
     }
 
-    function onWheel(ev) {
-      if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) && Math.abs(ev.deltaX) > 2) {
+    function applyGatedProgressDelta(deltaPx) {
+      if (focusState) {
+        exitFocus(camState.th);
+      }
+      wheelGating = true;
+      const curTgtP = thToProgress(targetTh);
+      const stepP = Math.max(-0.064, Math.min(0.064, deltaPx / 2200));
+      const nextTgtP = clamp01(curTgtP + stepP);
+      if (stepP > 0) startSettledAt = 0;
+      if (stepP < 0) endSettledAt = 0;
+      dragTh *= 0.55;
+      targetTh = progressToTh(nextTgtP);
+    }
+
+    function onWindowWheel(ev) {
+      if (reduced || isDisposed || modalOpenRef.current || isProgrammaticScrollBypassed()) {
+        return;
+      }
+      if (ev.target && ev.target.closest && ev.target.closest('[role="dialog"]')) {
+        return;
+      }
+
+      let dx = ev.deltaX;
+      let dy = ev.deltaY;
+      if (ev.deltaMode === 1) {
+        dx *= 32;
+        dy *= 32;
+      } else if (ev.deltaMode === 2) {
+        dx *= window.innerHeight;
+        dy *= window.innerHeight;
+      }
+
+      syncSectionScrollBounds();
+      const sectionBottom = cachedSectionTop + cachedSectionTravel;
+      const sy = window.scrollY || window.pageYOffset || 0;
+      const inPinnedZone =
+        sy >= cachedSectionTop - 2 && sy <= sectionBottom + 2;
+
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 2 && inPinnedZone) {
         ev.preventDefault();
         if (focusState) exitFocus();
-        dragTh += ev.deltaX * 0.00045;
+        dragTh += dx * 0.00045;
         targetTh = clampTh(scrollTh + dragTh);
         dragTh = targetTh - scrollTh;
+        return;
       }
+
+      if (dy === 0 || Math.abs(dy) < Math.abs(dx)) return;
+
+      // Prevent rapid downward wheel flicks from skipping entry into Track 01
+      if (
+        dy > 0 &&
+        sy < cachedSectionTop - 0.5 &&
+        sy + dy > cachedSectionTop + 1 &&
+        cachedSectionTop - sy <= Math.max(240, dy * 1.25)
+      ) {
+        ev.preventDefault();
+        if (focusState) exitFocus(START_TH);
+        wheelGating = true;
+        dragTh = 0;
+        targetTh = START_TH;
+        camState.th = START_TH;
+        endSettledAt = 0;
+        startSettledAt = 0;
+        lastSyncedSy = cachedSectionTop;
+        lastExternalSy = cachedSectionTop;
+        window.scrollTo({ top: cachedSectionTop, behavior: 'instant' });
+        return;
+      }
+
+      // Prevent rapid upward wheel flicks from skipping entry back onto Track 08
+      if (
+        dy < 0 &&
+        sy > sectionBottom + 0.5 &&
+        sy + dy < sectionBottom - 1 &&
+        sy - sectionBottom <= Math.max(240, Math.abs(dy) * 1.25)
+      ) {
+        ev.preventDefault();
+        if (focusState) exitFocus(END_TH);
+        wheelGating = true;
+        dragTh = 0;
+        targetTh = END_TH;
+        camState.th = END_TH;
+        endSettledAt = 0;
+        startSettledAt = 0;
+        lastSyncedSy = sectionBottom;
+        window.scrollTo({ top: sectionBottom, behavior: 'instant' });
+        return;
+      }
+
+      if (!inPinnedZone) return;
+
+      const curP = thToProgress(camState.th);
+      const tgtP = thToProgress(targetTh);
+      const now = performance.now();
+
+      if (dy > 0) {
+        if (
+          tgtP >= 0.995 &&
+          curP >= 0.99 &&
+          endSettledAt > 0 &&
+          now - endSettledAt >= 180
+        ) {
+          wheelGating = false;
+          return;
+        }
+        ev.preventDefault();
+        applyGatedProgressDelta(dy);
+      } else {
+        if (
+          tgtP <= 0.005 &&
+          curP <= 0.01 &&
+          startSettledAt > 0 &&
+          now - startSettledAt >= 180
+        ) {
+          wheelGating = false;
+          return;
+        }
+        ev.preventDefault();
+        applyGatedProgressDelta(dy);
+      }
+    }
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let lastTouchY = 0;
+    let touchAxis = null;
+
+    function onWindowTouchStart(ev) {
+      if (!ev.touches || ev.touches.length !== 1) return;
+      touchStartX = ev.touches[0].clientX;
+      touchStartY = ev.touches[0].clientY;
+      lastTouchY = touchStartY;
+      touchAxis = null;
+    }
+
+    function onWindowTouchMove(ev) {
+      if (
+        reduced ||
+        isDisposed ||
+        modalOpenRef.current ||
+        isProgrammaticScrollBypassed() ||
+        !ev.touches ||
+        ev.touches.length !== 1
+      ) {
+        return;
+      }
+      if (ev.target && ev.target.closest && ev.target.closest('[role="dialog"]')) {
+        return;
+      }
+      const curX = ev.touches[0].clientX;
+      const curY = ev.touches[0].clientY;
+      if (touchAxis === null) {
+        const adx = Math.abs(curX - touchStartX);
+        const ady = Math.abs(curY - touchStartY);
+        if (adx > 8 || ady > 8) {
+          touchAxis = ady >= adx ? 'v' : 'h';
+        }
+      }
+      if (touchAxis !== 'v') {
+        lastTouchY = curY;
+        return;
+      }
+
+      syncSectionScrollBounds();
+      const sectionBottom = cachedSectionTop + cachedSectionTravel;
+      const sy = window.scrollY || window.pageYOffset || 0;
+      const inPinnedZone =
+        sy >= cachedSectionTop - 2 && sy <= sectionBottom + 2;
+      if (!inPinnedZone) {
+        lastTouchY = curY;
+        return;
+      }
+
+      const dy = lastTouchY - curY;
+      lastTouchY = curY;
+      if (Math.abs(dy) < 0.5) return;
+
+      const curP = thToProgress(camState.th);
+      const tgtP = thToProgress(targetTh);
+      const now = performance.now();
+
+      if (dy > 0) {
+        if (
+          tgtP >= 0.995 &&
+          curP >= 0.99 &&
+          endSettledAt > 0 &&
+          now - endSettledAt >= 180
+        ) {
+          wheelGating = false;
+          return;
+        }
+        if (ev.cancelable) ev.preventDefault();
+        applyGatedProgressDelta(dy * 1.45);
+      } else {
+        if (
+          tgtP <= 0.005 &&
+          curP <= 0.01 &&
+          startSettledAt > 0 &&
+          now - startSettledAt >= 180
+        ) {
+          wheelGating = false;
+          return;
+        }
+        if (ev.cancelable) ev.preventDefault();
+        applyGatedProgressDelta(dy * 1.45);
+      }
+    }
+
+    function onWindowTouchEnd() {
+      touchAxis = null;
     }
 
     function onStageKeyDown(ev) {
@@ -969,7 +1220,10 @@ export default function ThemesSection() {
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
     domEl.addEventListener('pointerleave', onPointerLeave, { passive: true });
-    stageEl.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('wheel', onWindowWheel, { passive: false });
+    window.addEventListener('touchstart', onWindowTouchStart, { passive: true });
+    window.addEventListener('touchmove', onWindowTouchMove, { passive: false });
+    window.addEventListener('touchend', onWindowTouchEnd, { passive: true });
     stageEl.addEventListener('keydown', onStageKeyDown);
 
     function onResize() {
@@ -1046,15 +1300,42 @@ export default function ThemesSection() {
           if (doneCb) doneCb();
         }
       } else if (!focusState) {
-        scrollTh = computeScrollTh();
-        targetTh = clampTh(scrollTh + dragTh);
-        dragTh = targetTh - scrollTh;
+        if (!wheelGating) {
+          scrollTh = computeScrollTh();
+          targetTh = clampTh(scrollTh + dragTh);
+          dragTh = targetTh - scrollTh;
+        }
         if (reduced) {
           camState.th = targetTh;
         } else {
-          const rawStep = (targetTh - camState.th) * expDamp(2.22, dt);
-          const maxStep = 0.28 * dt;
+          const rawStep = (targetTh - camState.th) * expDamp(5.5, dt);
+          const maxStep = 1.15 * dt;
           camState.th += Math.max(-maxStep, Math.min(maxStep, rawStep));
+          if (Math.abs(targetTh - camState.th) < 0.0006) {
+            camState.th = targetTh;
+          }
+        }
+
+        const curP = thToProgress(camState.th);
+        const tgtP = thToProgress(targetTh);
+        if (curP >= 0.99 && tgtP >= 0.995) {
+          if (endSettledAt === 0) endSettledAt = now;
+        } else {
+          endSettledAt = 0;
+        }
+        if (curP <= 0.01 && tgtP <= 0.005) {
+          if (startSettledAt === 0) startSettledAt = now;
+        } else {
+          startSettledAt = 0;
+        }
+
+        if (wheelGating && !isProgrammaticScrollBypassed()) {
+          const desiredSy = cachedSectionTop + curP * cachedSectionTravel;
+          const curSy = window.scrollY || window.pageYOffset || 0;
+          if (Math.abs(curSy - desiredSy) >= 0.5) {
+            lastSyncedSy = desiredSy;
+            window.scrollTo({ top: desiredSy, behavior: 'instant' });
+          }
         }
       }
 
@@ -1107,6 +1388,7 @@ export default function ThemesSection() {
       if (rafId !== 0) cancelAnimationFrame(rafId);
       stopGate();
       stopResize();
+      stopBodyResize();
       window.removeEventListener('scroll', onPageScroll);
       domEl.removeEventListener('webglcontextlost', onContextLost);
       domEl.removeEventListener('webglcontextrestored', onContextRestored);
@@ -1114,7 +1396,10 @@ export default function ThemesSection() {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       domEl.removeEventListener('pointerleave', onPointerLeave);
-      stageEl.removeEventListener('wheel', onWheel);
+      window.removeEventListener('wheel', onWindowWheel);
+      window.removeEventListener('touchstart', onWindowTouchStart);
+      window.removeEventListener('touchmove', onWindowTouchMove);
+      window.removeEventListener('touchend', onWindowTouchEnd);
       stageEl.removeEventListener('keydown', onStageKeyDown);
       for (let d = 0; d < disposables.length; d++) {
         if (disposables[d] && typeof disposables[d].dispose === 'function') {
@@ -1156,34 +1441,26 @@ export default function ThemesSection() {
               (usePinnedScroll ? 'flex-1 flex flex-col min-h-0' : '')
             }
           >
-            {/* Compact Top Editorial Header */}
-            <div className="px-5 py-2.5 sm:px-10 sm:py-3.5 shrink-0">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 lg:gap-8 items-end">
-                <div className="lg:col-span-7">
-                  <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
-                    {'03 \u2022 SDG INNOVATION THEMES'}
-                  </div>
-                  <h2
-                    className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1"
-                    style={{
-                      fontFamily: "'Instrument Serif', serif",
-                      fontSize: 'clamp(22px, 2.7vw, 38px)',
-                    }}
-                  >
-                    Eight tracks for{' '}
-                    <em className="not-italic text-[#C8DCEF]">
-                      sustainable impact.
-                    </em>
-                  </h2>
-                </div>
-                <div className="lg:col-span-5 lg:pb-0.5">
-                  <p className="text-[#B6C9DC] text-xs sm:text-sm leading-snug">
-                    {
-                      'Scroll down to walk through the curved 3D gallery\u2014click any framed SDG track plaque to glide closer and inspect problem briefs, or switch to the full track list.'
-                    }
-                  </p>
-                </div>
+            {/* Compact Centered Header */}
+            <div className="px-6 py-4 sm:px-8 sm:py-5 lg:px-10 lg:py-6 shrink-0 text-center max-w-2xl mx-auto">
+              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+                {'03 \u2022 SDG INNOVATION THEMES'}
               </div>
+              <h2
+                className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
+                style={{
+                  fontFamily: "'Instrument Serif', serif",
+                  fontSize: 'clamp(26px, 3vw, 40px)',
+                }}
+              >
+                Eight tracks for{' '}
+                <em className="not-italic text-[#C8DCEF]">
+                  sustainable impact.
+                </em>
+              </h2>
+              <p className="hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5">
+                Explore the 8 UN SDG innovation tracks and problem briefs.
+              </p>
             </div>
 
             {/* Interactive 3D Gallery Stage (or LIST View) */}
@@ -1391,14 +1668,14 @@ export default function ThemesSection() {
                   </div>
                 </>
               ) : (
-                <div className="relative z-10 w-full bg-[#031322] p-5 sm:p-8 pt-20 sm:pt-20">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-[1300px] mx-auto pb-4">
+                <div className="relative z-10 w-full bg-[#031322] px-5 pb-8 pt-20 sm:p-8 sm:pt-20 lg:p-10 lg:pt-20">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-[1300px] mx-auto pb-2">
                     {SDG_TRACKS.map((tr) => (
                       <article
                         key={tr.id}
-                        className="rounded-2xl bg-[#041526]/90 border border-[#FFD68C]/25 p-4 flex flex-col justify-between hover:border-[#FFBE55]/60 transition-colors"
+                        className="rounded-2xl bg-[#041526]/90 border border-[#FFD68C]/25 p-5 flex flex-col items-center text-center justify-between hover:border-[#FFBE55]/60 transition-colors"
                       >
-                        <div>
+                        <div className="w-full flex flex-col items-center">
                           <div className="aspect-[3/4] w-full rounded-xl overflow-hidden border border-[#C8963E]/60 bg-gradient-to-br from-[#031526] to-[#082642]">
                             <img
                               src={tr.imgUrl}
@@ -1411,40 +1688,33 @@ export default function ThemesSection() {
                               className="w-full h-full object-cover transition-opacity duration-300"
                             />
                           </div>
-                          <div className="mt-3.5 flex items-center justify-between gap-2">
-                            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#FFBE55]">
+                          <div className="mt-4 flex items-center justify-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em]">
+                            <span className="text-[#FFBE55]">
                               {`TRACK 0${tr.id + 1}`}
                             </span>
-                            <span className="font-mono text-[10px] text-[#93C5FD]">
+                            <span className="text-[#93C5FD]/50" aria-hidden="true">
+                              {'\u2022'}
+                            </span>
+                            <span className="text-[#93C5FD]">
                               {tr.sdgCode}
                             </span>
                           </div>
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {tr.sdgGoals.map((g) => (
-                              <span
-                                key={g}
-                                className="font-mono text-[10px] leading-tight px-2 py-0.5 rounded-md bg-[#08243E] border border-[#93C5FD]/25 text-[#DCE8F4]"
-                              >
-                                {g}
-                              </span>
-                            ))}
-                          </div>
                           <h3
-                            className="text-xl sm:text-2xl text-white font-normal leading-tight mt-2.5"
+                            className="text-xl sm:text-2xl text-white font-normal leading-tight mt-2"
                             style={{ fontFamily: "'Instrument Serif', serif" }}
                           >
                             {tr.title}
                           </h3>
-                          <p className="text-xs text-[#C8DCEF] mt-1.5 leading-relaxed">
+                          <p className="text-xs text-[#C8DCEF] mt-2 leading-relaxed">
                             {tr.summary}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => setModalTrackId(tr.id)}
-                          className="mt-4 w-full liquid-glass rounded-full px-4 min-h-[44px] sm:min-h-0 sm:py-2 text-xs font-mono uppercase tracking-[0.14em] text-[#FDE6B8] hover:text-white hover:scale-[1.01] cursor-pointer text-center"
+                          className="mt-5 w-full liquid-glass rounded-full px-4 min-h-[44px] sm:min-h-0 sm:py-2 text-xs font-mono uppercase tracking-[0.14em] text-[#FDE6B8] hover:text-white hover:scale-[1.01] cursor-pointer text-center"
                         >
-                          {'Inspect Full Brief \u2192'}
+                          {'View Brief \u2192'}
                         </button>
                       </article>
                     ))}
@@ -1597,7 +1867,7 @@ export default function ThemesSection() {
               }}
               className="fixed inset-0 z-[60] bg-[#000A14]/82 backdrop-blur-md flex items-center justify-center pt-[82px] pb-3 sm:pb-4 px-3 sm:px-6 overflow-y-auto overscroll-contain"
             >
-              <div className="relative bg-[#031220]/95 backdrop-blur-xl border border-[#FFD68C]/35 rounded-[24px] max-w-[1040px] w-full max-h-[calc(100svh-96px)] flex flex-col overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.85)]">
+              <div className="relative bg-[#031220]/95 backdrop-blur-md border border-[#FFD68C]/35 rounded-[24px] max-w-[1040px] w-full max-h-[calc(100svh-96px)] flex flex-col overflow-hidden shadow-[0_28px_80px_rgba(0,0,0,0.85)]">
                 <button
                   key={`close-${modalTrack.id}`}
                   type="button"

@@ -75,6 +75,7 @@ function PhoneIcon() {
 
 export default function ConnectSection() {
   const sectionRef = useRef(null);
+  const activeCardRectRef = useRef(null);
   const reducedMotion = prefersReducedMotion();
   const [visible, setVisible] = useState(reducedMotion);
   const [finePointer, setFinePointer] = useState(false);
@@ -127,10 +128,25 @@ export default function ConnectSection() {
     };
   }, [reducedMotion]);
 
+  function handlePointerEnter(ev) {
+    if (!finePointer || reducedMotion) return;
+    activeCardRectRef.current = {
+      el: ev.currentTarget,
+      rect: ev.currentTarget.getBoundingClientRect(),
+    };
+  }
+
   function handlePointerMove(ev) {
     if (!finePointer || reducedMotion) return;
     const card = ev.currentTarget;
-    const rect = card.getBoundingClientRect();
+    let rect =
+      activeCardRectRef.current && activeCardRectRef.current.el === card
+        ? activeCardRectRef.current.rect
+        : null;
+    if (!rect) {
+      rect = card.getBoundingClientRect();
+      activeCardRectRef.current = { el: card, rect };
+    }
     card.style.setProperty('--mx', `${(ev.clientX - rect.left).toFixed(1)}px`);
     card.style.setProperty('--my', `${(ev.clientY - rect.top).toFixed(1)}px`);
     card.style.setProperty('--spot-op', '1');
@@ -138,6 +154,9 @@ export default function ConnectSection() {
 
   function handlePointerLeave(ev) {
     const card = ev.currentTarget;
+    if (activeCardRectRef.current && activeCardRectRef.current.el === card) {
+      activeCardRectRef.current = null;
+    }
     card.style.setProperty('--spot-op', '0');
   }
 
@@ -160,9 +179,9 @@ export default function ConnectSection() {
   const cards = [
     {
       id: 'whatsapp',
-      tag: 'AFTER UNSTOP REGISTRATION',
+      tag: 'AFTER UNSTOP',
       title: 'WhatsApp Group',
-      desc: 'Registered participants must join the official WhatsApp group after completing registration on Unstop for updates, templates, and round links.',
+      desc: 'Join the official WhatsApp group right after Unstop registration for updates.',
       ctaLabel: 'Join Group',
       arrow: '\u2197',
       href: SITE_CONFIG.whatsappUrl,
@@ -174,7 +193,7 @@ export default function ConnectSection() {
       id: 'email',
       tag: 'OFFICIAL DESK',
       title: 'Email for Queries',
-      desc: `Have questions about eligibility, problem statements, or submissions? Write to us anytime at ${SITE_CONFIG.contactEmail}.`,
+      desc: `Questions on rules or submissions? Email us at ${SITE_CONFIG.contactEmail}.`,
       ctaLabel: 'Mail Us',
       arrow: '\u2197',
       href: SITE_CONFIG.mailtoUrl,
@@ -184,9 +203,9 @@ export default function ConnectSection() {
     },
     {
       id: 'instagram',
-      tag: 'LIVE ANNOUNCEMENTS',
+      tag: 'UPDATES',
       title: 'Follow on Instagram',
-      desc: 'Follow our official page for event updates, shortlist announcements, track highlights, and finale coverage.',
+      desc: 'Follow our official page for announcements, shortlists, and finale highlights.',
       ctaLabel: 'Follow Updates',
       arrow: '\u2197',
       href: SITE_CONFIG.instagramUrl,
@@ -198,7 +217,7 @@ export default function ConnectSection() {
       id: 'coordinators',
       tag: 'DIRECT SUPPORT',
       title: 'More Details',
-      desc: 'Need immediate help with team registration, rules, or campus arrival? Reach out directly to our coordinators.',
+      desc: 'Need quick help with registration or arrival? Contact our coordinators directly.',
       ctaLabel: 'Call Coordinators',
       arrow: '\u2191',
       href: '#contact',
@@ -213,35 +232,33 @@ export default function ConnectSection() {
     <section
       id="connect"
       ref={sectionRef}
-      className="relative z-20 pt-2 pb-10 sm:pb-12 bg-[#001220]"
+      className="section-contain relative z-20 pt-2 pb-10 sm:pb-14 bg-[#001220]"
     >
       <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
         <div className="h-auto rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:p-10 relative overflow-hidden">
-          {/* Header Split */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 lg:gap-8 pb-5 border-b border-white/15">
-            <div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
-                {'11 \u2022 STAY CONNECTED'}
-              </div>
-              <h2
-                className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
-                style={{
-                  fontFamily: "'Instrument Serif', serif",
-                  fontSize: 'clamp(24px, 2.8vw, 38px)',
-                }}
-              >
-                Stay in the loop{' '}
-                <em className="not-italic text-[#C8DCEF]">at every step.</em>
-              </h2>
+          {/* Centered Header */}
+          <div className="text-center max-w-xl mx-auto">
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+              {'11 \u2022 STAY CONNECTED'}
             </div>
-            <p className="text-[#B6C9DC] text-xs sm:text-sm leading-snug lg:pb-0.5 max-w-md">
-              Official channels for registered squads, live event updates, and
-              direct support.
+            <h2
+              className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
+              style={{
+                fontFamily: "'Instrument Serif', serif",
+                fontSize: 'clamp(26px, 3vw, 38px)',
+              }}
+            >
+              Stay in the loop{' '}
+              <em className="not-italic text-[#C8DCEF]">at every step.</em>
+            </h2>
+            <p className="hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5">
+              Official channels for registered squads and live updates.
             </p>
           </div>
+          <div className="w-full h-px bg-white/12 my-6 sm:my-7" />
 
-          {/* 4-Card Interactive Bento Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          {/* 4-Card Centered Interactive Bento Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
             {cards.map((card, idx) => (
               <div
                 key={card.id}
@@ -256,13 +273,14 @@ export default function ConnectSection() {
                 }}
               >
                 <article
+                  onPointerEnter={handlePointerEnter}
                   onPointerMove={handlePointerMove}
                   onPointerLeave={handlePointerLeave}
                   className={
-                    'group relative h-full rounded-2xl border p-5 flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#072138]/90 via-[#041526]/95 to-[#020C17] ' +
+                    'group relative h-full rounded-2xl border p-5 sm:p-6 flex flex-col items-center text-center justify-between overflow-hidden bg-gradient-to-br from-[#072138]/90 via-[#041526]/95 to-[#020C17] ' +
                     (reducedMotion
                       ? ''
-                      : 'hover:-translate-y-[3px] transition-all duration-300 ') +
+                      : 'hover:-translate-y-[3px] transition-[transform,border-color] duration-300 ') +
                     (card.featured
                       ? 'border-[#FFD68C]/38 hover:border-[#FFBE55]/70 shadow-[0_14px_34px_rgba(0,0,0,0.48)]'
                       : 'border-[#93C5FD]/25 hover:border-[#FFBE55]/55 shadow-[0_12px_28px_rgba(0,0,0,0.44)]')
@@ -294,32 +312,31 @@ export default function ConnectSection() {
                     />
                   ) : null}
 
-                  <div className="relative z-10">
-                    <div className="flex items-center justify-between gap-2.5">
-                      <span
-                        className={
-                          'font-mono text-[9.5px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full border ' +
-                          (card.featured
-                            ? 'bg-[#FFBE55]/15 border-[#FFD68C]/45 text-[#FFE8A3]'
-                            : 'bg-[#08243E]/85 border-[#93C5FD]/30 text-[#93C5FD]')
-                        }
-                      >
-                        {card.tag}
-                      </span>
-                      <span
-                        className={
-                          'w-9 h-9 rounded-full bg-[#061D33] border inline-flex items-center justify-center shrink-0 transition-all duration-300 ' +
-                          (card.featured
-                            ? 'border-[#FFD68C]/40 text-[#FFBE55] group-hover:border-[#FFBE55] group-hover:shadow-[0_0_20px_rgba(255,190,85,0.28)]'
-                            : 'border-[#93C5FD]/30 text-[#C8DCEF] group-hover:text-[#FDE6B8] group-hover:border-[#FFBE55]/60 group-hover:shadow-[0_0_20px_rgba(255,190,85,0.24)]')
-                        }
-                      >
-                        {card.icon}
-                      </span>
-                    </div>
+                  <div className="relative z-10 flex flex-col items-center">
+                    <span
+                      className={
+                        'w-10 h-10 rounded-full bg-[#061D33] border inline-flex items-center justify-center shrink-0 transition-colors duration-300 ' +
+                        (card.featured
+                          ? 'border-[#FFD68C]/40 text-[#FFBE55] group-hover:border-[#FFBE55]'
+                          : 'border-[#93C5FD]/30 text-[#C8DCEF] group-hover:text-[#FDE6B8] group-hover:border-[#FFBE55]/60')
+                      }
+                    >
+                      {card.icon}
+                    </span>
+
+                    <span
+                      className={
+                        'mt-3 font-mono text-[9.5px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full border ' +
+                        (card.featured
+                          ? 'bg-[#FFBE55]/15 border-[#FFD68C]/45 text-[#FFE8A3]'
+                          : 'bg-[#08243E]/85 border-[#93C5FD]/30 text-[#93C5FD]')
+                      }
+                    >
+                      {card.tag}
+                    </span>
 
                     <h3
-                      className="text-2xl text-white font-normal leading-tight mt-3.5"
+                      className="text-2xl text-white font-normal leading-tight mt-3"
                       style={{ fontFamily: "'Instrument Serif', serif" }}
                     >
                       {card.title}
@@ -330,7 +347,7 @@ export default function ConnectSection() {
                     </p>
                   </div>
 
-                  <div className="relative z-10 pt-4 mt-4 border-t border-white/10">
+                  <div className="relative z-10 w-full pt-4 mt-4 border-t border-white/10">
                     <a
                       href={card.href}
                       onClick={card.onClick}

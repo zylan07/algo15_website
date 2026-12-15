@@ -5,7 +5,7 @@ import { prefersReducedMotion } from '../utils/motion';
 export default function FaqSection() {
   const reducedMotion = prefersReducedMotion();
   const [activeFilter, setActiveFilter] = useState('ALL');
-  const [openIds, setOpenIds] = useState(['01', '03']);
+  const [openIds, setOpenIds] = useState([]);
 
   const visibleItems =
     activeFilter === 'ALL'
@@ -45,41 +45,38 @@ export default function FaqSection() {
   }
 
   return (
-    <section id="faq" className="relative z-20 pt-[76px] pb-3 bg-[#001220]">
+    <section
+      id="faq"
+      className="section-contain relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-10 bg-[#001220]"
+    >
       <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
-        <div className="h-auto rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 px-6 py-7 sm:px-10 sm:py-9 flex flex-col overflow-hidden relative">
-          {/* 12-Column Editorial Header + Category Filter Pills */}
+        <div className="h-auto rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 py-8 sm:py-10 lg:py-12 px-5 sm:px-8 flex flex-col overflow-hidden relative">
+          {/* Centered Editorial Header + Filter Strip */}
           <div className="shrink-0">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-8 items-end">
-              <div className="lg:col-span-7">
-                <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
-                  {'09 \u2022 FREQUENTLY ASKED QUESTIONS'}
-                </div>
-                <h2
-                  className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1"
-                  style={{
-                    fontFamily: "'Instrument Serif', serif",
-                    fontSize: 'clamp(22px, 2.5vw, 36px)',
-                  }}
-                >
-                  Answers before{' '}
-                  <em className="not-italic text-[#C8DCEF]">you build.</em>
-                </h2>
+            <div className="text-center max-w-xl mx-auto">
+              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+                {'09 \u2022 FREQUENTLY ASKED QUESTIONS'}
               </div>
-              <div className="lg:col-span-5 lg:pb-0.5">
-                <p className="text-[#B6C9DC] text-xs sm:text-sm leading-snug">
-                  Everything you need to know about team formation, Round 1
-                  online submissions, and the 24-hour on-campus finale at
-                  KPRIET.
-                </p>
-              </div>
+              <h2
+                className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
+                style={{
+                  fontFamily: "'Instrument Serif', serif",
+                  fontSize: 'clamp(26px, 3vw, 38px)',
+                }}
+              >
+                Answers before{' '}
+                <em className="not-italic text-[#C8DCEF]">you build.</em>
+              </h2>
+              <p className="hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5">
+                Quick answers on teams, deliverables, and campus facilities.
+              </p>
             </div>
 
-            <div className="w-full h-px bg-white/15 mt-4" />
+            <div className="w-full max-w-[760px] mx-auto h-px bg-white/12 my-5 sm:my-6" />
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="w-full max-w-[760px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div
-                className="flex flex-wrap items-center gap-1.5"
+                className="flex flex-wrap justify-center sm:justify-start items-center gap-2"
                 role="tablist"
                 aria-label="FAQ categories"
               >
@@ -93,7 +90,7 @@ export default function FaqSection() {
                       aria-selected={isActive}
                       onClick={() => setActiveFilter(tab)}
                       className={
-                        'font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.13em] px-3.5 min-h-[44px] lg:min-h-0 lg:py-1 rounded-full transition-colors cursor-pointer ' +
+                        'font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.13em] px-3.5 min-h-[44px] lg:min-h-0 lg:py-1.5 rounded-full transition-colors cursor-pointer shrink-0 whitespace-nowrap ' +
                         (isActive
                           ? 'bg-[#FFBE55] text-[#041526] font-medium'
                           : 'bg-[#041526]/90 border border-[#93C5FD]/25 text-[#C8DCEF] hover:border-[#FFBE55]/60 hover:text-white')
@@ -107,15 +104,15 @@ export default function FaqSection() {
               <button
                 type="button"
                 onClick={handleToggleAll}
-                className="font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.13em] px-3.5 min-h-[44px] lg:min-h-0 lg:py-1 rounded-full bg-[#041526]/90 border border-[#FFD68C]/35 text-[#FDE6B8] hover:border-[#FFBE55] hover:text-white transition-colors cursor-pointer"
+                className="font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.13em] px-3.5 min-h-[44px] lg:min-h-0 lg:py-1.5 rounded-full bg-[#041526]/90 border border-[#FFD68C]/35 text-[#FDE6B8] hover:border-[#FFBE55] hover:text-white transition-colors cursor-pointer self-center sm:self-auto shrink-0"
               >
                 {allVisibleOpen ? 'Collapse All' : 'Expand All'}
               </button>
             </div>
           </div>
 
-          {/* 2-Column Executive Editorial Accordion List */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-2 mt-5 content-start">
+          {/* Centered Single-Column Vertical Accordion List */}
+          <div className="w-full max-w-[760px] mx-auto flex flex-col mt-4">
             {visibleItems.map((item) => {
               const isOpen = openIds.indexOf(item.num) !== -1;
               const panelId = `faq-panel-${item.num}`;
@@ -206,8 +203,8 @@ export default function FaqSection() {
           </div>
 
           {/* Grounded Quick Facts & Support Bar */}
-          <div className="border-t border-[#93C5FD]/15 pt-5 mt-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="w-full max-w-[760px] mx-auto border-t border-[#93C5FD]/15 pt-5 mt-6 flex flex-col items-center justify-center gap-3 text-center">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <span className="font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.14em] px-3 py-1.5 rounded-full bg-[#041526]/90 border border-[#93C5FD]/25 text-[#DCE8F4]">
                 {'TEAMS: 2\u20134 MEMBERS'}
               </span>
@@ -220,6 +217,21 @@ export default function FaqSection() {
             </div>
             <a
               href="#contact"
+              onClick={(ev) => {
+                ev.preventDefault();
+                const target = document.getElementById('contact');
+                if (target) {
+                  const top = Math.max(
+                    0,
+                    target.getBoundingClientRect().top +
+                      (window.scrollY || window.pageYOffset || 0)
+                  );
+                  window.scrollTo({
+                    top,
+                    behavior: reducedMotion ? 'auto' : 'smooth',
+                  });
+                }
+              }}
               className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#FFBE55] hover:text-white transition-colors min-h-[44px] lg:min-h-0 shrink-0"
             >
               <span>Still have a question? Reach Coordinators</span>

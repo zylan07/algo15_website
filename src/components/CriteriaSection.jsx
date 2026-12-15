@@ -11,6 +11,7 @@ export default function CriteriaSection() {
   const reducedMotion = prefersReducedMotion();
 
   const [notesDrawn, setNotesDrawn] = useState(reducedMotion);
+  const [activeCardIdx, setActiveCardIdx] = useState(null);
 
   const stateRef = useRef({
     offset: 0,
@@ -21,18 +22,48 @@ export default function CriteriaSection() {
     dragMode: null,
     startX: 0,
     startY: 0,
+    movedDist: 0,
     hovered: false,
+    hoveredCardIdx: null,
+    activeCardIdx: null,
     lastX: 0,
     lastTime: 0,
     lastDragTime: 0,
     pitch: 274,
+    cardScales: new Array(ROUND1_CRITERIA.length).fill(1),
+    cardOpacities: new Array(ROUND1_CRITERIA.length).fill(1),
+    cardEmphasis: new Array(ROUND1_CRITERIA.length).fill(false),
   });
+
+  function clearCardFocus() {
+    if (stateRef.current.activeCardIdx !== null) {
+      stateRef.current.activeCardIdx = null;
+      setActiveCardIdx(null);
+    }
+  }
 
   function stepCylinder(dir) {
     const st = stateRef.current;
+    clearCardFocus();
     const base = st.targetOffset !== null ? st.targetOffset : st.offset;
     st.targetOffset = base + dir * st.pitch;
     st.vx = 0;
+  }
+
+  function focusCardAtIndex(idx) {
+    const st = stateRef.current;
+    if (st.activeCardIdx === idx) {
+      clearCardFocus();
+      return;
+    }
+    const pitch = st.pitch || 276;
+    const totalLength = ROUND1_CRITERIA.length * pitch;
+    let rawT = (((idx * pitch + st.offset) % totalLength) + totalLength) % totalLength;
+    if (rawT > totalLength * 0.5) rawT -= totalLength;
+    st.targetOffset = st.offset - rawT;
+    st.vx = 0;
+    st.activeCardIdx = idx;
+    setActiveCardIdx(idx);
   }
 
   useEffect(() => {
@@ -55,10 +86,10 @@ export default function CriteriaSection() {
       const centerX = W * 0.5;
       const isMobile = W <= 767;
 
-      const cardW = isMobile ? 228 : 254;
-      const cardH = Math.max(226, Math.min(276, H * 0.76));
-      const pitch = isMobile ? 250 : Math.max(276, W / 4.4);
-      const baseCenterY = H * 0.49;
+      const cardW = isMobile ? 224 : 246;
+      const cardH = Math.max(206, Math.min(254, H * 0.69));
+      const pitch = isMobile ? 248 : Math.max(280, W / 4.35);
+      const baseCenterY = H * 0.50;
       st.pitch = pitch;
 
       const totalLength = ROUND1_CRITERIA.length * pitch;
@@ -80,7 +111,8 @@ export default function CriteriaSection() {
           }
 
           if (!reducedMotion) {
-            const targetAuto = st.hovered ? 0 : 1;
+            const targetAuto =
+              st.hovered || st.activeCardIdx !== null ? 0 : 1;
             st.autoFactor += (targetAuto - st.autoFactor) * expDamp(5.5, dt);
             st.offset -= 36 * st.autoFactor * dt;
           }
@@ -91,6 +123,11 @@ export default function CriteriaSection() {
         st.offset = ((st.offset % totalLength) + totalLength) % totalLength;
       }
 
+      const focusRadius = Math.max(pitch * 1.15, W * 0.25);
+      const directFocusIdx =
+        st.hoveredCardIdx !== null ? st.hoveredCardIdx : st.activeCardIdx;
+      const blendAlpha = reducedMotion ? 1 : expDamp(11.0, dt);
+
       for (let i = 0; i < ROUND1_CRITERIA.length; i++) {
         const cardEl = cardRefs.current[i];
         if (!cardEl) continue;
@@ -100,11 +137,24 @@ export default function CriteriaSection() {
         if (rawT > totalLength * 0.5) rawT -= totalLength;
 
         const normX = rawT / (W * 0.5);
-        const arcY = Math.pow(Math.abs(normX), 1.7) * 24;
-        const curveRotY = -normX * 15;
-        const curveRotZ = normX * 2.0;
-        const cardScale =
-          1 - Math.min(0.14, Math.pow(Math.abs(normX), 2) * 0.12);
+        const proxRaw = Math.max(0, 1 - Math.abs(rawT) / focusRadius);
+        const centerEase = 0.5 - 0.5 * Math.cos(Math.PI * proxRaw);
+
+        const arcY = Math.pow(Math.abs(normX), 1.7) * 20;
+        const curveRotY = -normX * 14;
+        const curveRotZ = normX * 1.8;
+
+        const arcScale = 0.90 + 0.23 * centerEase;
+        const isDirectFocus = directFocusIdx === i;
+        const targetScale = isDirectFocus ? 1.15 : arcScale;
+        const targetOpacity =
+          directFocusIdx !== null && !isDirectFocus
+            ? 0.78
+            : 0.86 + 0.14 * centerEase;
+
+        st.cardScales[i] += (targetScale - st.cardScales[i]) * blendAlpha;
+        st.cardOpacities[i] +=
+          (targetOpacity - st.cardOpacities[i]) * blendAlpha;
 
         const x = centerX + rawT - cardW * 0.5;
         const y = baseCenterY - cardH * 0.5;
@@ -113,12 +163,27 @@ export default function CriteriaSection() {
         cardEl.style.visibility = isVisible ? 'visible' : 'hidden';
         if (!isVisible) continue;
 
+        const finalRotY = isDirectFocus ? curveRotY * 0.25 : curveRotY;
+        const finalRotZ = isDirectFocus ? curveRotZ * 0.25 : curveRotZ;
+
         cardEl.style.width = `${cardW.toFixed(1)}px`;
         cardEl.style.height = `${cardH.toFixed(1)}px`;
-        cardEl.style.transform = `translate3d(${x.toFixed(1)}px, ${(y + arcY).toFixed(1)}px, 0) rotateY(${curveRotY.toFixed(2)}deg) rotateZ(${curveRotZ.toFixed(2)}deg) scale(${cardScale.toFixed(3)})`;
+        cardEl.style.transform = `translate3d(${x.toFixed(1)}px, ${(y + arcY).toFixed(1)}px, 0) rotateY(${finalRotY.toFixed(2)}deg) rotateZ(${finalRotZ.toFixed(2)}deg) scale(${st.cardScales[i].toFixed(3)})`;
+        cardEl.style.opacity = st.cardOpacities[i].toFixed(3);
         cardEl.style.zIndex = String(
-          Math.round(30 - Math.min(20, Math.abs(normX) * 15))
+          isDirectFocus ? 110 : Math.round(25 + centerEase * 35)
         );
+
+        const isLit = isDirectFocus || centerEase > 0.65;
+        if (isLit !== st.cardEmphasis[i]) {
+          st.cardEmphasis[i] = isLit;
+          cardEl.style.borderColor = isLit
+            ? 'rgba(253, 230, 184, 0.72)'
+            : 'rgba(255, 214, 140, 0.30)';
+          cardEl.style.boxShadow = isLit
+            ? '0 22px 48px rgba(0, 0, 0, 0.78), 0 0 26px rgba(255, 190, 85, 0.22)'
+            : '0 16px 36px rgba(0, 0, 0, 0.60)';
+        }
       }
     }
 
@@ -146,35 +211,26 @@ export default function CriteriaSection() {
       st.dragMode = ev.pointerType === 'mouse' ? 'h' : null;
       st.startX = ev.clientX;
       st.startY = ev.clientY;
+      st.movedDist = 0;
       st.targetOffset = null;
       st.vx = 0;
       st.lastX = ev.clientX;
       st.lastDragTime = performance.now();
-      if (
-        ev.pointerType === 'mouse' &&
-        trackEl.setPointerCapture &&
-        ev.pointerId !== undefined
-      ) {
-        try {
-          trackEl.setPointerCapture(ev.pointerId);
-        } catch (err) {}
-      }
     }
 
     function onPointerMove(ev) {
       const st = stateRef.current;
       if (!st.dragging) return;
+      st.movedDist = Math.max(
+        st.movedDist,
+        Math.hypot(ev.clientX - st.startX, ev.clientY - st.startY)
+      );
       if (st.dragMode === null) {
         const dxTot = Math.abs(ev.clientX - st.startX);
         const dyTot = Math.abs(ev.clientY - st.startY);
         if (dxTot > 7 || dyTot > 7) {
           if (dxTot >= dyTot) {
             st.dragMode = 'h';
-            if (trackEl.setPointerCapture && ev.pointerId !== undefined) {
-              try {
-                trackEl.setPointerCapture(ev.pointerId);
-              } catch (err) {}
-            }
           } else {
             st.dragMode = 'v';
             st.dragging = false;
@@ -186,6 +242,9 @@ export default function CriteriaSection() {
       }
       if (st.dragMode !== 'h') return;
 
+      if (st.movedDist > 6) {
+        clearCardFocus();
+      }
       const now = performance.now();
       const dx = ev.clientX - st.lastX;
       const dtDrag = Math.max(0.004, (now - st.lastDragTime) / 1000);
@@ -195,16 +254,11 @@ export default function CriteriaSection() {
       st.lastDragTime = now;
     }
 
-    function onPointerUp(ev) {
+    function onPointerUp() {
       const st = stateRef.current;
       if (!st.dragging) return;
       st.dragging = false;
       st.dragMode = null;
-      if (trackEl.releasePointerCapture && ev.pointerId !== undefined) {
-        try {
-          trackEl.releasePointerCapture(ev.pointerId);
-        } catch (err) {}
-      }
     }
 
     function onMouseEnter() {
@@ -213,12 +267,13 @@ export default function CriteriaSection() {
 
     function onMouseLeave() {
       stateRef.current.hovered = false;
+      stateRef.current.hoveredCardIdx = null;
     }
 
     trackEl.addEventListener('pointerdown', onPointerDown, { passive: true });
-    trackEl.addEventListener('pointermove', onPointerMove, { passive: true });
-    trackEl.addEventListener('pointerup', onPointerUp, { passive: true });
-    trackEl.addEventListener('pointercancel', onPointerUp, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('pointercancel', onPointerUp, { passive: true });
     trackEl.addEventListener('mouseenter', onMouseEnter);
     trackEl.addEventListener('mouseleave', onMouseLeave);
 
@@ -248,9 +303,9 @@ export default function CriteriaSection() {
       stopGate();
       stopResize();
       trackEl.removeEventListener('pointerdown', onPointerDown);
-      trackEl.removeEventListener('pointermove', onPointerMove);
-      trackEl.removeEventListener('pointerup', onPointerUp);
-      trackEl.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       trackEl.removeEventListener('mouseenter', onMouseEnter);
       trackEl.removeEventListener('mouseleave', onMouseLeave);
     };
@@ -260,48 +315,31 @@ export default function CriteriaSection() {
     <section
       id="criteria"
       ref={sectionRef}
-      className="relative z-20 pt-[76px] pb-3 bg-[#001220]"
+      className="section-contain relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-10 bg-[#001220]"
     >
       <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
-        <div className="lg:h-[calc(100svh-88px)] min-h-0 rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 py-3.5 sm:py-5 flex flex-col justify-between overflow-hidden relative">
-          {/* 12-Column Editorial Header */}
-          <div className="shrink-0 px-5 sm:px-10 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-8 items-end">
-              <div className="lg:col-span-7">
-                <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
-                  {'06 \u2022 EVALUATION RUBRIC'}
-                </div>
-                <h2
-                  className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1"
-                  style={{
-                    fontFamily: "'Instrument Serif', serif",
-                    fontSize: 'clamp(22px, 2.7vw, 38px)',
-                  }}
-                >
-                  Round 1{' '}
-                  <em className="not-italic text-[#C8DCEF]">judging criteria.</em>
-                </h2>
-              </div>
-              <div className="lg:col-span-5 lg:pb-0.5">
-                <p className="text-[#B6C9DC] text-xs sm:text-sm leading-snug">
-                  Every Round 1 online submission is scored by our technical jury
-                  across mandatory compliance, SDG alignment, prototype execution,
-                  and real-world efficiency.
-                </p>
-                <div className="mt-1.5 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#061C30]/90 border border-[#FFBE55]/45 text-[10.5px] sm:text-[11px] text-[#FDE6B8]">
-                  <span
-                    className="w-1.5 h-1.5 rounded-full bg-[#FFBE55] animate-pulse shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    Round 2 on-campus finale criteria will be shared after the
-                    Round 1 shortlisting process.
-                  </span>
-                </div>
-              </div>
+        <div className="rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:py-8 lg:px-10 flex flex-col justify-between overflow-hidden relative">
+          {/* Centered Editorial Header */}
+          <div className="shrink-0 relative z-10 text-center max-w-2xl mx-auto">
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+              {'06 \u2022 EVALUATION RUBRIC'}
             </div>
-            <div className="w-full h-px bg-white/15 mt-2.5" />
+            <h2
+              className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
+              style={{
+                fontFamily: "'Instrument Serif', serif",
+                fontSize: 'clamp(26px, 3vw, 40px)',
+              }}
+            >
+              Round 1{' '}
+              <em className="not-italic text-[#C8DCEF]">judging criteria.</em>
+            </h2>
+            <p className="hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5">
+              Round 1 online evaluation pillars. Click or hover any card to focus.
+            </p>
           </div>
+
+          <div className="w-full h-px bg-white/12 my-4 sm:my-5 relative z-10" aria-hidden="true" />
 
           {/* Full-Bleed Smooth Curvable 3D-Arc Card Carousel + Self-Drawing Calligraphic Notes */}
           <div
@@ -315,13 +353,15 @@ export default function CriteriaSection() {
               } else if (ev.key === 'ArrowRight') {
                 ev.preventDefault();
                 stepCylinder(-1);
+              } else if (ev.key === 'Escape') {
+                clearCardFocus();
               }
             }}
             style={{ perspective: '950px' }}
-            className="flex-1 min-h-[295px] lg:min-h-0 relative w-full mt-1.5 select-none overflow-hidden cursor-grab active:cursor-grabbing touch-pan-y focus:outline-none"
+            className="h-[clamp(290px,44svh,365px)] py-6 relative w-full select-none overflow-x-clip overflow-y-visible cursor-grab active:cursor-grabbing touch-pan-y focus:outline-none"
           >
             {/* Top-Left Self-Drawing Calligraphic Note */}
-            <div className="hidden md:flex items-center gap-1.5 left-6 top-0.5 absolute z-40 pointer-events-none">
+            <div className="hidden md:flex items-center gap-1.5 left-6 top-0 absolute z-40 pointer-events-none">
               <span
                 className="italic text-sm lg:text-base text-[#FFE8A3]"
                 style={{ fontFamily: "'Instrument Serif', serif" }}
@@ -352,51 +392,75 @@ export default function CriteriaSection() {
             </div>
 
             {/* 8 Smooth Curvable Criterion Cards */}
-            {ROUND1_CRITERIA.map((item, idx) => (
-              <article
-                key={item.num}
-                ref={(el) => {
-                  cardRefs.current[idx] = el;
-                }}
-                className="absolute top-0 left-0 rounded-2xl border border-[#FFD68C]/35 bg-gradient-to-b from-[#072138] via-[#041526] to-[#020C17] p-3.5 sm:p-4 flex flex-col justify-between will-change-transform shadow-[0_18px_40px_rgba(0,0,0,0.65)]"
-              >
-                <div className="flex items-center justify-between gap-2 shrink-0">
-                  <span className="font-mono text-xs font-medium text-[#FFBE55]">
-                    {item.num}
-                  </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full bg-[#FFBE55]/15 border border-[#FFD68C]/40 text-[#FDE6B8]">
-                    {item.weight}
-                  </span>
-                </div>
-
-                <div className="my-auto py-1">
-                  <div className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#93C5FD]">
-                    {item.tag}
+            {ROUND1_CRITERIA.map((item, idx) => {
+              const isCardActive = activeCardIdx === idx;
+              return (
+                <article
+                  key={item.num}
+                  ref={(el) => {
+                    cardRefs.current[idx] = el;
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isCardActive}
+                  aria-label={`${item.title} evaluation criterion`}
+                  onPointerEnter={(ev) => {
+                    if (ev.pointerType === 'mouse') {
+                      stateRef.current.hoveredCardIdx = idx;
+                    }
+                  }}
+                  onPointerLeave={(ev) => {
+                    if (ev.pointerType === 'mouse' && stateRef.current.hoveredCardIdx === idx) {
+                      stateRef.current.hoveredCardIdx = null;
+                    }
+                  }}
+                  onClick={() => {
+                    if (stateRef.current.movedDist >= 7) return;
+                    focusCardAtIndex(idx);
+                  }}
+                  onKeyDown={(ev) => {
+                    if (ev.key === 'Enter' || ev.key === ' ') {
+                      ev.preventDefault();
+                      focusCardAtIndex(idx);
+                    }
+                  }}
+                  className="absolute top-0 left-0 rounded-2xl border border-[#FFD68C]/35 bg-gradient-to-b from-[#072138] via-[#041526] to-[#020C17] p-4 sm:p-5 flex flex-col items-center text-center justify-between will-change-transform cursor-pointer transition-colors duration-200 focus:outline-none"
+                >
+                  <div className="w-full flex items-center justify-between gap-2 shrink-0">
+                    <span className="font-mono text-xs font-medium text-[#FFBE55]">
+                      {item.num}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full bg-[#FFBE55]/15 border border-[#FFD68C]/40 text-[#FDE6B8]">
+                      {item.weight}
+                    </span>
                   </div>
-                  <h3
-                    className="text-lg sm:text-xl text-white font-normal leading-tight mt-0.5"
-                    style={{ fontFamily: "'Instrument Serif', serif" }}
-                  >
-                    {item.title}
-                  </h3>
-                  <p className="text-[11px] text-[#DCE8F4] leading-[1.35] mt-1">
-                    {item.summary}
-                  </p>
-                </div>
 
-                <div className="pt-2 border-t border-white/12 flex items-center justify-between gap-2 shrink-0">
-                  <span className="font-mono text-[9.5px] text-[#9FB8CE] leading-tight">
-                    {item.note}
-                  </span>
-                  <span className="w-5 h-5 rounded-full bg-white/10 border border-[#FFD68C]/35 flex items-center justify-center text-[9.5px] font-mono text-[#FFBE55] shrink-0">
-                    {item.num}
-                  </span>
-                </div>
-              </article>
-            ))}
+                  <div className="my-auto py-1 flex flex-col items-center">
+                    <div className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#93C5FD]">
+                      {item.tag}
+                    </div>
+                    <h3
+                      className="text-lg sm:text-xl text-white font-normal leading-tight mt-1"
+                      style={{ fontFamily: "'Instrument Serif', serif" }}
+                    >
+                      {item.title}
+                    </h3>
+                    <p className="text-[11px] sm:text-[11.5px] text-[#DCE8F4] leading-[1.36] mt-1.5">
+                      {item.summary}
+                    </p>
+                  </div>
+
+                  <div className="w-full pt-2 border-t border-white/12 flex items-center justify-center shrink-0">
+                    <span className="font-mono text-[9.5px] text-[#9FB8CE] leading-tight">
+                      {item.note}
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
 
             {/* Bottom-Right Self-Drawing Calligraphic Note */}
-            <div className="hidden md:flex items-center gap-1.5 right-6 bottom-0.5 absolute z-40 pointer-events-none">
+            <div className="hidden md:flex items-center gap-1.5 right-6 bottom-0 absolute z-40 pointer-events-none">
               <svg
                 width="36"
                 height="24"
@@ -427,11 +491,15 @@ export default function CriteriaSection() {
             </div>
           </div>
 
-          {/* Bottom Controls & Helper Bar */}
-          <div className="shrink-0 px-5 sm:px-10 mt-1 flex flex-wrap items-center justify-between gap-3 text-xs text-[#9FB8CE]">
-            <span>
-              Drag horizontally to spin the arc or hover any card to pause
-            </span>
+          {/* Centered Controls & Round 2 Notice Pill */}
+          <div className="shrink-0 mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 relative z-30">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#061C30]/90 border border-[#FFBE55]/40 text-[10.5px] sm:text-[11px] text-[#FDE6B8]">
+              <span
+                className="w-1.5 h-1.5 rounded-full bg-[#FFBE55] animate-pulse shrink-0"
+                aria-hidden="true"
+              />
+              <span>Round 2 finale rubric shared with shortlisted teams.</span>
+            </div>
             <div className="flex items-center gap-2.5">
               <button
                 type="button"

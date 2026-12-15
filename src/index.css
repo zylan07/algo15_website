@@ -36,6 +36,38 @@ html, body {
   scroll-behavior: smooth;
 }
 
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html,
+  body {
+    cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='26' viewBox='0 0 24 26'><path d='M1.5 1.5 L18.5 13.5 L11.2 14.9 L14.8 22.3 L11.9 23.6 L8.3 16.2 L3.1 20.8 Z' fill='none' stroke='%23000814' stroke-opacity='0.58' stroke-width='3.2' stroke-linejoin='round'/><path d='M1.5 1.5 L18.5 13.5 L11.2 14.9 L14.8 22.3 L11.9 23.6 L8.3 16.2 L3.1 20.8 Z' fill='%23001220' stroke='%23FDE6B8' stroke-width='1.5' stroke-linejoin='round'/></svg>") 1 1, auto;
+  }
+
+  a[href],
+  button,
+  [role='button'],
+  summary,
+  label,
+  select,
+  input[type='submit'],
+  input[type='button'],
+  .cursor-pointer,
+  .cursor-grab {
+    cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='26' viewBox='0 0 24 26'><path d='M1.5 1.5 L18.5 13.5 L11.2 14.9 L14.8 22.3 L11.9 23.6 L8.3 16.2 L3.1 20.8 Z' fill='none' stroke='%23000814' stroke-opacity='0.62' stroke-width='3.2' stroke-linejoin='round'/><path d='M1.5 1.5 L18.5 13.5 L11.2 14.9 L14.8 22.3 L11.9 23.6 L8.3 16.2 L3.1 20.8 Z' fill='%23072238' stroke='%23FFE8A3' stroke-width='1.6' stroke-linejoin='round'/></svg>") 1 1, pointer;
+  }
+
+  a[href]:active,
+  button:active,
+  [role='button']:active,
+  .cursor-pointer:active,
+  .cursor-grabbing {
+    cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='26' viewBox='0 0 24 26'><path d='M1.5 1.5 L18.5 13.5 L11.2 14.9 L14.8 22.3 L11.9 23.6 L8.3 16.2 L3.1 20.8 Z' fill='none' stroke='%23000814' stroke-opacity='0.68' stroke-width='3.2' stroke-linejoin='round'/><path d='M1.5 1.5 L18.5 13.5 L11.2 14.9 L14.8 22.3 L11.9 23.6 L8.3 16.2 L3.1 20.8 Z' fill='%230B2C47' stroke='%23FFBE55' stroke-width='1.7' stroke-linejoin='round'/></svg>") 1 1, pointer;
+  }
+}
+
+.section-contain {
+  contain: layout paint;
+}
+
 :focus-visible {
   outline: 2px solid #FFBE55;
   outline-offset: 2px;
@@ -241,8 +273,8 @@ html, body {
 
 .site-nav-scrolled {
   background: rgba(0, 18, 32, 0.86);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(218, 228, 238, 0.12);
 }
 

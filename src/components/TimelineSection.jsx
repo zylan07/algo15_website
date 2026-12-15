@@ -3,6 +3,10 @@ import { TIMELINE_BADGES, TIMELINE_EVENTS } from '../config/siteConfig';
 import { prefersReducedMotion } from '../utils/motion';
 import { createVisibilityGate, observeResize } from '../utils/canvasLifecycle';
 import { expDamp, getCanvas2dDpr } from '../utils/perfProfile';
+import {
+  isProgrammaticScrollBypassed,
+  setProgrammaticScrollBypass,
+} from '../utils/scrollBypass';
 
 function renderTimelineEmblem(id, isGold) {
   const stroke = isGold ? '#FFBE55' : '#93C5FD';
@@ -125,12 +129,16 @@ export default function TimelineSection() {
 
   const CARD_SPACING = 6.0;
   const START_Z = 5.4;
-  const MAX_TRAVEL_Z = (TIMELINE_EVENTS.length - 1) * CARD_SPACING + 3.6;
+  const MAX_TRAVEL_Z = (TIMELINE_EVENTS.length - 1) * CARD_SPACING + 1.2;
 
   const physRef = useRef({
     targetTravelZ: 0,
     travelZ: 0,
     lastReportedActive: 0,
+    wheelGating: false,
+    lastSyncedSy: -1,
+    endSettledAt: 0,
+    startSettledAt: 0,
   });
 
   function jumpToMilestone(idx) {
@@ -140,6 +148,10 @@ export default function TimelineSection() {
       setActiveIdx(idx);
       return;
     }
+    setProgrammaticScrollBypass(1000);
+    physRef.current.wheelGating = false;
+    physRef.current.endSettledAt = 0;
+    physRef.current.startSettledAt = 0;
     const clamped = Math.max(0, Math.min(TIMELINE_EVENTS.length - 1, idx));
     const desiredTravelZ = Math.max(
       0,
@@ -149,7 +161,7 @@ export default function TimelineSection() {
     const sectionTop =
       sectionEl.getBoundingClientRect().top +
       (window.scrollY || window.pageYOffset || 0);
-    const maxScroll = Math.max(1, sectionEl.offsetHeight - stageEl.offsetHeight);
+    const maxScroll = Math.max(1, sectionEl.offsetHeight - window.innerHeight);
     const targetScrollY = sectionTop + p * maxScroll;
     window.scrollTo({ top: targetScrollY, behavior: 'smooth' });
   }
@@ -220,10 +232,11 @@ export default function TimelineSection() {
       cachedSectionTop = sectionEl.getBoundingClientRect().top + sy;
       cachedMaxScroll = Math.max(
         1,
-        sectionEl.offsetHeight - stageEl.offsetHeight
+        sectionEl.offsetHeight - window.innerHeight
       );
     }
     syncBounds();
+    const stopBodyResize = observeResize(document.body, syncBounds);
 
     // Exact Straight 1-Point Perspective Projection (Zero Left/Right Curve)
     function projectRoadPoint(worldX, relZ) {
@@ -237,12 +250,224 @@ export default function TimelineSection() {
       return { x: screenX, y: screenY, scale };
     }
 
+    let lastExternalSy = window.scrollY || window.pageYOffset || 0;
     function updateScrollTarget() {
       const sy = window.scrollY || window.pageYOffset || 0;
+      const st = physRef.current;
+      if (Math.abs(sy - st.lastSyncedSy) < 1.5) return;
+      const jumpDist = Math.abs(sy - lastExternalSy);
+      lastExternalSy = sy;
+      syncBounds();
+      st.wheelGating = false;
+      st.endSettledAt = 0;
+      st.startSettledAt = 0;
       const p = clamp((sy - cachedSectionTop) / cachedMaxScroll, 0, 1);
-      physRef.current.targetTravelZ = p * MAX_TRAVEL_Z;
+      st.targetTravelZ = p * MAX_TRAVEL_Z;
+      if (
+        isProgrammaticScrollBypassed() ||
+        jumpDist > Math.max(420, window.innerHeight * 0.7)
+      ) {
+        st.travelZ = st.targetTravelZ;
+      }
     }
     updateScrollTarget();
+
+    function applyGatedRoadDelta(deltaPx) {
+      const st = physRef.current;
+      st.wheelGating = true;
+      const stepP = clamp(deltaPx / 2100, -0.064, 0.064);
+      const curTgtP = st.targetTravelZ / MAX_TRAVEL_Z;
+      const nextTgtP = clamp(curTgtP + stepP, 0, 1);
+      if (stepP > 0) st.startSettledAt = 0;
+      if (stepP < 0) st.endSettledAt = 0;
+      st.targetTravelZ = nextTgtP * MAX_TRAVEL_Z;
+    }
+
+    function onWindowWheel(ev) {
+      if (reducedMotion || isMobileView || isProgrammaticScrollBypassed()) {
+        return;
+      }
+      if (ev.target && ev.target.closest && ev.target.closest('[role="dialog"]')) {
+        return;
+      }
+
+      let dx = ev.deltaX;
+      let dy = ev.deltaY;
+      if (ev.deltaMode === 1) {
+        dx *= 32;
+        dy *= 32;
+      } else if (ev.deltaMode === 2) {
+        dx *= window.innerHeight;
+        dy *= window.innerHeight;
+      }
+      if (dy === 0 || Math.abs(dy) < Math.abs(dx)) return;
+
+      syncBounds();
+      const sectionBottom = cachedSectionTop + cachedMaxScroll;
+      const sy = window.scrollY || window.pageYOffset || 0;
+      const st = physRef.current;
+
+      // Prevent rapid downward wheel flicks from skipping entry into Milestone 01
+      if (
+        dy > 0 &&
+        sy < cachedSectionTop - 0.5 &&
+        sy + dy > cachedSectionTop + 1 &&
+        cachedSectionTop - sy <= Math.max(240, dy * 1.25)
+      ) {
+        ev.preventDefault();
+        st.wheelGating = true;
+        st.targetTravelZ = 0;
+        st.travelZ = 0;
+        st.endSettledAt = 0;
+        st.startSettledAt = 0;
+        st.lastSyncedSy = cachedSectionTop;
+        lastExternalSy = cachedSectionTop;
+        window.scrollTo({ top: cachedSectionTop, behavior: 'instant' });
+        return;
+      }
+
+      // Prevent rapid upward wheel flicks from skipping entry back onto Milestone 08
+      if (
+        dy < 0 &&
+        sy > sectionBottom + 0.5 &&
+        sy + dy < sectionBottom - 1 &&
+        sy - sectionBottom <= Math.max(240, Math.abs(dy) * 1.25)
+      ) {
+        ev.preventDefault();
+        st.wheelGating = true;
+        st.targetTravelZ = MAX_TRAVEL_Z;
+        st.travelZ = MAX_TRAVEL_Z;
+        st.endSettledAt = 0;
+        st.startSettledAt = 0;
+        st.lastSyncedSy = sectionBottom;
+        window.scrollTo({ top: sectionBottom, behavior: 'instant' });
+        return;
+      }
+
+      const inPinnedZone =
+        sy >= cachedSectionTop - 2 && sy <= sectionBottom + 2;
+      if (!inPinnedZone) return;
+
+      const curP = st.travelZ / MAX_TRAVEL_Z;
+      const tgtP = st.targetTravelZ / MAX_TRAVEL_Z;
+      const now = performance.now();
+
+      if (dy > 0) {
+        if (
+          tgtP >= 0.995 &&
+          curP >= 0.99 &&
+          st.endSettledAt > 0 &&
+          now - st.endSettledAt >= 180
+        ) {
+          st.wheelGating = false;
+          return;
+        }
+        ev.preventDefault();
+        applyGatedRoadDelta(dy);
+      } else {
+        if (
+          tgtP <= 0.005 &&
+          curP <= 0.01 &&
+          st.startSettledAt > 0 &&
+          now - st.startSettledAt >= 180
+        ) {
+          st.wheelGating = false;
+          return;
+        }
+        ev.preventDefault();
+        applyGatedRoadDelta(dy);
+      }
+    }
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let lastTouchY = 0;
+    let touchAxis = null;
+
+    function onWindowTouchStart(ev) {
+      if (!ev.touches || ev.touches.length !== 1) return;
+      touchStartX = ev.touches[0].clientX;
+      touchStartY = ev.touches[0].clientY;
+      lastTouchY = touchStartY;
+      touchAxis = null;
+    }
+
+    function onWindowTouchMove(ev) {
+      if (
+        reducedMotion ||
+        isMobileView ||
+        isProgrammaticScrollBypassed() ||
+        !ev.touches ||
+        ev.touches.length !== 1
+      ) {
+        return;
+      }
+      if (ev.target && ev.target.closest && ev.target.closest('[role="dialog"]')) {
+        return;
+      }
+      const curX = ev.touches[0].clientX;
+      const curY = ev.touches[0].clientY;
+      if (touchAxis === null) {
+        const adx = Math.abs(curX - touchStartX);
+        const ady = Math.abs(curY - touchStartY);
+        if (adx > 8 || ady > 8) {
+          touchAxis = ady >= adx ? 'v' : 'h';
+        }
+      }
+      if (touchAxis !== 'v') {
+        lastTouchY = curY;
+        return;
+      }
+
+      syncBounds();
+      const sectionBottom = cachedSectionTop + cachedMaxScroll;
+      const sy = window.scrollY || window.pageYOffset || 0;
+      const inPinnedZone =
+        sy >= cachedSectionTop - 2 && sy <= sectionBottom + 2;
+      if (!inPinnedZone) {
+        lastTouchY = curY;
+        return;
+      }
+
+      const dy = lastTouchY - curY;
+      lastTouchY = curY;
+      if (Math.abs(dy) < 0.5) return;
+
+      const st = physRef.current;
+      const curP = st.travelZ / MAX_TRAVEL_Z;
+      const tgtP = st.targetTravelZ / MAX_TRAVEL_Z;
+      const now = performance.now();
+
+      if (dy > 0) {
+        if (
+          tgtP >= 0.995 &&
+          curP >= 0.99 &&
+          st.endSettledAt > 0 &&
+          now - st.endSettledAt >= 180
+        ) {
+          st.wheelGating = false;
+          return;
+        }
+        if (ev.cancelable) ev.preventDefault();
+        applyGatedRoadDelta(dy * 1.45);
+      } else {
+        if (
+          tgtP <= 0.005 &&
+          curP <= 0.01 &&
+          st.startSettledAt > 0 &&
+          now - st.startSettledAt >= 180
+        ) {
+          st.wheelGating = false;
+          return;
+        }
+        if (ev.cancelable) ev.preventDefault();
+        applyGatedRoadDelta(dy * 1.45);
+      }
+    }
+
+    function onWindowTouchEnd() {
+      touchAxis = null;
+    }
 
     function onTimelineResize() {
       syncBounds();
@@ -251,6 +476,10 @@ export default function TimelineSection() {
     }
 
     window.addEventListener('scroll', updateScrollTarget, { passive: true });
+    window.addEventListener('wheel', onWindowWheel, { passive: false });
+    window.addEventListener('touchstart', onWindowTouchStart, { passive: true });
+    window.addEventListener('touchmove', onWindowTouchMove, { passive: false });
+    window.addEventListener('touchend', onWindowTouchEnd, { passive: true });
     const stopResize = observeResize(stageEl, onTimelineResize);
 
     let lastFrameTime = performance.now();
@@ -261,6 +490,28 @@ export default function TimelineSection() {
       st.travelZ += (st.targetTravelZ - st.travelZ) * expDamp(8.5, dt);
       if (Math.abs(st.targetTravelZ - st.travelZ) < 0.0008) {
         st.travelZ = st.targetTravelZ;
+      }
+
+      const curP = clamp(st.travelZ / MAX_TRAVEL_Z, 0, 1);
+      const tgtP = clamp(st.targetTravelZ / MAX_TRAVEL_Z, 0, 1);
+      if (curP >= 0.99 && tgtP >= 0.995) {
+        if (st.endSettledAt === 0) st.endSettledAt = now;
+      } else {
+        st.endSettledAt = 0;
+      }
+      if (curP <= 0.01 && tgtP <= 0.005) {
+        if (st.startSettledAt === 0) st.startSettledAt = now;
+      } else {
+        st.startSettledAt = 0;
+      }
+
+      if (st.wheelGating && !isProgrammaticScrollBypassed()) {
+        const desiredSy = cachedSectionTop + curP * cachedMaxScroll;
+        const curSy = window.scrollY || window.pageYOffset || 0;
+        if (Math.abs(curSy - desiredSy) >= 0.5) {
+          st.lastSyncedSy = desiredSy;
+          window.scrollTo({ top: desiredSy, behavior: 'instant' });
+        }
       }
 
       // Determine active foreground milestone
@@ -621,7 +872,12 @@ export default function TimelineSection() {
       if (rafId !== 0) cancelAnimationFrame(rafId);
       stopGate();
       stopResize();
+      stopBodyResize();
       window.removeEventListener('scroll', updateScrollTarget);
+      window.removeEventListener('wheel', onWindowWheel);
+      window.removeEventListener('touchstart', onWindowTouchStart);
+      window.removeEventListener('touchmove', onWindowTouchMove);
+      window.removeEventListener('touchend', onWindowTouchEnd);
     };
   }, [reducedMotion, isMobileView]);
 
@@ -633,41 +889,35 @@ export default function TimelineSection() {
       <section
         id="timeline"
         ref={sectionRef}
-        className="relative z-20 pt-[76px] pb-3 bg-[#001220]"
+        className="relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-10 bg-[#001220]"
       >
         <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
-          <div className="rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 px-4 py-5 sm:px-8 sm:py-6 overflow-hidden relative">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-8 items-end">
-              <div className="lg:col-span-7">
-                <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8]">
-                  {'04 \u2022 EVENT TIMELINE'}
-                </div>
-                <h2
-                  className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
-                  style={{
-                    fontFamily: "'Instrument Serif', serif",
-                    fontSize: 'clamp(24px, 2.8vw, 38px)',
-                  }}
-                >
-                  Algo15{' '}
-                  <em className="not-italic text-[#C8DCEF]">Roadmap.</em>
-                </h2>
+          <div className="rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 overflow-hidden relative">
+            <div className="text-center max-w-xl mx-auto">
+              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8]">
+                {'04 \u2022 EVENT TIMELINE'}
               </div>
-              <div className="lg:col-span-5">
-                <p className="text-[#B6C9DC] text-xs sm:text-sm leading-snug">
-                  Follow every milestone from December 2026 squad registration
-                  through the Round 1 online sprint to the 24-hour campus
-                  finale at KPRIET, Coimbatore.
-                </p>
-              </div>
+              <h2
+                className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
+                style={{
+                  fontFamily: "'Instrument Serif', serif",
+                  fontSize: 'clamp(26px, 3vw, 38px)',
+                }}
+              >
+                Algo15{' '}
+                <em className="not-italic text-[#C8DCEF]">Roadmap.</em>
+              </h2>
+              <p className="hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5">
+                Key dates from squad registration to the 24-hour campus finale.
+              </p>
             </div>
-            <div className="w-full h-px bg-white/15 mt-3.5" aria-hidden="true" />
+            <div className="w-full h-px bg-white/12 my-6" aria-hidden="true" />
 
-            {/* Vertical Timeline Spine + Milestone Cards */}
-            <div className="relative mt-5 pl-6 sm:pl-0 md:grid md:grid-cols-2 md:gap-5 space-y-4 md:space-y-0">
+            {/* Clean Airy Vertical Timeline Spine */}
+            <div className="relative pl-6 sm:pl-0 md:grid md:grid-cols-2 md:gap-5 space-y-4 md:space-y-0">
               <div
                 aria-hidden="true"
-                className="md:hidden absolute left-2 top-3 bottom-3 w-[2px] rounded-full"
+                className="md:hidden absolute left-[7px] top-4 bottom-4 w-[2px] rounded-full"
                 style={{
                   background:
                     'linear-gradient(180deg, #FFBE55 0%, #93C5FD 55%, #FFBE55 100%)',
@@ -675,26 +925,19 @@ export default function TimelineSection() {
               />
               {TIMELINE_EVENTS.map((ev) => {
                 const isGold = ev.accent === 'gold';
-                const badgeText = TIMELINE_BADGES[ev.id] || '';
                 return (
                   <article
                     key={ev.id}
-                    style={{
-                      background:
-                        'linear-gradient(165deg, rgba(8, 32, 54, 0.96) 0%, rgba(3, 15, 28, 0.98) 100%)',
-                      boxShadow:
-                        'inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 16px 36px rgba(0, 0, 0, 0.72)',
-                    }}
                     className={
-                      'relative rounded-xl border ' +
-                      (isGold ? 'border-[#FFD68C]/40' : 'border-[#93C5FD]/40')
+                      'relative rounded-2xl bg-[#041526]/90 border p-4 sm:p-5 ' +
+                      (isGold ? 'border-[#FFD68C]/35' : 'border-[#93C5FD]/35')
                     }
                   >
                     {/* Mobile spine node dot */}
                     <span
                       aria-hidden="true"
                       className={
-                        'md:hidden absolute -left-[22px] top-3.5 w-3 h-3 rounded-full border-2 border-[#001220] ' +
+                        'md:hidden absolute -left-[22px] top-5 w-3 h-3 rounded-full border-2 border-[#001220] ' +
                         (isGold
                           ? 'bg-[#FFBE55] shadow-[0_0_10px_#FFBE55]'
                           : 'bg-[#93C5FD] shadow-[0_0_10px_#93C5FD]')
@@ -702,59 +945,21 @@ export default function TimelineSection() {
                     />
                     <div
                       className={
-                        (isGold
-                          ? 'bg-[#FFBE55] text-[#041526]'
-                          : 'bg-[#93C5FD] text-[#041526]') +
-                        ' px-3.5 py-2 font-mono text-[10px] font-medium uppercase tracking-[0.14em] flex items-center justify-between gap-2 rounded-t-xl'
+                        'font-mono text-[10.5px] uppercase tracking-[0.16em] font-medium ' +
+                        (isGold ? 'text-[#FFBE55]' : 'text-[#93C5FD]')
                       }
                     >
-                      <span>{ev.phase}</span>
-                      <span className="flex items-center gap-2">
-                        {badgeText ? (
-                          <span className="px-1.5 py-0.5 rounded bg-[#001220]/15 text-[9px]">
-                            {badgeText}
-                          </span>
-                        ) : null}
-                        <span>{`0${ev.id + 1} / 08`}</span>
-                      </span>
+                      {`0${ev.id + 1} \u2022 ${ev.date}`}
                     </div>
-                    <div className="px-4 pt-3.5 flex items-start justify-between gap-3">
-                      <div className="text-left">
-                        <div className="font-mono text-[11px] font-medium text-[#FFBE55]">
-                          {ev.date}
-                        </div>
-                        <h3
-                          className="text-xl sm:text-2xl text-white font-normal leading-[1.12] mt-1"
-                          style={{ fontFamily: "'Instrument Serif', serif" }}
-                        >
-                          {ev.title}
-                        </h3>
-                      </div>
-                      <div className="w-[38px] h-[38px] rounded-lg bg-[#08243E]/90 border border-white/12 p-1.5 shrink-0 flex items-center justify-center">
-                        {renderTimelineEmblem(ev.id, isGold)}
-                      </div>
-                    </div>
-                    <p className="px-4 pt-2 text-xs text-[#E4EEF7] leading-relaxed text-left">
+                    <h3
+                      className="text-xl sm:text-2xl text-white font-normal leading-tight mt-1"
+                      style={{ fontFamily: "'Instrument Serif', serif" }}
+                    >
+                      {ev.title}
+                    </h3>
+                    <p className="text-xs sm:text-[13px] text-[#DCE8F4] leading-relaxed mt-1.5">
                       {ev.details}
                     </p>
-                    <div className="mx-4 mt-3 mb-3.5 pt-2.5 border-t border-white/12 grid grid-cols-2 gap-2.5 text-left">
-                      <div>
-                        <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#93C5FD]">
-                          {ev.spec1Label}
-                        </div>
-                        <div className="text-xs font-medium text-[#FDE6B8] mt-0.5">
-                          {ev.spec1Value}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#93C5FD]">
-                          {ev.spec2Label}
-                        </div>
-                        <div className="text-xs font-medium text-[#FDE6B8] mt-0.5">
-                          {ev.spec2Value}
-                        </div>
-                      </div>
-                    </div>
                   </article>
                 );
               })}
@@ -791,7 +996,7 @@ export default function TimelineSection() {
                 </h2>
               </div>
               <div className="font-mono text-[10.5px] sm:text-[11px] text-[#9FB8CE]">
-                {'Scroll down to advance along the 3-lane timeline \u2022 Click any card or bottom marker to jump'}
+                {'Scroll to advance \u2022 Click card or marker to jump'}
               </div>
             </div>
 
@@ -815,8 +1020,7 @@ export default function TimelineSection() {
                   Schedule Overview
                 </h3>
                 <p className="text-[11.5px] text-[#B6C9DC] leading-relaxed mt-1">
-                  All milestones advance together along the three-lane Algo15
-                  roadmap.
+                  Eight milestones across Round 1 and the 24-hour finale.
                 </p>
                 <div className="mt-3 space-y-1 font-mono text-[11px]">
                   <div className="flex items-center justify-between">
@@ -1002,6 +1206,7 @@ export default function TimelineSection() {
                         type="button"
                         onClick={() => jumpToMilestone(idx)}
                         aria-label={`Jump to ${ev.title}`}
+                        aria-current={isCurrent ? 'step' : undefined}
                         style={{ left: `${pct.toFixed(2)}%` }}
                         className={
                           'absolute -translate-x-1/2 z-10 px-2 py-0.5 rounded-full font-mono text-[10px] cursor-pointer transition-colors ' +

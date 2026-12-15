@@ -589,19 +589,19 @@ export default function AboutSection() {
     {
       num: '/01',
       title: '24-Hour SDG Build',
-      desc: 'Tackle pressing UN Sustainable Development Goal challenges with practical, working software engineered from scratch during a 24-hour sprint.',
+      desc: 'Solve real UN SDG challenges with working software built from scratch in 24 hours.',
       kind: 'globe',
     },
     {
       num: '/02',
       title: 'Two-Stage Merit Path',
-      desc: 'Qualify through the February 13\u201314 online prototype round to earn free entry into the 24-hour on-campus finale at KPRIET, Coimbatore.',
+      desc: 'Clear the Feb 13\u201314 online round to join the campus finale at KPRIET free.',
       kind: 'monoliths',
     },
     {
       num: '/03',
       title: 'Teams of 2\u20134 Builders',
-      desc: 'Collaborate in squads of 2 to 4 engineering students to compete for merit awards and the INR 30,000 cash prize pool.',
+      desc: 'Team up in squads of 2\u20134 builders to compete for \u20b930,000 in cash awards.',
       kind: 'constellation',
     },
   ];
@@ -632,71 +632,60 @@ export default function AboutSection() {
     <section
       id="about"
       ref={sectionRef}
-      className="relative z-20 pt-[76px] pb-3 bg-[#001220]"
+      className="section-contain relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-3 bg-[#001220]"
     >
       <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
-        <div className="lg:h-[calc(100svh-88px)] min-h-0 rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 px-5 py-4 sm:px-10 sm:py-5 flex flex-col justify-between overflow-hidden relative">
-          {/* 12-Column Asymmetric Editorial Header Grid */}
-          <div className="shrink-0 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-8 items-start">
-              {/* Left Column (lg:col-span-5) */}
-              <div className="lg:col-span-5">
-                <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
-                  {'01 \u2022 ABOUT ALGO15'}
-                </div>
-                <h2
-                  className={
-                    'vault-head-title' +
-                    (visible ? ' is-visible' : '') +
-                    ' leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5'
-                  }
-                  style={{
-                    fontFamily: "'Instrument Serif', serif",
-                    fontSize: 'clamp(24px, 2.8vw, 38px)',
-                  }}
-                >
-                  Built for practical{' '}
-                  <em className="not-italic text-[#C8DCEF]">SDG engineering.</em>
-                </h2>
-              </div>
-
-              {/* Right Column (lg:col-span-7) */}
-              <div className="lg:col-span-7 lg:pt-0.5">
-                <p
-                  className={
-                    'vault-head-fade' +
-                    (visible ? ' is-visible' : '') +
-                    ' text-[#B6C9DC] text-xs sm:text-sm leading-snug'
-                  }
-                >
-                  Algo15 — Software Edition is a 24-hour inter-college hackathon
-                  hosted by the Department of Computer Science and Engineering at
-                  KPRIET, Coimbatore. Anchored in the UN Sustainable Development
-                  Goals, student teams advance from an online prototype sprint to
-                  an on-campus finale.
-                </p>
-                <a
-                  href="#format"
-                  className={
-                    'vault-head-fade' +
-                    (visible ? ' is-visible' : '') +
-                    ' mt-2 inline-flex items-center gap-2.5 text-xs sm:text-sm text-white hover:opacity-80 transition-opacity min-h-[44px] sm:min-h-0'
-                  }
-                >
-                  <span className="w-6 h-6 rounded-full bg-[#FDE6B8] inline-flex items-center justify-center shrink-0">
-                    {renderArrowSvg('#001220')}
-                  </span>
-                  <span>Explore Format</span>
-                </a>
-              </div>
+        <div className="h-auto lg:h-[calc(100svh-88px)] min-h-0 rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:py-6 lg:px-10 flex flex-col justify-between overflow-hidden relative">
+          {/* Centered Editorial Header */}
+          <div className="shrink-0 relative z-10 text-center max-w-2xl mx-auto">
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+              {'01 \u2022 ABOUT ALGO15'}
             </div>
-
-            {/* Full-Width Architectural Hairline across all 12 columns */}
-            <div className="w-full h-px bg-white/15 mt-2.5 sm:mt-3" aria-hidden="true" />
+            <h2
+              className={
+                'vault-head-title' +
+                (visible ? ' is-visible' : '') +
+                ' leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1'
+              }
+              style={{
+                fontFamily: "'Instrument Serif', serif",
+                fontSize: 'clamp(26px, 2.8vw, 38px)',
+              }}
+            >
+              Built for practical{' '}
+              <em className="not-italic text-[#C8DCEF]">SDG engineering.</em>
+            </h2>
+            <p
+              className={
+                'vault-head-fade' +
+                (visible ? ' is-visible' : '') +
+                ' hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5'
+              }
+            >
+              A 24-hour inter-college software hackathon built around UN
+              Sustainable Development Goals.
+            </p>
+            <div className="mt-2.5 lg:mt-3">
+              <a
+                href="#format"
+                className={
+                  'vault-head-fade' +
+                  (visible ? ' is-visible' : '') +
+                  ' inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#FDE6B8] hover:text-white transition-colors min-h-[44px] sm:min-h-0'
+                }
+              >
+                <span className="w-6 h-6 rounded-full bg-[#FDE6B8] inline-flex items-center justify-center shrink-0">
+                  {renderArrowSvg('#001220')}
+                </span>
+                <span>Explore Format</span>
+              </a>
+            </div>
           </div>
 
+          <div className="w-full h-px bg-white/12 my-4 lg:my-4 relative z-10 shrink-0" aria-hidden="true" />
+
           {/* 3 Dual-Face 3D-Flip Interactive Cards */}
-          <div className="relative z-10 lg:flex-1 lg:min-h-0 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 mt-3.5 sm:mt-4">
+          <div className="relative z-10 lg:flex-1 lg:min-h-0 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6 items-center">
             {cards.map((card, idx) => {
               const isActive = activeCard === idx;
               const sheenDelay = `${(idx * 1.1).toFixed(1)}s`;
@@ -704,8 +693,9 @@ export default function AboutSection() {
                 <div
                   key={card.num}
                   className={
-                    'vault-card-rise lg:h-full lg:min-h-0' +
-                    (visible ? ' is-visible' : '')
+                    'vault-card-rise' +
+                    (visible ? ' is-visible' : '') +
+                    ' flex items-center'
                   }
                   style={{
                     transitionDelay: visible ? `${idx * 150}ms` : '0ms',
@@ -724,20 +714,20 @@ export default function AboutSection() {
                       }
                     }}
                     className={
-                      'vault-card h-[285px] sm:h-[305px] lg:h-full lg:min-h-0 relative cursor-pointer select-none focus:outline-none' +
+                      'vault-card w-full min-h-[240px] h-[250px] sm:h-[280px] lg:min-h-0 lg:h-[clamp(245px,42svh,336px)] relative cursor-pointer select-none focus:outline-none' +
                       (isActive ? ' is-active' : '')
                     }
                   >
                     <div className="vault-card-flipper">
                       {/* FRONT FACE */}
-                      <div className="vault-card-face vault-card-face-front flex flex-col items-center justify-center text-center px-5 pt-9 pb-4 gap-2">
+                      <div className="vault-card-face vault-card-face-front flex flex-col items-center justify-center text-center p-5 sm:p-6 gap-2">
                         <span
                           className="prize-sheen-bar"
                           aria-hidden="true"
                           style={{ animationDelay: sheenDelay, opacity: 0.72 }}
                         />
                         <div
-                          className="absolute top-0 left-0 z-10 w-[64px] h-[36px] rounded-br-[16px] flex items-center justify-center text-[#FDE6B8] font-mono font-medium text-xs tracking-[-0.02em]"
+                          className="absolute top-0 left-0 z-10 w-[56px] h-[32px] rounded-br-[16px] flex items-center justify-center text-[#FDE6B8] font-mono font-medium text-xs tracking-[-0.02em]"
                           style={{
                             borderRight: '1.5px solid rgba(255, 214, 140, 0.42)',
                             borderBottom: '1.5px solid rgba(255, 214, 140, 0.42)',
@@ -745,31 +735,31 @@ export default function AboutSection() {
                         >
                           {card.num}
                         </div>
-                        <div className="pointer-events-none relative z-10 w-[clamp(112px,16svh,168px)] h-[clamp(112px,16svh,168px)] shrink-0 flex items-center justify-center">
+                        <div className="pointer-events-none relative z-10 w-[104px] h-[104px] sm:w-[114px] sm:h-[114px] lg:w-[120px] lg:h-[120px] shrink-0 flex items-center justify-center">
                           <VaultCardIcon kind={card.kind} />
                         </div>
                         <h3
-                          className="relative z-10 text-xl sm:text-2xl lg:text-[26px] leading-tight tracking-[-0.02em] text-white font-normal px-2"
+                          className="relative z-10 text-xl sm:text-2xl lg:text-[24px] leading-tight tracking-[-0.02em] text-white font-normal px-2"
                           style={{ fontFamily: "'Instrument Serif', serif" }}
                         >
                           {card.title}
                         </h3>
-                        <div className="relative z-10 flex items-center justify-center gap-2 text-[10.5px] font-mono uppercase tracking-[0.18em] text-[#FDE6B8]/85">
+                        <span className="relative z-10 inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-[#061D33]/80 border border-[#FFD68C]/25 text-[10px] font-mono uppercase tracking-[0.16em] text-[#FDE6B8]">
                           <span className="hidden lg:inline">Hover to explore</span>
                           <span className="lg:hidden">Tap to flip</span>
                           {renderArrowSvg('rgba(253, 230, 184, 0.85)')}
-                        </div>
+                        </span>
                       </div>
 
                       {/* BACK FACE */}
-                      <div className="vault-card-face vault-card-face-back flex flex-col items-center justify-center text-center h-full px-5 pt-9 pb-4">
+                      <div className="vault-card-face vault-card-face-back flex flex-col items-center justify-center text-center h-full p-5 sm:p-6 gap-2.5">
                         <span
                           className="prize-sheen-bar"
                           aria-hidden="true"
                           style={{ animationDelay: sheenDelay, opacity: 0.72 }}
                         />
                         <div
-                          className="absolute top-0 left-0 z-10 w-[64px] h-[36px] rounded-br-[16px] flex items-center justify-center text-[#FDE6B8] font-mono font-medium text-xs tracking-[-0.02em]"
+                          className="absolute top-0 left-0 z-10 w-[56px] h-[32px] rounded-br-[16px] flex items-center justify-center text-[#FDE6B8] font-mono font-medium text-xs tracking-[-0.02em]"
                           style={{
                             borderRight: '1.5px solid rgba(255, 214, 140, 0.42)',
                             borderBottom: '1.5px solid rgba(255, 214, 140, 0.42)',
@@ -778,25 +768,22 @@ export default function AboutSection() {
                           {card.num}
                         </div>
                         <h3
-                          className="relative z-10 text-xl sm:text-2xl lg:text-[26px] leading-[1.12] tracking-[-0.02em] text-white font-normal"
+                          className="relative z-10 text-xl sm:text-2xl lg:text-[24px] leading-[1.12] tracking-[-0.02em] text-white font-normal"
                           style={{ fontFamily: "'Instrument Serif', serif" }}
                         >
                           {card.title}
                         </h3>
-                        <p className="relative z-10 text-xs sm:text-sm leading-relaxed text-[#DCE8F4] max-w-[34ch] mx-auto mt-2">
+                        <p className="relative z-10 text-xs sm:text-sm leading-relaxed text-[#DCE8F4] max-w-[30ch] mx-auto">
                           {card.desc}
                         </p>
                         <a
                           href={SITE_CONFIG.unstopUrl}
                           onClick={(ev) => ev.stopPropagation()}
-                          className="relative z-10 mt-3.5 liquid-glass liquid-glass-primary rounded-full px-6 min-h-[44px] sm:min-h-0 sm:py-2 text-xs font-medium text-white inline-flex items-center gap-2 mx-auto hover:scale-[1.03]"
+                          className="relative z-10 liquid-glass liquid-glass-primary rounded-full px-6 min-h-[44px] sm:min-h-0 sm:py-2 text-xs font-medium text-white inline-flex items-center gap-2 mx-auto hover:scale-[1.03]"
                         >
                           <span>Register</span>
                           {renderArrowSvg('#FFFFFF')}
                         </a>
-                        <span className="lg:hidden relative z-10 mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#93C5FD]/80">
-                          Tap card to flip back
-                        </span>
                       </div>
                     </div>
                   </article>

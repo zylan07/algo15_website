@@ -554,6 +554,7 @@ function SkyStarsCanvas({ hostRef }) {
     let rafId = 0;
     let isActive = true;
     let lastTime = performance.now();
+    let lastDrawTime = 0;
 
     function render(now) {
       if (!isActive) {
@@ -561,8 +562,14 @@ function SkyStarsCanvas({ hostRef }) {
         return;
       }
 
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      if (!reduced && lastDrawTime !== 0 && now - lastDrawTime < 42) {
+        rafId = requestAnimationFrame(render);
+        return;
+      }
+
+      const dt = Math.min(0.1, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
+      lastDrawTime = now;
 
       ctx.clearRect(0, 0, width, height);
 
@@ -708,7 +715,7 @@ function MeadowCanvas({ registerHovered, hostRef }) {
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
-      antialias: !perf.isMobile,
+      antialias: bypassBloom ? !perf.isMobile : false,
       powerPreference: 'high-performance',
     });
     renderer.setPixelRatio(dpr);
@@ -1131,9 +1138,34 @@ function MeadowCanvas({ registerHovered, hostRef }) {
     window.addEventListener('touchmove', onTouchMove, { passive: true });
     window.addEventListener('touchend', onTouchEnd, { passive: true });
 
+    let runtimeBypassBloom = bypassBloom;
+    let runtimeDpr = dpr;
+    let wdStage = reduced || bypassBloom ? 2 : 0;
+    let wdWarmup = 0;
+    let wdCount = 0;
+    let wdTimeSum = 0;
+    let prevWallNow = performance.now();
+
+    function applyRuntimeDpr(nextDpr) {
+      runtimeDpr = nextDpr;
+      const nextW = Math.max(1, Math.floor(width * nextDpr));
+      const nextH = Math.max(1, Math.floor(height * nextDpr));
+      renderer.setPixelRatio(nextDpr);
+      renderer.setSize(width, height);
+      if (!runtimeBypassBloom && sceneRT && composer && bloomPass) {
+        const bloomW = Math.max(1, Math.floor(nextW * 0.5));
+        const bloomH = Math.max(1, Math.floor(nextH * 0.5));
+        sceneRT.setSize(nextW, nextH);
+        composer.setPixelRatio(nextDpr);
+        composer.setSize(width, height);
+        bloomPass.setSize(bloomW, bloomH);
+      }
+      material.uniforms.uPixelRatio.value = nextDpr;
+    }
+
     function renderPassChain() {
       if (contextLost || disposed) return;
-      if (bypassBloom || !composer) {
+      if (runtimeBypassBloom || !composer) {
         renderer.setRenderTarget(null);
         renderer.setClearColor(0x000000, 0.0);
         renderer.clear(true, true, true);
@@ -1154,7 +1186,7 @@ function MeadowCanvas({ registerHovered, hostRef }) {
       updateHostRect();
       width = Math.max(1, hostEl.clientWidth || window.innerWidth);
       height = Math.max(1, hostEl.clientHeight || window.innerHeight);
-      dpr = getWebglDpr();
+      dpr = Math.min(runtimeDpr, getWebglDpr());
       const nextW = Math.max(1, Math.floor(width * dpr));
       const nextH = Math.max(1, Math.floor(height * dpr));
 
@@ -1162,7 +1194,7 @@ function MeadowCanvas({ registerHovered, hostRef }) {
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(dpr);
       renderer.setSize(width, height);
-      if (!bypassBloom && sceneRT && composer && bloomPass) {
+      if (!runtimeBypassBloom && sceneRT && composer && bloomPass) {
         const bloomW = Math.max(1, Math.floor(nextW * 0.5));
         const bloomH = Math.max(1, Math.floor(nextH * 0.5));
         sceneRT.setSize(nextW, nextH);
@@ -1250,6 +1282,41 @@ function MeadowCanvas({ registerHovered, hostRef }) {
       material.uniforms.uTime.value = elapsed;
       if (compositePass) {
         compositePass.uniforms.uTime.value = elapsed;
+      }
+
+      const wallGap = now - prevWallNow;
+      prevWallNow = now;
+      if (wdStage < 2 && wallGap > 0 && wallGap < 120) {
+        if (wdWarmup < 6) {
+          wdWarmup++;
+        } else {
+          wdTimeSum += wallGap;
+          wdCount++;
+          if (wdStage === 0 && wdCount >= 24) {
+            const avgMs = wdTimeSum / wdCount;
+            if (avgMs > 21) {
+              if (runtimeDpr > 1.0) {
+                applyRuntimeDpr(1.0);
+                wdStage = 1;
+                wdTimeSum = 0;
+                wdCount = 0;
+              } else {
+                runtimeBypassBloom = true;
+                material.uniforms.uMobileWarmth.value = 0.16;
+                wdStage = 2;
+              }
+            } else {
+              wdStage = 2;
+            }
+          } else if (wdStage === 1 && wdCount >= 20) {
+            const avgMs = wdTimeSum / wdCount;
+            if (avgMs > 21) {
+              runtimeBypassBloom = true;
+              material.uniforms.uMobileWarmth.value = 0.16;
+            }
+            wdStage = 2;
+          }
+        }
       }
 
       renderPassChain();
@@ -1751,6 +1818,12 @@ function DeskCountdownInstrument({
         transformOrigin: 'center bottom',
         transform:
           'translate3d(-50%, -100%, 0) perspective(900px) rotateX(7deg) rotateY(-15deg) rotateZ(0.3deg) scale(0.068)',
+        '--clock-cell-bg': 'rgba(22, 13, 7, 0.88)',
+        '--clock-cell-border': 'rgba(245, 183, 89, 0.22)',
+        '--clock-digit-col': '#F5B759',
+        '--clock-sec-col': '#FFD58A',
+        '--clock-colon-col': 'rgba(245, 183, 89, 0.55)',
+        '--clock-label-col': '#E6C28A',
       }}
     >
       {/* Floating Header above chassis (out of flow so bottom edge aligns strictly with surface anchor) */}
@@ -1785,15 +1858,20 @@ function DeskCountdownInstrument({
       {/* Main Instrument Chassis */}
       <div
         ref={chassisRef}
-        className="relative z-10 rounded-2xl sm:rounded-3xl px-3 py-4 sm:px-8 sm:py-7 transition-[background-color,border-color] duration-300"
+        className="relative z-10 rounded-2xl sm:rounded-3xl px-3 py-4 sm:px-8 sm:py-7"
         style={{
-          background: 'rgba(20, 15, 11, 0.94)',
-          backdropFilter: 'blur(14px)',
-          WebkitBackdropFilter: 'blur(14px)',
-          border: '1.5px solid rgba(255, 200, 115, 0.52)',
-          borderLeft: '2.5px solid rgba(255, 224, 150, 0.85)',
+          background:
+            'linear-gradient(95deg, #2d1d11 0%, #19110b 55%, #0e0a07 100%)',
+          backdropFilter: 'none',
+          WebkitBackdropFilter: 'none',
+          borderTop: '1px solid rgba(255, 198, 108, 0.34)',
+          borderRight: '1px solid rgba(10, 6, 3, 0.92)',
+          borderBottom: '1px solid rgba(10, 6, 3, 0.95)',
+          borderLeft: '2px solid rgba(255, 204, 120, 0.78)',
           boxShadow:
-            'inset 2px 0 6px rgba(255, 200, 115, 0.35), 0 4px 10px rgba(8, 5, 2, 0.9)',
+            'inset 20px 6px 26px rgba(255, 200, 110, 0.52), -14px 0 28px rgba(255, 184, 72, 0.28), 0 18px 42px rgba(14, 7, 2, 0.88)',
+          filter: 'blur(5px) contrast(0.92) saturate(0.9) brightness(0.88)',
+          opacity: 0.94,
         }}
       >
         <div className="grid grid-cols-4 sm:flex sm:items-center sm:justify-center gap-1.5 sm:gap-3.5">
@@ -1802,7 +1880,8 @@ function DeskCountdownInstrument({
               {idx > 0 ? (
                 <span
                   aria-hidden="true"
-                  className="hidden sm:flex items-center justify-center text-3xl text-[#FFCC7A]/55 pb-5 font-light select-none"
+                  className="hidden sm:flex items-center justify-center text-3xl pb-5 font-light select-none"
+                  style={{ color: 'var(--clock-colon-col)' }}
                 >
                   :
                 </span>
@@ -1810,26 +1889,29 @@ function DeskCountdownInstrument({
               <div
                 className="rounded-xl sm:rounded-2xl px-1.5 py-3 sm:px-5 sm:py-5 sm:min-w-[120px] text-center"
                 style={{
-                  background: 'rgba(9, 24, 39, 0.85)',
-                  border: '1px solid rgba(255, 214, 140, 0.24)',
-                  boxShadow: 'inset 0 1px 1px rgba(255, 240, 196, 0.14)',
+                  background: 'var(--clock-cell-bg)',
+                  border: '1px solid var(--clock-cell-border)',
+                  boxShadow: 'inset 0 1px 1px rgba(255, 220, 165, 0.14)',
                 }}
               >
                 <div
-                  className={
-                    'tabular-nums text-2xl sm:text-4xl lg:text-5xl leading-none font-normal ' +
-                    (ch.gold ? 'text-[#FFBE55]' : 'text-[#FFE6A3]')
-                  }
+                  className="tabular-nums text-2xl sm:text-4xl lg:text-5xl leading-none font-normal"
                   style={{
                     fontFamily: "'Instrument Serif', serif",
+                    color: ch.gold
+                      ? 'var(--clock-sec-col)'
+                      : 'var(--clock-digit-col)',
                     textShadow: ch.gold
-                      ? '0 0 18px rgba(255, 190, 88, 0.50)'
-                      : '0 2px 14px rgba(255, 230, 163, 0.34)',
+                      ? '0 0 12px rgba(255, 195, 96, 0.42)'
+                      : '0 1px 10px rgba(245, 183, 89, 0.30)',
                   }}
                 >
                   {ch.val}
                 </div>
-                <div className="text-[9px] sm:text-[11px] uppercase tracking-[0.18em] text-[#FDE6B8] mt-1.5 sm:mt-2.5">
+                <div
+                  className="text-[9px] sm:text-[11px] uppercase tracking-[0.18em] mt-1.5 sm:mt-2.5"
+                  style={{ color: 'var(--clock-label-col)' }}
+                >
                   {ch.label}
                 </div>
               </div>
@@ -1838,18 +1920,30 @@ function DeskCountdownInstrument({
         </div>
       </div>
 
-      {/* Grounded Physical Contact Shadow directly beneath bottom bezel */}
+      {/* Grounded Physical Contact Shadow & Subtle Warm Book Bounce directly beneath bottom seam */}
       <div
         ref={shadowBaseRef}
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 -translate-x-1/2 -bottom-[3px] w-[90%] h-[9px] rounded-full"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(8, 5, 2, 0.96) 0%, rgba(8, 5, 2, 0.62) 55%, transparent 84%)',
-          filter: 'blur(2px)',
-          opacity: 1,
-        }}
-      />
+        className="pointer-events-none absolute left-1/2 -translate-x-1/2 -bottom-[22px] w-[116%] h-[44px]"
+        style={{ opacity: 1 }}
+      >
+        <div
+          className="absolute inset-x-0 top-0 h-[34px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(14, 7, 2, 0.88) 0%, rgba(14, 7, 2, 0.58) 54%, transparent 86%)',
+            filter: 'blur(18px)',
+          }}
+        />
+        <div
+          className="absolute left-[10%] right-[14%] bottom-0 h-[24px] rounded-full"
+          style={{
+            background:
+              'radial-gradient(ellipse at 32% 50%, rgba(255, 178, 72, 0.20) 0%, rgba(255, 160, 56, 0.08) 55%, transparent 85%)',
+            filter: 'blur(12px)',
+          }}
+        />
+      </div>
 
       {/* Floating Footer below chassis (out of flow) */}
       <div
@@ -2128,10 +2222,12 @@ export default function HeroCountdownSection({
     let rafId = 0;
     let isActive = true;
     let lastTime = performance.now();
+    let vpW = Math.max(1, window.innerWidth);
+    let vpH = Math.max(1, window.innerHeight);
 
     function onPointerMove(ev) {
-      const nx = ev.clientX / Math.max(1, window.innerWidth) - 0.5;
-      const ny = ev.clientY / Math.max(1, window.innerHeight) - 0.5;
+      const nx = ev.clientX / vpW - 0.5;
+      const ny = ev.clientY / vpH - 0.5;
       targetX = -nx * 10;
       targetY = -ny * 6;
     }
@@ -2169,12 +2265,18 @@ export default function HeroCountdownSection({
       }
     });
 
+    const stopVpResize = observeResize(hostEl, () => {
+      vpW = Math.max(1, window.innerWidth);
+      vpH = Math.max(1, window.innerHeight);
+    });
+
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
     return () => {
       if (rafId !== 0) cancelAnimationFrame(rafId);
       stopGate();
+      stopVpResize();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerleave', onPointerLeave);
     };
@@ -2247,21 +2349,76 @@ export default function HeroCountdownSection({
         timerTransformRef.current.ease = ease;
         syncDeskTimerTransform();
 
+        const blend = smoothstep(0.05, 0.45, p);
+        const lerp = (a, b) => a + (b - a) * blend;
+
+        const cR = Math.round(lerp(22, 9));
+        const cG = Math.round(lerp(13, 24));
+        const cB = Math.round(lerp(7, 39));
+        const cA = lerp(0.88, 0.85).toFixed(2);
+        const cbA = lerp(0.22, 0.24).toFixed(2);
+        deskTimerRef.current.style.setProperty(
+          '--clock-cell-bg',
+          `rgba(${cR}, ${cG}, ${cB}, ${cA})`
+        );
+        deskTimerRef.current.style.setProperty(
+          '--clock-cell-border',
+          `rgba(${Math.round(lerp(245, 255))}, ${Math.round(lerp(183, 214))}, ${Math.round(lerp(89, 140))}, ${cbA})`
+        );
+        deskTimerRef.current.style.setProperty(
+          '--clock-digit-col',
+          `rgb(${Math.round(lerp(245, 255))}, ${Math.round(lerp(183, 230))}, ${Math.round(lerp(89, 163))})`
+        );
+        deskTimerRef.current.style.setProperty(
+          '--clock-sec-col',
+          `rgb(255, ${Math.round(lerp(213, 190))}, ${Math.round(lerp(138, 85))})`
+        );
+        deskTimerRef.current.style.setProperty(
+          '--clock-colon-col',
+          `rgba(255, ${Math.round(lerp(183, 204))}, ${Math.round(lerp(89, 122))}, 0.55)`
+        );
+        deskTimerRef.current.style.setProperty(
+          '--clock-label-col',
+          `rgb(${Math.round(lerp(230, 253))}, ${Math.round(lerp(194, 230))}, ${Math.round(lerp(138, 184))})`
+        );
+
         if (timerChassisRef.current) {
-          if (ease < 0.3) {
-            timerChassisRef.current.style.background = 'rgba(20, 15, 11, 0.94)';
-            timerChassisRef.current.style.border =
-              '1.5px solid rgba(255, 200, 115, 0.52)';
-            timerChassisRef.current.style.borderLeft =
-              '2.5px solid rgba(255, 224, 150, 0.85)';
-            timerChassisRef.current.style.boxShadow =
-              'inset 2px 0 6px rgba(255, 200, 115, 0.35), 0 4px 10px rgba(8, 5, 2, 0.9)';
+          const blurPx = (1 - blend) * 5.0;
+          const contrastV = lerp(0.92, 1.0);
+          const satV = lerp(0.9, 1.0);
+          const brightV = lerp(0.88, 1.0);
+          const opV = lerp(0.94, 1.0);
+
+          if (blend >= 0.995) {
+            timerChassisRef.current.style.filter = 'none';
+            timerChassisRef.current.style.opacity = '1';
           } else {
-            timerChassisRef.current.style.background = 'rgba(5, 17, 29, 0.78)';
-            timerChassisRef.current.style.border =
-              '1.5px solid rgba(255, 214, 140, 0.42)';
-            timerChassisRef.current.style.borderLeft =
-              '1.5px solid rgba(255, 214, 140, 0.42)';
+            timerChassisRef.current.style.filter = `blur(${blurPx.toFixed(2)}px) contrast(${contrastV.toFixed(3)}) saturate(${satV.toFixed(3)}) brightness(${brightV.toFixed(3)})`;
+            timerChassisRef.current.style.opacity = opV.toFixed(3);
+          }
+
+          const l0 = `rgba(${Math.round(lerp(45, 6))}, ${Math.round(lerp(29, 20))}, ${Math.round(lerp(17, 34))}, ${lerp(0.97, 0.88).toFixed(2)})`;
+          const l1 = `rgba(${Math.round(lerp(25, 4))}, ${Math.round(lerp(17, 15))}, ${Math.round(lerp(11, 26))}, ${lerp(0.97, 0.86).toFixed(2)})`;
+          const l2 = `rgba(${Math.round(lerp(14, 3))}, ${Math.round(lerp(10, 12))}, ${Math.round(lerp(7, 22))}, ${lerp(0.98, 0.88).toFixed(2)})`;
+          timerChassisRef.current.style.background = `linear-gradient(95deg, ${l0} 0%, ${l1} 55%, ${l2} 100%)`;
+
+          const blurBg = blend < 0.25 ? 'none' : 'blur(12px)';
+          timerChassisRef.current.style.backdropFilter = blurBg;
+          timerChassisRef.current.style.WebkitBackdropFilter = blurBg;
+
+          if (blend < 0.5) {
+            timerChassisRef.current.style.borderTop = '1px solid rgba(255, 198, 108, 0.34)';
+            timerChassisRef.current.style.borderRight = '1px solid rgba(10, 6, 3, 0.92)';
+            timerChassisRef.current.style.borderBottom = '1px solid rgba(10, 6, 3, 0.95)';
+            timerChassisRef.current.style.borderLeft = '2px solid rgba(255, 204, 120, 0.78)';
+            timerChassisRef.current.style.boxShadow =
+              'inset 20px 6px 26px rgba(255, 200, 110, 0.52), -14px 0 28px rgba(255, 184, 72, 0.28), 0 18px 42px rgba(14, 7, 2, 0.88)';
+          } else {
+            const macBorder = '1.5px solid rgba(255, 214, 140, 0.42)';
+            timerChassisRef.current.style.borderTop = macBorder;
+            timerChassisRef.current.style.borderRight = macBorder;
+            timerChassisRef.current.style.borderBottom = macBorder;
+            timerChassisRef.current.style.borderLeft = macBorder;
             timerChassisRef.current.style.boxShadow =
               '0 24px 60px rgba(0, 8, 18, 0.78), 0 0 36px rgba(255, 186, 82, 0.16)';
           }
@@ -2452,7 +2609,7 @@ export default function HeroCountdownSection({
                 ref={heroUiRef}
                 className="ui relative z-10 flex flex-col min-h-full will-change-transform"
               >
-                <main className="relative z-10 flex flex-col items-center text-center px-4 sm:px-6 pt-[clamp(10px,2.1svh,24px)] pb-4">
+                <main className="relative z-10 flex flex-col items-center text-center px-4 sm:px-6 pt-[clamp(48px,7.5svh,70px)] md:pt-[clamp(10px,2.1svh,24px)] pb-4">
                   <div
                     ref={heroFloatGroupRef}
                     className="flex flex-col items-center text-center w-full will-change-transform"
@@ -2516,9 +2673,8 @@ export default function HeroCountdownSection({
                             : 'opacity-0'
                       }
                     >
-                      <p className="text-[#EDF3F9] sky-text-shadow text-xs sm:text-base font-normal max-w-2xl mt-2 sm:mt-3 leading-relaxed">
-                        A 24-hour SDG-based inter-college software hackathon by
-                        CSE, KPRIET, Coimbatore.
+                      <p className="text-[#EDF3F9] sky-text-shadow text-xs sm:text-base font-normal max-w-2xl mt-2.5 sm:mt-3 leading-relaxed">
+                        {'24-Hour SDG Software Hackathon \u2022 CSE, KPRIET, Coimbatore'}
                       </p>
                     </div>
 

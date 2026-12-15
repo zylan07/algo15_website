@@ -289,14 +289,14 @@ export default function TicketSection() {
   return (
     <section
       id="tickets"
-      className="relative z-20 pt-[76px] pb-3 bg-[#001220]"
+      className="section-contain relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-10 bg-[#001220]"
     >
       <div className="sr-only" aria-live="polite">
         {statusAnnouncement}
       </div>
 
       <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
-        <div className="lg:h-[calc(100svh-88px)] min-h-0 rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 px-5 py-4 sm:px-10 sm:py-5 flex flex-col justify-between overflow-hidden relative">
+        <div className="rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:p-10 flex flex-col justify-between overflow-hidden relative">
           {/* Ambient radial stage backlight */}
           <div
             aria-hidden="true"
@@ -307,41 +307,38 @@ export default function TicketSection() {
             }}
           />
 
-          {/* Compact Editorial Header */}
-          <div className="shrink-0 relative z-10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-2 md:gap-6">
-              <div>
-                <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
-                  {'08 \u2022 ENTRY PASS & FEE'}
-                </div>
-                <h2
-                  className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1"
-                  style={{
-                    fontFamily: "'Instrument Serif', serif",
-                    fontSize: 'clamp(22px, 2.7vw, 38px)',
-                  }}
-                >
-                  One pass to{' '}
-                  <em className="not-italic text-[#C8DCEF]">board the sprint.</em>
-                </h2>
-              </div>
-              <div className="font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] text-[#FFBE55] md:text-right">
-                {torn
-                  ? 'PASS VALIDATED \u2022 BOARDING READY'
-                  : 'DRAG RIGHT STUB TO TEAR'}
-              </div>
+          {/* Centered Editorial Header */}
+          <div className="shrink-0 relative z-10 text-center max-w-xl mx-auto">
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+              {'08 \u2022 ENTRY PASS & FEE'}
             </div>
-            <div className="w-full h-px bg-white/15 mt-2.5" aria-hidden="true" />
+            <h2
+              className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
+              style={{
+                fontFamily: "'Instrument Serif', serif",
+                fontSize: 'clamp(26px, 3vw, 40px)',
+              }}
+            >
+              One pass to{' '}
+              <em className="not-italic text-[#C8DCEF]">board the sprint.</em>
+            </h2>
+            <div className="font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] text-[#FFBE55] mt-2">
+              {torn
+                ? 'PASS VALIDATED \u2022 BOARDING READY'
+                : 'DRAG OR TAP STUB TO TEAR'}
+            </div>
           </div>
 
+          <div className="w-full h-px bg-white/12 my-6 relative z-10" aria-hidden="true" />
+
           {/* Centered Luxury Boarding Pass */}
-          <div className="relative z-10 my-auto py-3 sm:py-4 w-full flex items-center justify-center">
+          <div className="relative z-10 my-2 sm:my-4 w-full flex items-center justify-center">
             <div className="max-w-[940px] w-full relative">
               <div className="flex flex-col md:flex-row items-stretch shadow-[0_24px_64px_rgba(0,6,14,0.72)] rounded-[22px] sm:rounded-[26px]">
                 {/* LEFT MAIN BOARDING PASS (~72% desktop) */}
                 <div
                   className={
-                    'relative w-full md:w-[72%] rounded-t-[22px] md:rounded-tr-none md:rounded-l-[26px] border border-[#FFD68C]/35 md:border-r-0 border-b-0 md:border-b px-5 py-4 sm:px-7 sm:py-5 lg:py-[clamp(16px,2.8svh,26px)] flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#072138] via-[#041526] to-[#020C17] ' +
+                    'relative w-full md:w-[72%] rounded-t-[22px] md:rounded-tr-none md:rounded-l-[26px] border border-[#FFD68C]/35 md:border-r-0 border-b-0 md:border-b p-5 sm:p-7 flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#072138] via-[#041526] to-[#020C17] ' +
                     (torn ? 'shadow-[inset_-8px_0_18px_rgba(255,190,85,0.08)]' : '')
                   }
                 >
@@ -417,54 +414,31 @@ export default function TicketSection() {
                     </div>
                   </div>
 
-                  {/* 3. Two Clear Fee Highlights */}
-                  <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* 3. Two Clear Centered Fee Highlights */}
+                  <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3.5 my-1">
                     {/* Round 1 Fee */}
-                    <div className="rounded-xl bg-[#03111E]/90 border border-[#FFD68C]/35 px-4 py-2.5 sm:py-3 flex items-center justify-between gap-3">
-                      <div>
-                        <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#FDE6B8]">
-                          {'ROUND 01 \u2022 ONLINE'}
-                        </div>
-                        <div className="text-xs text-[#C8DCEF] mt-0.5">
-                          Online Preliminary Round
-                        </div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <span
-                          className="text-3xl sm:text-4xl leading-none font-normal tabular-nums prize-gradient-text"
-                          style={{ fontFamily: "'Instrument Serif', serif" }}
-                        >
-                          {'\u20b9150'}
-                        </span>
-                        <div className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#9FB8CE]">
-                          / person
-                        </div>
+                    <div className="rounded-xl bg-[#03111E]/90 border border-[#FFD68C]/35 px-4 py-3.5 flex flex-col items-center text-center justify-center gap-1">
+                      <span
+                        className="text-3xl sm:text-4xl leading-none font-normal tabular-nums prize-gradient-text"
+                        style={{ fontFamily: "'Instrument Serif', serif" }}
+                      >
+                        {'\u20b9150'}
+                      </span>
+                      <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#FDE6B8]">
+                        {'/ PERSON \u2022 ROUND 1 ONLINE'}
                       </div>
                     </div>
 
                     {/* Round 2 Fee (FREE ENTRY) */}
-                    <div className="rounded-xl bg-[#031522]/95 border border-emerald-300/40 px-4 py-2.5 sm:py-3 flex items-center justify-between gap-3 shadow-[inset_0_0_24px_rgba(16,185,129,0.06)]">
-                      <div>
-                        <div className="inline-flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-300/45 text-emerald-200">
-                          FREE ENTRY
-                        </div>
-                        <div className="text-xs text-[#DCE8F4] mt-1">
-                          24-Hr Finale (Shortlisted)
-                        </div>
-                        <div className="font-mono text-[9.5px] text-[#9FB8CE] mt-0.5 leading-snug">
-                          Includes Wi-Fi, power supply, food &amp; refreshments.
-                        </div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <span
-                          className="text-3xl sm:text-4xl leading-none font-normal tabular-nums text-white"
-                          style={{ fontFamily: "'Instrument Serif', serif" }}
-                        >
-                          {'\u20b90'}
-                        </span>
-                        <div className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-emerald-200">
-                          FINALISTS
-                        </div>
+                    <div className="rounded-xl bg-[#031522]/95 border border-emerald-300/40 px-4 py-3.5 flex flex-col items-center text-center justify-center gap-1 shadow-[inset_0_0_24px_rgba(16,185,129,0.06)]">
+                      <span
+                        className="text-3xl sm:text-4xl leading-none font-normal tabular-nums text-white"
+                        style={{ fontFamily: "'Instrument Serif', serif" }}
+                      >
+                        {'\u20b90 Free Entry'}
+                      </span>
+                      <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-200 leading-snug">
+                        {'ROUND 2 \u2022 WI-FI, POWER & FOOD'}
                       </div>
                     </div>
                   </div>
@@ -648,16 +622,6 @@ export default function TicketSection() {
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Minimal Bottom Guidance Strip */}
-          <div className="shrink-0 relative z-10 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 font-mono text-[10px] uppercase tracking-[0.15em] text-[#9FB8CE]">
-            <span>{'SQUAD PASS \u2022 100% MERIT SHORTLISTING'}</span>
-            <span>
-              {torn
-                ? 'BOARDING PASS UNLOCKED'
-                : 'DRAG OR TAP STUB TO VALIDATE BOARDING'}
-            </span>
           </div>
         </div>
       </div>

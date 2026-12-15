@@ -2,7 +2,12 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import HeroCountdownSection from './components/HeroCountdownSection';
 import AboutSection from './components/AboutSection';
+import CustomCursor from './components/CustomCursor';
 import { prefersReducedMotion } from './utils/motion';
+import {
+  clearProgrammaticScrollBypass,
+  setProgrammaticScrollBypass,
+} from './utils/scrollBypass';
 
 const FormatSection = lazy(() => import('./components/FormatSection'));
 const ThemesSection = lazy(() => import('./components/ThemesSection'));
@@ -192,10 +197,38 @@ export default function App() {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+
+    function onDocumentAnchorClick(ev) {
+      const link =
+        ev.target && ev.target.closest
+          ? ev.target.closest('a[href^="#"]')
+          : null;
+      if (!link) return;
+      const href = link.getAttribute('href');
+      if (href && href.length > 1) {
+        setProgrammaticScrollBypass(1800);
+      }
+    }
+
+    function onWindowHashChange() {
+      setProgrammaticScrollBypass(1800);
+    }
+
+    function onWindowScrollEnd() {
+      clearProgrammaticScrollBypass();
+    }
+
+    document.addEventListener('click', onDocumentAnchorClick, true);
+    window.addEventListener('hashchange', onWindowHashChange);
+    window.addEventListener('scrollend', onWindowScrollEnd, { passive: true });
+
     return () => {
       if (rafId !== 0) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      document.removeEventListener('click', onDocumentAnchorClick, true);
+      window.removeEventListener('hashchange', onWindowHashChange);
+      window.removeEventListener('scrollend', onWindowScrollEnd);
     };
   }, [reducedMotion]);
 
@@ -256,6 +289,7 @@ export default function App() {
       <Suspense fallback={null}>
         <SiteFooter />
       </Suspense>
+      <CustomCursor />
     </div>
   );
 }

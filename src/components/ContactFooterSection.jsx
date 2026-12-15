@@ -97,50 +97,41 @@ export function ContactSection() {
     <>
       <section
         id="contact"
-        className="relative z-20 pt-[76px] pb-3 bg-[#001220]"
+        className="section-contain relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-10 bg-[#001220]"
       >
         <div className="sr-only" aria-live="polite">
           {liveMessage}
         </div>
         <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
-          <div className="h-auto rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 px-5 py-6 sm:px-10 sm:py-8 flex flex-col justify-between overflow-hidden relative">
-            {/* 12-Column Editorial Header */}
-            <div className="shrink-0">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-8 items-end">
-                <div className="lg:col-span-7">
-                  <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
-                    {'10 \u2022 COORDINATORS & REACH OUT'}
-                  </div>
-                  <h2
-                    className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1"
-                    style={{
-                      fontFamily: "'Instrument Serif', serif",
-                      fontSize: 'clamp(22px, 2.7vw, 38px)',
-                    }}
-                  >
-                    Connect with{' '}
-                    <em className="not-italic text-[#C8DCEF]">
-                      the organizing team.
-                    </em>
-                  </h2>
-                </div>
-                <div className="lg:col-span-5 lg:pb-0.5">
-                  <p className="text-[#B6C9DC] text-xs sm:text-sm leading-snug">
-                    Need assistance with team registration, Round 1 prototype
-                    submissions, or Round 2 campus arrival at KPRIET,
-                    Coimbatore? Reach out directly to our faculty or student
-                    coordinators.
-                  </p>
-                </div>
+          <div className="h-auto rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:p-10 flex flex-col justify-between overflow-hidden relative">
+            {/* Centered Editorial Header */}
+            <div className="shrink-0 text-center max-w-xl mx-auto">
+              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+                {'10 \u2022 COORDINATORS & REACH OUT'}
               </div>
-              <div className="w-full h-px bg-white/15 mt-3" />
+              <h2
+                className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
+                style={{
+                  fontFamily: "'Instrument Serif', serif",
+                  fontSize: 'clamp(26px, 3vw, 38px)',
+                }}
+              >
+                Connect with{' '}
+                <em className="not-italic text-[#C8DCEF]">
+                  the organizing team.
+                </em>
+              </h2>
+              <p className="hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5">
+                Direct contact for registration and event queries.
+              </p>
             </div>
+            <div className="w-full h-px bg-white/12 my-6 sm:my-7" />
 
             {/* Two-Column Coordinator Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5 mt-5">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
             {COORDINATORS_DATA.map((group) => (
               <div key={group.groupLabel}>
-                <div className="flex items-center gap-2.5 mb-2">
+                <div className="flex items-center gap-2.5 mb-3">
                   <span
                     aria-hidden="true"
                     className="w-2 h-2 rounded-full shrink-0"
@@ -159,14 +150,14 @@ export function ContactSection() {
                   </h3>
                   <div className="flex-1 h-px bg-white/10" />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {group.members.map((person) => {
                     const isCopied = copiedId === person.id;
                     return (
                       <div
                         key={person.id}
                         className={
-                          'rounded-2xl bg-gradient-to-br from-[#072138]/90 via-[#041526]/95 to-[#020C17] border p-3 lg:p-[clamp(10px,1.4svh,15px)] flex flex-col justify-between transition-all duration-300 ' +
+                          'rounded-2xl bg-gradient-to-br from-[#072138]/90 via-[#041526]/95 to-[#020C17] border p-4 sm:p-5 flex flex-col justify-between transition-all duration-300 ' +
                           (coordsHighlighted
                             ? 'border-[#FFBE55] ring-2 ring-[#FFBE55]/70 shadow-[0_0_32px_rgba(255,190,85,0.34)] ' +
                               (reducedMotion ? '' : 'animate-pulse')
@@ -176,32 +167,27 @@ export function ContactSection() {
                       >
                         <div className="flex items-center justify-between gap-3">
                           <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span
-                                className={
-                                  'font-mono text-[9.5px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full border ' +
-                                  group.badgeStyle
-                                }
-                              >
-                                {group.badgeLabel}
-                              </span>
-                              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#93C5FD]">
-                                {person.dept}
-                              </span>
-                            </div>
+                            <span
+                              className={
+                                'inline-block font-mono text-[9.5px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full border ' +
+                                group.badgeStyle
+                              }
+                            >
+                              {group.badgeLabel}
+                            </span>
                             <div
-                              className="text-xl sm:text-2xl text-white font-normal leading-tight mt-1"
+                              className="text-xl sm:text-2xl text-white font-normal leading-tight mt-1.5"
                               style={{ fontFamily: "'Instrument Serif', serif" }}
                             >
                               {person.name}
                             </div>
-                            <div className="text-xs font-medium text-[#FDE6B8]">
+                            <div className="text-xs font-medium text-[#FDE6B8] mt-0.5">
                               {person.role}
                             </div>
                           </div>
                           <span
                             className={
-                              'w-8 h-8 rounded-full bg-[#08243E] border flex items-center justify-center font-mono text-[11px] font-medium shrink-0 ' +
+                              'w-9 h-9 rounded-full bg-[#08243E] border flex items-center justify-center font-mono text-[11px] font-medium shrink-0 ' +
                               group.ringStyle
                             }
                           >
@@ -210,7 +196,7 @@ export function ContactSection() {
                         </div>
 
                         {/* Unified Phone Action Bar */}
-                        <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-[#03111E]/95 border border-[#FFD68C]/30 px-3 py-1 hover:border-[#FFBE55]/75 transition-colors">
+                        <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#03111E]/95 border border-[#FFD68C]/30 px-3.5 py-1.5 hover:border-[#FFBE55]/75 transition-colors">
                           <a
                             href={person.dialHref}
                             aria-label={`Call ${person.name} at +91 ${person.displayPhone}`}
@@ -301,8 +287,8 @@ export function ContactSection() {
             ))}
           </div>
 
-            {/* Commanding Registration CTA Block inside Coordinators Card */}
-            <div className="mt-6 pt-6 border-t border-[#93C5FD]/15 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            {/* Centered Closing Registration CTA */}
+            <div className="mt-7 pt-7 border-t border-[#93C5FD]/15 flex flex-col items-center text-center gap-4">
               <div>
                 <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FFBE55] font-medium">
                   READY TO COMPETE?
@@ -314,12 +300,12 @@ export function ContactSection() {
                   {"Reserve your team's spot for Algo15."}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#B6C9DC] mt-1.5">
-                  {'Registrations close Feb 12, 2027 \u2022 Teams of 2\u20134 \u2022 \u20b930,000 Cash Prize Pool'}
+                  {'Closes Feb 12, 2027 \u2022 Teams of 2\u20134 \u2022 \u20b930,000 Pool'}
                 </p>
               </div>
               <a
                 href={SITE_CONFIG.unstopUrl}
-                className="prize-monolith relative overflow-hidden rounded-full w-full lg:w-auto px-6 sm:px-14 py-4 sm:py-5 text-[15px] sm:text-lg font-medium text-white inline-flex items-center justify-center gap-2.5 sm:gap-3 hover:scale-[1.03] transition-transform group shrink-0 whitespace-nowrap"
+                className="prize-monolith relative overflow-hidden rounded-full w-full sm:w-auto px-8 sm:px-14 py-4 sm:py-5 text-[15px] sm:text-lg font-medium text-white inline-flex items-center justify-center gap-2.5 sm:gap-3 hover:scale-[1.03] transition-transform group shrink-0 whitespace-nowrap"
               >
                 <span className="prize-sheen-bar" aria-hidden="true" />
                 <span className="relative z-10">

@@ -154,7 +154,7 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
           if (ev.target === ev.currentTarget) closeDrawer();
         }}
         className={
-          'fixed inset-0 z-50 md:hidden bg-[#000D18]/80 backdrop-blur-xl ' +
+          'fixed inset-0 z-50 md:hidden bg-[#000D18]/80 backdrop-blur-md ' +
           (reducedMotion ? '' : 'transition-opacity duration-300 ') +
           (drawerOpen
             ? 'opacity-100 pointer-events-auto'

@@ -1,28 +1,39 @@
 import React from 'react';
 import { SPONSORS_DATA } from '../config/siteConfig';
 
-function renderPartnerLogo(logoUrl, partnerName) {
+function renderPartnerLogo(logoUrl, partnerName, partnerId) {
   if (logoUrl) {
+    const hasSquarePadding = partnerId === 'unstop';
     return (
-      <div className="relative z-10 inline-flex items-center justify-center bg-[#F8FAFC] rounded-2xl px-8 py-4 sm:px-10 sm:py-5 border border-white/60 shadow-[0_12px_36px_rgba(0,10,22,0.45)]">
-        <div className="w-[156px] sm:w-[190px] h-[70px] sm:h-[84px] overflow-hidden flex items-center justify-center">
+      <div className="relative z-10 inline-flex items-center justify-center bg-[#F8FAFC] rounded-xl px-5 py-2.5 sm:px-6 sm:py-3 border border-white/60 shadow-[0_8px_24px_rgba(0,10,22,0.4)]">
+        {hasSquarePadding ? (
+          <div className="w-[68px] sm:w-[78px] h-7 sm:h-8 max-w-[130px] overflow-hidden flex items-center justify-center">
+            <img
+              src={logoUrl}
+              alt={partnerName || 'Partner logo'}
+              width={280}
+              height={306}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-auto object-contain mix-blend-multiply select-none pointer-events-none"
+            />
+          </div>
+        ) : (
           <img
             src={logoUrl}
             alt={partnerName || 'Partner logo'}
-            width={280}
-            height={306}
             loading="lazy"
             decoding="async"
-            className="w-full h-auto object-contain mix-blend-multiply select-none pointer-events-none"
+            className="h-7 sm:h-8 w-auto max-w-[130px] object-contain mix-blend-multiply select-none pointer-events-none"
           />
-        </div>
+        )}
       </div>
     );
   }
 
   return (
     <span
-      className="relative z-10 text-3xl text-white font-normal tracking-tight"
+      className="relative z-10 text-2xl text-white font-normal tracking-tight"
       style={{ fontFamily: "'Instrument Serif', serif" }}
     >
       {partnerName || ''}
@@ -40,88 +51,76 @@ export default function SponsorsSection() {
   return (
     <section
       id="sponsors"
-      className="relative z-20 pt-[76px] pb-3 bg-[#001220]"
+      className="section-contain relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-10 bg-[#001220]"
     >
       <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
-        <div className="lg:h-[calc(100svh-88px)] min-h-0 rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 px-5 py-4 sm:px-10 sm:py-5 flex flex-col justify-between overflow-hidden relative">
-          {/* 12-Column Editorial Header */}
-          <div className="shrink-0">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-end">
-              <div className="lg:col-span-7">
-                <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
-                  {'07 \u2022 PARTNERS & ECOSYSTEM'}
-                </div>
-                <h2
-                  className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
-                  style={{
-                    fontFamily: "'Instrument Serif', serif",
-                    fontSize: 'clamp(24px, 2.8vw, 38px)',
-                  }}
-                >
-                  Backed by{' '}
-                  <em className="not-italic text-[#C8DCEF]">platform partners.</em>
-                </h2>
-              </div>
-              <div className="lg:col-span-5 lg:pb-0.5">
-                <p className="text-[#B6C9DC] text-xs sm:text-sm leading-snug">
-                  Algo15 is hosted on Unstop for seamless squad registration,
-                  Round 1 online submissions, and official competition updates.
-                </p>
-              </div>
+        <div className="h-auto rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 py-10 sm:py-12 lg:py-14 px-6 sm:px-10 flex flex-col items-center justify-center overflow-hidden relative">
+          {/* Minimal Centered Header */}
+          <div className="shrink-0 text-center max-w-xl mx-auto">
+            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+              {'07 \u2022 PARTNERS & ECOSYSTEM'}
             </div>
-            {/* Full-Width Architectural Hairline */}
-            <div className="w-full h-px bg-white/15 mt-3" />
+            <h2
+              className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
+              style={{
+                fontFamily: "'Instrument Serif', serif",
+                fontSize: 'clamp(26px, 3vw, 40px)',
+              }}
+            >
+              Backed by{' '}
+              <em className="not-italic text-[#C8DCEF]">platform partners.</em>
+            </h2>
           </div>
 
-          {/* Dynamic Sponsor Tiers */}
-          <div className="my-auto py-4">
-            {activeTiers.map((tier, tierIdx) => {
-              const isSingle = tier.partners.length === 1;
-              const gridClass = isSingle
-                ? 'max-w-[520px] w-full mx-auto'
-                : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6';
+          <div
+            className="w-full max-w-4xl h-px bg-white/12 my-6"
+            aria-hidden="true"
+          />
 
-              return (
-                <div
-                  key={`${tier.tierLabel}-${tierIdx}`}
-                  className={tierIdx === 0 ? '' : 'mt-6'}
-                >
-                  <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#FFBE55] text-center mb-3.5">
-                    {tier.tierLabel}
-                  </div>
-                  <div className={gridClass}>
-                    {tier.partners.map((partner) => (
-                      <a
-                        key={partner.id}
-                        href={partner.url}
-                        aria-label={`${tier.tierLabel} ${partner.name}`}
-                        className="prize-monolith rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center group hover:scale-[1.015] transition-transform duration-300 cursor-pointer block relative overflow-hidden"
-                      >
-                        <span className="prize-sheen-bar" aria-hidden="true" />
-                        {renderPartnerLogo(partner.logo, partner.name)}
-                        <div className="mt-5 pt-4 border-t border-white/12 w-full flex flex-col sm:flex-row items-center justify-between gap-3 relative z-10">
-                          <span className="text-xs sm:text-sm text-[#DCE8F4]">
-                            {partner.role}
-                          </span>
-                          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FDE6B8] group-hover:text-white inline-flex items-center gap-1.5 shrink-0">
-                            Visit Event Page
-                            <span
-                              className="rw-arrow-nudge inline-block"
-                              aria-hidden="true"
-                            >
-                              {'\u2197'}
-                            </span>
-                          </span>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
+          {/* Multi-Sponsor Responsive Grid Container */}
+          <div className="w-full flex flex-col items-center">
+            {activeTiers.map((tier, tierIdx) => (
+              <div
+                key={`${tier.tierLabel}-${tierIdx}`}
+                className={(tierIdx === 0 ? '' : 'mt-8 ') + 'w-full flex flex-col items-center'}
+              >
+                <div className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-[#FFBE55] text-center">
+                  {tier.tierLabel}
                 </div>
-              );
-            })}
+                <div className="flex flex-wrap items-center justify-center gap-5 w-full mt-4">
+                  {tier.partners.map((partner) => (
+                    <a
+                      key={partner.id}
+                      href={partner.url}
+                      aria-label={`${tier.tierLabel} ${partner.name}`}
+                      className="prize-monolith w-full max-w-[270px] sm:max-w-[290px] p-5 sm:p-6 rounded-2xl flex flex-col items-center text-center group hover:scale-[1.015] transition-transform duration-300 cursor-pointer relative overflow-hidden"
+                    >
+                      <span className="prize-sheen-bar" aria-hidden="true" />
+                      {renderPartnerLogo(partner.logo, partner.name, partner.id)}
+                      <div
+                        className="w-full h-px bg-white/12 my-4 relative z-10"
+                        aria-hidden="true"
+                      />
+                      <div className="relative z-10 w-full flex flex-col items-center gap-1">
+                        <span className="text-xs text-[#C8DCEF]">
+                          Official Registration &amp; Hosting Partner
+                        </span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FDE6B8] group-hover:text-white inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[28px]">
+                          VISIT EVENT PAGE
+                          <span
+                            className="rw-arrow-nudge inline-block"
+                            aria-hidden="true"
+                          >
+                            {'\u2197'}
+                          </span>
+                        </span>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
-
-          <div className="shrink-0 h-1" aria-hidden="true" />
         </div>
       </div>
     </section>

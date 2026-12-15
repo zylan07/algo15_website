@@ -194,6 +194,7 @@ function createBanknoteSprite(variantIdx) {
 export default function PrizesSection() {
   const sectionRef = useRef(null);
   const vaultRef = useRef(null);
+  const titleCardRef = useRef(null);
   const stageSpacerRef = useRef(null);
   const beamCanvasRef = useRef(null);
   const canvasRef = useRef(null);
@@ -337,11 +338,14 @@ export default function PrizesSection() {
       stageOffsetY: 90,
       vLeft: 0,
       vTop: 0,
+      ropeTopY: 0,
+      hasTitleCard: false,
     };
 
     function measureLayout() {
       const vRect = vaultEl.getBoundingClientRect();
       const sRect = stageEl.getBoundingClientRect();
+      const tEl = titleCardRef.current;
       layoutMetrics.vw = vaultEl.clientWidth || 1280;
       layoutMetrics.vh = vaultEl.clientHeight || 900;
       layoutMetrics.sw = stageEl.clientWidth || 600;
@@ -350,6 +354,11 @@ export default function PrizesSection() {
       layoutMetrics.stageOffsetY = sRect.top - vRect.top;
       layoutMetrics.vLeft = vRect.left;
       layoutMetrics.vTop = vRect.top;
+      if (tEl) {
+        const tRect = tEl.getBoundingClientRect();
+        layoutMetrics.ropeTopY = clamp(tRect.bottom - vRect.top, 0, layoutMetrics.vh * 0.45);
+        layoutMetrics.hasTitleCard = tRect.height > 0;
+      }
     }
     measureLayout();
 
@@ -1023,7 +1032,10 @@ export default function PrizesSection() {
         ctx.fill();
       }
 
-      // 4 taut metallic steel suspension ropes anchored flush to y = 0 and connected to exact chrome eyelets
+      // 4 taut metallic steel suspension ropes suspended cleanly from bottom of centered Title Card
+      const ropeY0 = layoutMetrics.hasTitleCard
+        ? Math.min(layoutMetrics.ropeTopY, centerY - R * 0.55)
+        : 0;
       const cableSpecs = [
         { x: imgX + drawSize * 0.246, yEnd: imgY + drawSize * 0.327 },
         { x: imgX + drawSize * 0.456, yEnd: imgY + drawSize * 0.273 },
@@ -1032,29 +1044,40 @@ export default function PrizesSection() {
       ];
       for (let ci = 0; ci < cableSpecs.length; ci++) {
         const cab = cableSpecs[ci];
-        const ropeGrad = ctx.createLinearGradient(cab.x, 0, cab.x, cab.yEnd);
-        ropeGrad.addColorStop(0, 'rgba(62, 80, 98, 0.52)');
+        const yStart = Math.min(ropeY0, cab.yEnd - 8);
+        const ropeGrad = ctx.createLinearGradient(cab.x, yStart, cab.x, cab.yEnd);
+        ropeGrad.addColorStop(0, 'rgba(147, 197, 253, 0.55)');
         ropeGrad.addColorStop(0.28, '#6D839A');
-        ropeGrad.addColorStop(0.62, 'rgba(255, 232, 178, 0.52)');
+        ropeGrad.addColorStop(0.62, 'rgba(255, 232, 178, 0.56)');
         ropeGrad.addColorStop(1, '#9EB2C6');
 
         ctx.strokeStyle = ropeGrad;
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(cab.x, 0);
+        ctx.moveTo(cab.x, yStart);
         ctx.lineTo(cab.x, cab.yEnd);
         ctx.stroke();
 
-        const specGrad = ctx.createLinearGradient(cab.x, 0, cab.x, cab.yEnd);
-        specGrad.addColorStop(0, 'rgba(255, 232, 178, 0.08)');
-        specGrad.addColorStop(0.45, 'rgba(255, 232, 178, 0.52)');
-        specGrad.addColorStop(1, 'rgba(255, 244, 210, 0.65)');
+        const specGrad = ctx.createLinearGradient(cab.x, yStart, cab.x, cab.yEnd);
+        specGrad.addColorStop(0, 'rgba(255, 232, 178, 0.22)');
+        specGrad.addColorStop(0.45, 'rgba(255, 232, 178, 0.55)');
+        specGrad.addColorStop(1, 'rgba(255, 244, 210, 0.68)');
         ctx.strokeStyle = specGrad;
         ctx.lineWidth = 0.85;
         ctx.beginPath();
-        ctx.moveTo(cab.x - 0.65, 0);
+        ctx.moveTo(cab.x - 0.65, yStart);
         ctx.lineTo(cab.x - 0.65, cab.yEnd);
         ctx.stroke();
+
+        if (layoutMetrics.hasTitleCard) {
+          ctx.fillStyle = '#0D2235';
+          ctx.strokeStyle = '#9EB2C6';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.arc(cab.x, yStart + 1.5, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
 
         ctx.strokeStyle = '#FFBE55';
         ctx.lineWidth = 1.6;
@@ -1554,12 +1577,12 @@ export default function PrizesSection() {
     <section
       id="prizes"
       ref={sectionRef}
-      className="relative z-20 pt-[76px] pb-3 bg-[#001220]"
+      className="section-contain relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-10 bg-[#001220]"
     >
       <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
         <div
           ref={vaultRef}
-          className="vault-section lg:h-[calc(100svh-88px)] min-h-0 rounded-[24px] sm:rounded-[30px] border border-[#93C5FD]/22 px-5 py-4 sm:px-10 sm:py-5 flex flex-col justify-between overflow-hidden relative"
+          className="vault-section lg:h-[calc(100svh-104px)] min-h-0 rounded-[24px] sm:rounded-[30px] border border-[#93C5FD]/22 p-5 sm:p-7 lg:py-6 lg:px-9 flex flex-col justify-between overflow-hidden relative"
           style={{
             background:
               'radial-gradient(circle at 50% 42%, #0c1f33 0%, #061321 55%, #030a12 100%)',
@@ -1580,59 +1603,51 @@ export default function PrizesSection() {
             className="absolute inset-0 w-full h-full z-20 pointer-events-none"
           />
 
-          {/* Top Header Bar */}
-          <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 relative z-30">
-            <div className="sky-text-shadow drop-shadow-[0_2px_12px_rgba(0,12,24,0.92)]">
-              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8]">
+          {/* Centered Overhead Mounting Title Card (keeps corner spotlights unobstructed) */}
+          <div className="shrink-0 flex justify-center relative z-30 mt-5 sm:mt-0">
+            <div
+              ref={titleCardRef}
+              className="mx-auto w-fit max-w-[228px] sm:max-w-[92%] text-center px-4 py-2 sm:px-8 sm:py-3 rounded-2xl bg-[#021220]/92 border border-[#93C5FD]/25 shadow-[0_12px_32px_rgba(0,6,14,0.68)] backdrop-blur-md"
+            >
+              <div className="font-mono text-[9.5px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.22em] text-[#FDE6B8]">
                 {'05 \u2022 PRIZE POOL & HONORS'}
               </div>
               <h2
-                className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1"
-                style={{
-                  fontFamily: "'Instrument Serif', serif",
-                  fontSize: 'clamp(24px, 2.8vw, 38px)',
-                }}
+                className="text-xl sm:text-3xl lg:text-[2.1rem] leading-tight tracking-[-0.025em] text-white font-normal mt-0.5"
+                style={{ fontFamily: "'Instrument Serif', serif" }}
               >
                 The Grand Prize Vault
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={triggerReplay}
-              className="liquid-glass rounded-full px-4 min-h-[44px] sm:min-h-0 sm:py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#FDE6B8] hover:text-white cursor-pointer"
-            >
-              Replay Vault Drop
-            </button>
           </div>
 
-          {/* 12-Column Vault Stage (Large Piggy Bank + 2 Side Cards; 2-col cards on tablet) */}
-          <div className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 sm:gap-4 items-center px-1 sm:px-4 pb-1 relative z-20">
+          {/* 12-Column Vault Stage (Large Piggy Bank + 2 Crisp Centered Stat Cards) */}
+          <div className="flex-1 min-h-0 grid grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-5 items-center px-0 sm:px-4 pb-1 relative z-20 mt-1 sm:mt-0">
             {/* Left Side Card */}
-            <div className="lg:col-span-3 order-2 lg:order-1 rounded-2xl bg-[#041424]/82 border border-white/12 p-4 backdrop-blur-md">
-              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFBE55]">
+            <div className="col-span-1 lg:col-span-3 order-2 lg:order-1 rounded-2xl bg-[#041424]/82 border border-white/12 p-4 sm:p-5 backdrop-blur-md text-center flex flex-col items-center justify-center">
+              <div className="font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.18em] text-[#FFBE55]">
                 MERIT PRIZE POOL
               </div>
               <h3
-                className="text-lg sm:text-xl text-white font-normal mt-1"
+                className="text-xl sm:text-2xl text-white font-normal mt-1 tabular-nums"
                 style={{ fontFamily: "'Instrument Serif', serif" }}
               >
-                {'\u20b930,000 Cash Awards'}
+                {'\u20b930,000'}
               </h3>
-              <p className="text-xs text-[#DCE8F4] leading-relaxed mt-1.5">
-                Awarded to top finalist squads and standout UN SDG engineering
-                prototypes at the KPRIET finale.
+              <p className="hidden sm:block text-xs text-[#DCE8F4] leading-relaxed mt-1.5">
+                Cash awards for top finalists &amp; standout SDG builds.
               </p>
             </div>
 
-            {/* Center Column: Large Piggy Bank + Compact 5-Card 30000 Displayer */}
-            <div className="sm:col-span-2 lg:col-span-6 order-1 lg:order-2 flex flex-col items-center justify-between h-full min-h-0">
+            {/* Center Column: Large Piggy Bank + Compact 5-Card 30000 Displayer + Replay Button */}
+            <div className="col-span-2 lg:col-span-6 order-1 lg:order-2 flex flex-col items-center justify-between h-full min-h-0">
               <div
                 ref={stageSpacerRef}
                 aria-hidden="true"
-                className="flex-1 min-h-[240px] sm:min-h-[290px] lg:min-h-[210px] w-full relative z-10 pointer-events-none"
+                className="flex-1 min-h-[220px] sm:min-h-[260px] lg:min-h-[190px] w-full relative z-10 pointer-events-none"
               />
               <div className="shrink-0 relative z-20 -mt-1 pb-0.5 flex flex-col items-center">
-                <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#FDE6B8] px-3 py-0.5 rounded-full bg-[#041526]/90 border border-[#FFBE55]/45 mb-2 shadow-[0_6px_20px_rgba(0,0,0,0.6)]">
+                <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#FDE6B8] px-3 py-0.5 rounded-full bg-[#041526]/90 border border-[#FFBE55]/45 mb-1.5 shadow-[0_6px_20px_rgba(0,0,0,0.6)]">
                   {'INR \u2022 \u20b9 PRIZE POOL'}
                 </div>
                 <div className="flex items-center justify-center gap-2 sm:gap-2.5">
@@ -1654,7 +1669,7 @@ export default function PrizesSection() {
                             : 'inset 0 1px 0 rgba(255, 240, 196, 0.35), 0 14px 32px rgba(0, 0, 0, 0.88), 0 0 24px rgba(255, 190, 85, 0.24)',
                         }}
                         className={
-                          'w-[42px] h-[52px] sm:w-[50px] sm:h-[62px] md:w-[58px] md:h-[72px] rounded-2xl relative overflow-hidden flex items-center justify-center border-[1.5px] transition-all duration-300 ' +
+                          'w-[42px] h-[52px] sm:w-[50px] sm:h-[60px] md:w-[56px] md:h-[66px] rounded-2xl relative overflow-hidden flex items-center justify-center border-[1.5px] transition-all duration-300 ' +
                           (isLocked ? 'border-[#FFE8A3]' : 'border-[#FFBE55]/75')
                         }
                       >
@@ -1666,7 +1681,7 @@ export default function PrizesSection() {
                           className="absolute inset-x-0 top-1/2 h-px bg-black/45 pointer-events-none"
                         />
                         <span
-                          className="relative z-10 text-2xl sm:text-3xl md:text-4xl leading-none font-normal tabular-nums prize-gradient-text select-none"
+                          className="relative z-10 text-2xl sm:text-3xl md:text-[34px] leading-none font-normal tabular-nums prize-gradient-text select-none"
                           style={{
                             fontFamily: "'Instrument Serif', serif",
                             transform: `translate3d(0, ${tickY}, 0)`,
@@ -1686,24 +1701,29 @@ export default function PrizesSection() {
                 >
                   {'INR 30,000 TOTAL CASH PRIZE POOL \u2022 MERIT & TRACK HONORS'}
                 </div>
+                <button
+                  type="button"
+                  onClick={triggerReplay}
+                  className="mt-1.5 liquid-glass rounded-full px-4 min-h-[44px] sm:min-h-0 sm:py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#FDE6B8] hover:text-white cursor-pointer"
+                >
+                  Replay Vault Drop
+                </button>
               </div>
             </div>
 
             {/* Right Side Card */}
-            <div className="lg:col-span-3 order-3 rounded-2xl bg-[#041424]/82 border border-white/12 p-4 backdrop-blur-md">
-              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFBE55]">
-                FINALE &amp; JUDGING
+            <div className="col-span-1 lg:col-span-3 order-3 rounded-2xl bg-[#041424]/82 border border-white/12 p-4 sm:p-5 backdrop-blur-md text-center flex flex-col items-center justify-center">
+              <div className="font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.18em] text-[#FFBE55]">
+                ROUND 2 FINALE
               </div>
               <h3
-                className="text-lg sm:text-xl text-white font-normal mt-1"
+                className="text-xl sm:text-2xl text-white font-normal mt-1 tabular-nums"
                 style={{ fontFamily: "'Instrument Serif', serif" }}
               >
-                Free Entry &amp; 4 Jury Pillars
+                {'\u20b90 Free Entry'}
               </h3>
-              <p className="text-xs text-[#DCE8F4] leading-relaxed mt-1.5">
-                {
-                  'Shortlisted finalists join Round 2 at \u20b90 fee and are judged on SDG impact, working MVP, architecture, and pitch.'
-                }
+              <p className="hidden sm:block text-xs text-[#DCE8F4] leading-relaxed mt-1.5">
+                24-hr campus sprint with Wi-Fi, power &amp; food.
               </p>
             </div>
           </div>
