@@ -498,7 +498,9 @@ html, body {
     display: none !important;
   }
   .liquid-glass,
-  .site-nav {
+  .site-nav,
+  .primary-cta-404,
+  .secondary-cta-404 {
     transition: none !important;
   }
 }
@@ -517,4 +519,68 @@ html, body {
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
   }
+  .glass-card-404 {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
+/* Stitch 404 Page Styles */
+.font-serif-display {
+  font-family: var(--font-display);
+}
+
+.twilight-atmosphere-404 {
+  background-color: #001220;
+  background-image:
+    radial-gradient(circle at 50% 44%, rgba(0, 43, 66, 0.92) 0%, rgba(0, 43, 66, 0.36) 34%, rgba(0, 18, 32, 0) 68%),
+    radial-gradient(circle at 50% 0%, rgba(147, 197, 253, 0.06) 0%, rgba(0, 18, 32, 0) 50%);
+}
+
+.glass-card-404 {
+  background: rgba(3, 26, 46, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(147, 197, 253, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(253, 230, 184, 0.14),
+    0 28px 72px rgba(0, 8, 18, 0.65);
+}
+
+.numeral-glow-404 {
+  color: #FDE6B8;
+  text-shadow:
+    0 0 38px rgba(255, 190, 85, 0.28),
+    0 4px 20px rgba(0, 10, 22, 0.65);
+}
+
+.primary-cta-404 {
+  background: linear-gradient(180deg, #FFE8A3 0%, #FFBE55 100%);
+  color: #041526;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 10px 28px rgba(255, 190, 85, 0.22);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.primary-cta-404:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 14px 34px rgba(255, 190, 85, 0.3);
+}
+
+.secondary-cta-404 {
+  background: rgba(3, 26, 46, 0.75);
+  border: 1px solid rgba(253, 230, 184, 0.28);
+  color: #FDE6B8;
+  transition: transform 0.22s ease, border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease;
+}
+
+.secondary-cta-404:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 232, 163, 0.65);
+  background: rgba(6, 38, 66, 0.85);
+  color: #FFFFFF;
 }

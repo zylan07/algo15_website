@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import Navbar from './components/Navbar';
 import HeroCountdownSection from './components/HeroCountdownSection';
 import AboutSection from './components/AboutSection';
@@ -8,6 +8,18 @@ import {
   clearProgrammaticScrollBypass,
   setProgrammaticScrollBypass,
 } from './utils/scrollBypass';
+
+const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
+
+const MAIN_TITLE =
+  'Algo15 — Software Edition | 24-Hour SDG Hackathon, CSE KPRIET';
+const NOT_FOUND_TITLE = '404 — Route Not Found | Algo15 Software Edition';
+
+function isRootPathname(path) {
+  if (!path) return true;
+  const normalized = path.replace(/\/+$/, '');
+  return normalized === '' || normalized === '/index.html';
+}
 
 const FormatSection = lazy(() => import('./components/FormatSection'));
 const ThemesSection = lazy(() => import('./components/ThemesSection'));
@@ -44,12 +56,87 @@ function SectionPlaceholder({ id, heightClass = 'min-h-[84svh]' }) {
 }
 
 export default function App() {
+  const [pathname, setPathname] = useState(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+  const isNotFound = !isRootPathname(pathname);
+  const pendingHashRef = useRef('');
+
   const [isReady, setIsReady] = useState(false);
   const [entranceDone, setEntranceDone] = useState(false);
   const [canvasesReady, setCanvasesReady] = useState(false);
   const [navScrolled, setNavScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    function onPopState() {
+      setPathname(window.location.pathname);
+      const nextHash = window.location.hash ? window.location.hash.slice(1) : '';
+      if (nextHash) {
+        pendingHashRef.current = nextHash;
+        setProgrammaticScrollBypass(1800);
+      }
+    }
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.title = isNotFound ? NOT_FOUND_TITLE : MAIN_TITLE;
+  }, [isNotFound]);
+
+  useEffect(() => {
+    if (isNotFound) return undefined;
+    const hashTarget = pendingHashRef.current;
+    if (!hashTarget) return undefined;
+
+    if (hashTarget === '__top__') {
+      pendingHashRef.current = '';
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return undefined;
+    }
+
+    let cancelled = false;
+    let attempts = 0;
+    setProgrammaticScrollBypass(2200);
+
+    function tryScroll() {
+      if (cancelled) return;
+      const el = document.getElementById(hashTarget);
+      if (el) {
+        pendingHashRef.current = '';
+        el.scrollIntoView({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          block: 'start',
+        });
+        return;
+      }
+      if (attempts < 40) {
+        attempts += 1;
+        requestAnimationFrame(tryScroll);
+      }
+    }
+
+    requestAnimationFrame(tryScroll);
+    return () => {
+      cancelled = true;
+    };
+  }, [isNotFound, reducedMotion]);
+
+  function handleNavigateFrom404(targetUrl) {
+    if (typeof window === 'undefined') return;
+    const hashIndex = targetUrl.indexOf('#');
+    const nextHash = hashIndex >= 0 ? targetUrl.slice(hashIndex + 1) : '';
+    pendingHashRef.current = nextHash || '__top__';
+    if (nextHash) {
+      setProgrammaticScrollBypass(2200);
+    }
+    window.history.pushState(null, '', targetUrl);
+    setPathname('/');
+  }
 
   useEffect(() => {
     if (!window.matchMedia) return undefined;
@@ -117,6 +204,8 @@ export default function App() {
 
   // Fixed Navbar state + Active Section tracking (rAF throttled to eliminate layout thrashing)
   useEffect(() => {
+    if (isNotFound) return undefined;
+
     const SECTION_IDS = [
       'contact',
       'faq',
@@ -230,7 +319,22 @@ export default function App() {
       window.removeEventListener('hashchange', onWindowHashChange);
       window.removeEventListener('scrollend', onWindowScrollEnd);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, isNotFound]);
+
+  if (isNotFound) {
+    return (
+      <>
+        <Suspense
+          fallback={
+            <div className="twilight-atmosphere-404 min-h-[100svh] w-full bg-[#001220]" />
+          }
+        >
+          <NotFoundPage onNavigate={handleNavigateFrom404} />
+        </Suspense>
+        <CustomCursor />
+      </>
+    );
+  }
 
   return (
     <div className="relative w-full bg-[#001220]">

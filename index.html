@@ -9,9 +9,22 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <title>Algo15 — Software Edition | 24-Hour SDG Hackathon, CSE KPRIET</title>
 
-  <!-- Responsive Preload: only the above-the-fold Hero backdrop for the matching viewport -->
-  <link rel="preload" as="image" type="image/webp" href="/images/algo15_hero_backdrop_mobile.webp" media="(max-width: 767px)">
-  <link rel="preload" as="image" type="image/webp" href="/images/algo15_hero_backdrop.webp" media="(min-width: 768px)">
+  <!-- Responsive Preload: only on the main landing route for the matching viewport -->
+  <script>
+    (function () {
+      var p = (window.location.pathname || '/').replace(/\/+$/, '');
+      if (p === '' || p === '/index.html') {
+        var l = document.createElement('link');
+        l.rel = 'preload';
+        l.as = 'image';
+        l.type = 'image/webp';
+        l.href = window.innerWidth < 768
+          ? '/images/algo15_hero_backdrop_mobile.webp'
+          : '/images/algo15_hero_backdrop.webp';
+        document.head.appendChild(l);
+      }
+    })();
+  </script>
 
   <!-- Google Fonts: Instrument Serif (400), Inter (400, 500) & IBM Plex Mono (400, 500) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
