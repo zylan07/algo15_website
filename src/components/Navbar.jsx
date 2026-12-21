@@ -97,7 +97,21 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <a
+              href="#home"
+              aria-label="Algo15 Logo"
+              className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center rounded-xl bg-[#001322]/90 border border-[#93C5FD]/25 p-1 shadow-[0_4px_14px_rgba(0,10,22,0.45)] hover:border-[#FFE8A3]/55 hover:scale-[1.04] transition-all shrink-0 cursor-pointer"
+            >
+              <img
+                src="/images/algo15-logo.webp"
+                alt="Algo15 logo"
+                width="32"
+                height="32"
+                decoding="async"
+                className="w-8 h-8 md:w-7 md:h-7 lg:w-8 lg:h-8 object-contain"
+              />
+            </a>
             <a
               href={UNSTOP_URL}
               className="liquid-glass liquid-glass-primary rounded-full px-3.5 sm:px-4 lg:px-6 min-h-[44px] md:min-h-0 md:py-1.5 lg:py-2.5 text-xs lg:text-sm font-medium text-white hover:scale-[1.03] cursor-pointer inline-flex items-center justify-center whitespace-nowrap"
