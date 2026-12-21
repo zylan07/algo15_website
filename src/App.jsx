@@ -28,6 +28,7 @@ const PrizesSection = lazy(() => import('./components/PrizesSection'));
 const CriteriaSection = lazy(() => import('./components/CriteriaSection'));
 const SponsorsSection = lazy(() => import('./components/SponsorsSection'));
 const TicketSection = lazy(() => import('./components/TicketSection'));
+const RulesSection = lazy(() => import('./components/RulesSection'));
 const FaqSection = lazy(() => import('./components/FaqSection'));
 const ContactSection = lazy(() =>
   import('./components/ContactFooterSection').then((m) => ({
@@ -209,6 +210,7 @@ export default function App() {
     const SECTION_IDS = [
       'contact',
       'faq',
+      'rules',
       'tickets',
       'sponsors',
       'criteria',
@@ -360,7 +362,7 @@ export default function App() {
         fallback={
           <SectionPlaceholder
             id="themes"
-            heightClass={reducedMotion ? 'min-h-[90svh]' : 'h-[520vh]'}
+            heightClass="min-h-[85svh]"
           />
         }
       >
@@ -380,6 +382,9 @@ export default function App() {
       </Suspense>
       <Suspense fallback={<SectionPlaceholder id="tickets" />}>
         <TicketSection />
+      </Suspense>
+      <Suspense fallback={<SectionPlaceholder id="rules" heightClass="min-h-[60svh]" />}>
+        <RulesSection />
       </Suspense>
       <Suspense fallback={<SectionPlaceholder id="faq" heightClass="min-h-[64svh]" />}>
         <FaqSection />

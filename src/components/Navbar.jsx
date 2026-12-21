@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { UNSTOP_URL } from '../config/siteConfig';
 import { prefersReducedMotion } from '../utils/motion';
+import RegisterButton from './RegisterButton';
 
 export default function Navbar({ isReady, navScrolled, activeSection }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const toggleBtnRef = useRef(null);
   const closeBtnRef = useRef(null);
+  const drawerRef = useRef(null);
   const reducedMotion = prefersReducedMotion();
 
   const navLinks = [
@@ -19,9 +20,17 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
     { id: 'criteria', label: 'Criteria', href: '#criteria', active: activeSection === 'criteria' },
     { id: 'sponsors', label: 'Sponsors', href: '#sponsors', active: activeSection === 'sponsors' },
     { id: 'tickets', label: 'Pass', href: '#tickets', active: activeSection === 'tickets' },
+    { id: 'rules', label: 'Rules', href: '#rules', active: activeSection === 'rules' },
     { id: 'faq', label: 'FAQ', href: '#faq', active: activeSection === 'faq' },
     { id: 'contact', label: 'Contact', href: '#contact', active: activeSection === 'contact' },
   ];
+
+  useEffect(() => {
+    const el = drawerRef.current;
+    if (el) {
+      el.inert = !drawerOpen;
+    }
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -35,12 +44,30 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
     function onKeyDown(ev) {
       if (ev.key === 'Escape') {
         setDrawerOpen(false);
-        if (toggleBtnRef.current) toggleBtnRef.current.focus();
+        setTimeout(() => {
+          if (toggleBtnRef.current) toggleBtnRef.current.focus();
+        }, 0);
+        return;
+      }
+      if (ev.key === 'Tab' && drawerRef.current) {
+        const focusables = drawerRef.current.querySelectorAll(
+          'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const firstEl = focusables[0];
+        const lastEl = focusables[focusables.length - 1];
+        if (ev.shiftKey && document.activeElement === firstEl) {
+          ev.preventDefault();
+          lastEl.focus();
+        } else if (!ev.shiftKey && document.activeElement === lastEl) {
+          ev.preventDefault();
+          firstEl.focus();
+        }
       }
     }
 
     function onResize() {
-      if (window.innerWidth >= 768) {
+      if (window.innerWidth >= 1024) {
         setDrawerOpen(false);
       }
     }
@@ -55,8 +82,13 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
     };
   }, [drawerOpen]);
 
-  function closeDrawer() {
+  function closeDrawer(restoreFocus = false) {
     setDrawerOpen(false);
+    if (restoreFocus) {
+      setTimeout(() => {
+        if (toggleBtnRef.current) toggleBtnRef.current.focus();
+      }, 0);
+    }
   }
 
   return (
@@ -68,17 +100,17 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
           'site-nav fixed top-0 left-0 right-0 z-40 h-[74px] flex items-center'
         }
       >
-        <div className="flex flex-row items-center justify-between px-3.5 sm:px-5 lg:px-8 max-w-7xl mx-auto w-full gap-2 lg:gap-3">
+        <div className="flex flex-row items-center justify-between px-3 sm:px-5 lg:px-6 xl:px-8 max-w-7xl mx-auto w-full gap-2 lg:gap-3">
           <a
             href="#home"
-            className="text-2xl md:text-[22px] lg:text-3xl tracking-tight text-white sky-text-shadow shrink-0 min-h-[44px] md:min-h-0 inline-flex items-center"
+            className="text-2xl lg:text-[26px] xl:text-3xl tracking-tight text-white sky-text-shadow shrink-0 min-h-[44px] lg:min-h-0 inline-flex items-center"
             style={{ fontFamily: "'Instrument Serif', serif" }}
           >
             Algo15
           </a>
 
           <nav
-            className="hidden md:flex items-center md:gap-1.5 lg:gap-3.5 xl:gap-5 min-w-0"
+            className="hidden lg:flex items-center lg:gap-2 xl:gap-3.5 2xl:gap-4 min-w-0"
             aria-label="Primary Navigation"
           >
             {navLinks.map((item) => (
@@ -88,8 +120,8 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
                 className={
                   (item.active
                     ? 'is-active font-medium text-white '
-                    : 'text-white/[0.82] hover:text-white ') +
-                  'nav-link-underline sky-text-shadow transition-colors md:text-[10.5px] lg:text-[13px] xl:text-sm whitespace-nowrap'
+                    : 'text-white/[0.84] hover:text-white ') +
+                  'nav-link-underline sky-text-shadow transition-colors text-xs xl:text-[13px] 2xl:text-sm whitespace-nowrap'
                 }
               >
                 {item.label}
@@ -97,11 +129,11 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <a
               href="#home"
               aria-label="Algo15 Logo"
-              className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center rounded-xl bg-[#001322]/90 border border-[#93C5FD]/25 p-1 shadow-[0_4px_14px_rgba(0,10,22,0.45)] hover:border-[#FFE8A3]/55 hover:scale-[1.04] transition-all shrink-0 cursor-pointer"
+              className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 inline-flex items-center justify-center rounded-xl bg-[#001322]/90 border border-[#93C5FD]/25 p-1 shadow-[0_4px_14px_rgba(0,10,22,0.45)] hover:border-[#FFE8A3]/55 hover:scale-[1.04] transition-all shrink-0 cursor-pointer"
             >
               <img
                 src="/images/algo15-logo.webp"
@@ -109,15 +141,22 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
                 width="32"
                 height="32"
                 decoding="async"
-                className="w-8 h-8 md:w-7 md:h-7 lg:w-8 lg:h-8 object-contain"
+                className="w-8 h-8 lg:w-7 lg:h-7 xl:w-8 xl:h-8 object-contain"
               />
             </a>
-            <a
-              href={UNSTOP_URL}
-              className="liquid-glass liquid-glass-primary rounded-full px-3.5 sm:px-4 lg:px-6 min-h-[44px] md:min-h-0 md:py-1.5 lg:py-2.5 text-xs lg:text-sm font-medium text-white hover:scale-[1.03] cursor-pointer inline-flex items-center justify-center whitespace-nowrap"
+            <RegisterButton
+              fallbackLabel={
+                <>
+                  <span className="hidden min-[380px]:inline">
+                    Get registration alerts
+                  </span>
+                  <span className="min-[380px]:hidden">Get alerts</span>
+                </>
+              }
+              className="liquid-glass liquid-glass-primary rounded-full px-3 sm:px-4 lg:px-4 xl:px-5 min-h-[44px] lg:min-h-0 lg:py-2 text-xs xl:text-sm font-medium text-white hover:scale-[1.03] cursor-pointer inline-flex items-center justify-center whitespace-nowrap"
             >
               Register
-            </a>
+            </RegisterButton>
             <button
               ref={toggleBtnRef}
               type="button"
@@ -127,7 +166,7 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
                 drawerOpen ? 'Close navigation menu' : 'Open navigation menu'
               }
               onClick={() => setDrawerOpen((prev) => !prev)}
-              className="md:hidden w-11 h-11 rounded-full bg-[#04182B]/85 border border-[#93C5FD]/30 text-white inline-flex items-center justify-center backdrop-blur-md hover:border-[#FFBE55]/70 transition-colors cursor-pointer"
+              className="lg:hidden w-11 h-11 rounded-full bg-[#04182B]/85 border border-[#93C5FD]/30 text-white inline-flex items-center justify-center backdrop-blur-md hover:border-[#FFBE55]/70 transition-colors cursor-pointer"
             >
               <svg
                 width="20"
@@ -157,22 +196,23 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
         </div>
       </header>
 
-      {/* Frosted-Glass Mobile Navigation Drawer (< md) */}
+      {/* Frosted-Glass Mobile & Tablet Navigation Drawer (< lg) */}
       <div
+        ref={drawerRef}
         id="mobile-nav-drawer"
         role="dialog"
         aria-modal="true"
         aria-label="Mobile Navigation"
         aria-hidden={!drawerOpen}
         onClick={(ev) => {
-          if (ev.target === ev.currentTarget) closeDrawer();
+          if (ev.target === ev.currentTarget) closeDrawer(true);
         }}
         className={
-          'fixed inset-0 z-50 md:hidden bg-[#000D18]/80 backdrop-blur-md ' +
+          'fixed inset-0 z-50 lg:hidden bg-[#000D18]/80 backdrop-blur-md ' +
           (reducedMotion ? '' : 'transition-opacity duration-300 ') +
           (drawerOpen
-            ? 'opacity-100 pointer-events-auto'
-            : 'opacity-0 pointer-events-none')
+            ? 'opacity-100 pointer-events-auto visible'
+            : 'opacity-0 pointer-events-none invisible')
         }
       >
         <div
@@ -188,8 +228,9 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
             <div className="flex items-center justify-between pb-3 border-b border-white/15">
               <a
                 href="#home"
-                onClick={closeDrawer}
-                className="text-2xl tracking-tight text-white"
+                tabIndex={drawerOpen ? 0 : -1}
+                onClick={() => closeDrawer(false)}
+                className="text-2xl tracking-tight text-white min-h-[44px] inline-flex items-center"
                 style={{ fontFamily: "'Instrument Serif', serif" }}
               >
                 Algo15
@@ -197,8 +238,9 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
               <button
                 ref={closeBtnRef}
                 type="button"
+                tabIndex={drawerOpen ? 0 : -1}
                 aria-label="Close navigation menu"
-                onClick={closeDrawer}
+                onClick={() => closeDrawer(true)}
                 className="w-11 h-11 rounded-full bg-[#04182B] border border-[#93C5FD]/30 text-[#DCE8F4] hover:text-white hover:border-[#FFBE55] inline-flex items-center justify-center cursor-pointer"
               >
                 <svg
@@ -226,7 +268,7 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
                   key={item.id}
                   href={item.href}
                   tabIndex={drawerOpen ? 0 : -1}
-                  onClick={closeDrawer}
+                  onClick={() => closeDrawer(false)}
                   className={
                     'min-h-[44px] px-4 rounded-xl flex items-center justify-between text-sm transition-colors border ' +
                     (item.active
@@ -235,7 +277,7 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
                   }
                 >
                   <span className="flex items-center gap-3">
-                    <span className="font-mono text-[10.5px] text-[#93C5FD]">
+                    <span className="font-mono text-xs text-[#93C5FD]">
                       {idx < 9 ? `0${idx + 1}` : String(idx + 1)}
                     </span>
                     <span>{item.label}</span>
@@ -252,15 +294,14 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
           </div>
 
           <div className="pt-4 mt-4 border-t border-white/15">
-            <a
-              href={UNSTOP_URL}
+            <RegisterButton
               tabIndex={drawerOpen ? 0 : -1}
-              onClick={closeDrawer}
+              onClick={() => closeDrawer(false)}
               className="w-full min-h-[48px] liquid-glass liquid-glass-primary rounded-full px-6 py-3 text-sm font-medium text-white flex items-center justify-center gap-2"
             >
-              <span>Register</span>
-            </a>
-            <div className="mt-2.5 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-[#9FB8CE]">
+              Register
+            </RegisterButton>
+            <div className="mt-2.5 text-center font-mono text-xs uppercase tracking-[0.16em] text-[#9FB8CE]">
               CSE, KPRIET, Coimbatore
             </div>
           </div>

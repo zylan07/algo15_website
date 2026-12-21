@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { COORDINATORS_DATA, SITE_CONFIG } from '../config/siteConfig';
 import { prefersReducedMotion } from '../utils/motion';
+import RegisterButton from './RegisterButton';
 
 function copyTextToClipboard(text, onSuccess) {
   function fallbackCopy() {
@@ -106,8 +107,8 @@ export function ContactSection() {
           <div className="h-auto rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:p-10 flex flex-col justify-between overflow-hidden relative">
             {/* Centered Editorial Header */}
             <div className="shrink-0 text-center max-w-xl mx-auto">
-              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
-                {'10 \u2022 COORDINATORS & REACH OUT'}
+              <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+                {'11 \u2022 COORDINATORS & REACH OUT'}
               </div>
               <h2
                 className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
@@ -121,7 +122,7 @@ export function ContactSection() {
                   the organizing team.
                 </em>
               </h2>
-              <p className="hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5">
+              <p className="hidden sm:block text-[#B6C9DC] text-sm leading-relaxed mt-1.5">
                 Direct contact for registration and event queries.
               </p>
             </div>
@@ -142,7 +143,7 @@ export function ContactSection() {
                   />
                   <h3
                     className={
-                      'font-mono text-[10.5px] uppercase tracking-[0.2em] ' +
+                      'font-mono text-xs uppercase tracking-[0.2em] ' +
                       group.labelColor
                     }
                   >
@@ -169,7 +170,7 @@ export function ContactSection() {
                           <div className="min-w-0">
                             <span
                               className={
-                                'inline-block font-mono text-[9.5px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full border ' +
+                                'inline-block font-mono text-xs uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full border ' +
                                 group.badgeStyle
                               }
                             >
@@ -181,13 +182,13 @@ export function ContactSection() {
                             >
                               {person.name}
                             </div>
-                            <div className="text-xs font-medium text-[#FDE6B8] mt-0.5">
+                            <div className="text-sm font-medium text-[#FDE6B8] mt-0.5">
                               {person.role}
                             </div>
                           </div>
                           <span
                             className={
-                              'w-9 h-9 rounded-full bg-[#08243E] border flex items-center justify-center font-mono text-[11px] font-medium shrink-0 ' +
+                              'w-9 h-9 rounded-full bg-[#08243E] border flex items-center justify-center font-mono text-xs font-medium shrink-0 ' +
                               group.ringStyle
                             }
                           >
@@ -200,7 +201,7 @@ export function ContactSection() {
                           <a
                             href={person.dialHref}
                             aria-label={`Call ${person.name} at +91 ${person.displayPhone}`}
-                            className="inline-flex items-center gap-2 font-mono text-xs sm:text-[13px] font-medium tracking-[0.03em] text-[#FFE8A3] hover:text-white underline-offset-4 hover:underline whitespace-nowrap min-h-[44px] lg:min-h-0"
+                            className="inline-flex items-center gap-2 font-mono text-sm font-medium tracking-[0.03em] text-[#FFE8A3] hover:text-white underline-offset-4 hover:underline whitespace-nowrap min-h-[44px] lg:min-h-0"
                           >
                             <svg
                               width="13"
@@ -231,8 +232,8 @@ export function ContactSection() {
                             className={
                               'min-h-[44px] lg:min-h-0 ' +
                               (isCopied
-                                ? 'inline-flex items-center gap-1 bg-[#FFBE55] text-[#041526] font-mono text-[10px] font-medium uppercase tracking-[0.14em] px-3 py-1 rounded-full shrink-0 cursor-pointer transition-all'
-                                : 'inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#C8DCEF] hover:text-white px-2.5 py-1 rounded-full shrink-0 cursor-pointer transition-colors')
+                                ? 'inline-flex items-center gap-1 bg-[#FFBE55] text-[#041526] font-mono text-xs font-medium uppercase tracking-[0.14em] px-3 py-1 rounded-full shrink-0 cursor-pointer transition-all'
+                                : 'inline-flex items-center gap-1 font-mono text-xs uppercase tracking-[0.14em] text-[#C8DCEF] hover:text-white px-2.5 py-1 rounded-full shrink-0 cursor-pointer transition-colors')
                             }
                           >
                             {isCopied ? (
@@ -290,7 +291,7 @@ export function ContactSection() {
             {/* Centered Closing Registration CTA */}
             <div className="mt-7 pt-7 border-t border-[#93C5FD]/15 flex flex-col items-center text-center gap-4">
               <div>
-                <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FFBE55] font-medium">
+                <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#FFBE55] font-medium">
                   READY TO COMPETE?
                 </div>
                 <h3
@@ -299,25 +300,17 @@ export function ContactSection() {
                 >
                   {"Reserve your team's spot for Algo15."}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#B6C9DC] mt-1.5">
+                <p className="text-sm text-[#B6C9DC] mt-1.5">
                   {'Closes Feb 12, 2027 \u2022 Teams of 2\u20134 \u2022 \u20b930,000 Pool'}
                 </p>
               </div>
-              <a
-                href={SITE_CONFIG.unstopUrl}
+              <RegisterButton
+                sheen
+                arrow
                 className="prize-monolith relative overflow-hidden rounded-full w-full sm:w-auto px-8 sm:px-14 py-4 sm:py-5 text-[15px] sm:text-lg font-medium text-white inline-flex items-center justify-center gap-2.5 sm:gap-3 hover:scale-[1.03] transition-transform group shrink-0 whitespace-nowrap"
               >
-                <span className="prize-sheen-bar" aria-hidden="true" />
-                <span className="relative z-10">
-                  Register for Algo15 on Unstop
-                </span>
-                <span
-                  className="relative z-10 rw-arrow-nudge text-[#FFE8A3] inline-block"
-                  aria-hidden="true"
-                >
-                  {'\u2197'}
-                </span>
-              </a>
+                Register for Algo15 on Unstop
+              </RegisterButton>
             </div>
           </div>
         </div>
@@ -329,12 +322,12 @@ export function ContactSection() {
 export function SiteFooter() {
   return (
       <footer className="relative z-20 w-full border-t border-[#93C5FD]/15 bg-[#000D18]/90">
-        <div className="max-w-[1380px] mx-auto px-4 md:px-5 lg:px-8 py-5 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-2.5 lg:gap-6">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-6">
           {/* LEFT: Brand & Compact Single-Line Attribution */}
-          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-2 lg:gap-3.5 shrink-0">
+          <div className="flex flex-col sm:flex-row items-center gap-2 lg:gap-3.5 shrink-0">
             <a
               href="#home"
-              className="text-2xl md:text-[21px] lg:text-2xl text-white font-normal tracking-tight sky-text-shadow min-h-[44px] md:min-h-0 inline-flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE55] rounded-md px-1"
+              className="text-2xl text-white font-normal tracking-tight sky-text-shadow min-h-[44px] lg:min-h-0 inline-flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE55] rounded-md px-1"
               style={{ fontFamily: "'Instrument Serif', serif" }}
             >
               Algo15
@@ -343,21 +336,21 @@ export function SiteFooter() {
               aria-hidden="true"
               className="hidden sm:block w-px h-5 bg-[#93C5FD]/20 shrink-0"
             />
-            <span className="whitespace-nowrap text-xs md:text-[11px] lg:text-xs text-[#9FB4C8]">
+            <span className="whitespace-nowrap text-xs text-[#9FB4C8]">
               {'Dept. of CSE, KPRIET \u2022 \u00a9 2027'}
             </span>
           </div>
 
           {/* CENTER: Trimmed Key Section Links (Strictly 4) */}
           <nav
-            className="flex items-center gap-5 md:gap-3 lg:gap-6 text-sm md:text-xs lg:text-sm text-[#C8DCEF] whitespace-nowrap"
+            className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 lg:gap-6 text-sm text-[#C8DCEF] whitespace-nowrap"
             aria-label="Footer Navigation"
           >
             {FOOTER_LINKS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="nav-link-underline min-h-[44px] md:min-h-0 inline-flex items-center hover:text-white transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE55] rounded"
+                className="nav-link-underline min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 px-2 lg:px-0 inline-flex items-center justify-center hover:text-white transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE55] rounded"
               >
                 {item.label}
               </a>
@@ -365,13 +358,13 @@ export function SiteFooter() {
           </nav>
 
           {/* RIGHT: Social Icon Buttons (WhatsApp, Instagram, Mail) + Back to Top */}
-          <div className="flex items-center gap-2 md:gap-1.5 lg:gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center justify-center gap-2 lg:gap-2.5 shrink-0">
             <a
               href={SITE_CONFIG.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Algo15 WhatsApp"
-              className="liquid-glass w-11 h-11 min-w-[44px] min-h-[44px] md:min-w-[38px] md:min-h-[38px] md:w-[38px] md:h-[38px] rounded-full inline-flex items-center justify-center border border-[#93C5FD]/25 text-[#E2ECF5] hover:text-[#FDE6B8] hover:border-[#FDE6B8]/50 hover:scale-[1.05] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE55]"
+              className="liquid-glass w-11 h-11 min-w-[44px] min-h-[44px] lg:min-w-[38px] lg:min-h-[38px] lg:w-[38px] lg:h-[38px] rounded-full inline-flex items-center justify-center border border-[#93C5FD]/25 text-[#E2ECF5] hover:text-[#FDE6B8] hover:border-[#FDE6B8]/50 hover:scale-[1.05] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE55]"
             >
               <svg
                 width="17"
@@ -389,7 +382,7 @@ export function SiteFooter() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Algo15 Instagram"
-              className="liquid-glass w-11 h-11 min-w-[44px] min-h-[44px] md:min-w-[38px] md:min-h-[38px] md:w-[38px] md:h-[38px] rounded-full inline-flex items-center justify-center border border-[#93C5FD]/25 text-[#E2ECF5] hover:text-[#FDE6B8] hover:border-[#FDE6B8]/50 hover:scale-[1.05] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE55]"
+              className="liquid-glass w-11 h-11 min-w-[44px] min-h-[44px] lg:min-w-[38px] lg:min-h-[38px] lg:w-[38px] lg:h-[38px] rounded-full inline-flex items-center justify-center border border-[#93C5FD]/25 text-[#E2ECF5] hover:text-[#FDE6B8] hover:border-[#FDE6B8]/50 hover:scale-[1.05] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE55]"
             >
               <svg
                 width="17"
@@ -412,7 +405,7 @@ export function SiteFooter() {
               href={SITE_CONFIG.mailtoUrl}
               aria-label={`Email Algo15 at ${SITE_CONFIG.contactEmail}`}
               title={SITE_CONFIG.contactEmail}
-              className="liquid-glass w-11 h-11 min-w-[44px] min-h-[44px] md:min-w-[38px] md:min-h-[38px] md:w-[38px] md:h-[38px] rounded-full inline-flex items-center justify-center border border-[#93C5FD]/25 text-[#E2ECF5] hover:text-[#FDE6B8] hover:border-[#FDE6B8]/50 hover:scale-[1.05] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE55]"
+              className="liquid-glass w-11 h-11 min-w-[44px] min-h-[44px] lg:min-w-[38px] lg:min-h-[38px] lg:w-[38px] lg:h-[38px] rounded-full inline-flex items-center justify-center border border-[#93C5FD]/25 text-[#E2ECF5] hover:text-[#FDE6B8] hover:border-[#FDE6B8]/50 hover:scale-[1.05] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE55]"
             >
               <svg
                 width="17"
@@ -444,7 +437,7 @@ export function SiteFooter() {
                   behavior: prefersReducedMotion() ? 'auto' : 'smooth',
                 });
               }}
-              className="liquid-glass liquid-glass-secondary rounded-full px-3.5 md:px-3 lg:px-4 min-h-[44px] md:min-h-0 md:py-2 font-mono text-[11px] md:text-[10px] lg:text-[11px] uppercase tracking-[0.14em] text-[#DCE8F4] hover:text-white inline-flex items-center justify-center whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE55]"
+              className="liquid-glass liquid-glass-secondary rounded-full px-3.5 lg:px-4 min-h-[44px] lg:min-h-0 lg:py-2 font-mono text-xs uppercase tracking-[0.14em] text-[#DCE8F4] hover:text-white inline-flex items-center justify-center whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFBE55]"
             >
               {'BACK TO TOP \u2191'}
             </a>

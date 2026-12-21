@@ -141,6 +141,23 @@ export default function TimelineSection() {
     startSettledAt: 0,
   });
 
+  function skipToPrizes() {
+    setProgrammaticScrollBypass(1800);
+    physRef.current.wheelGating = false;
+    const target = document.getElementById('prizes');
+    if (target) {
+      const top = Math.max(
+        0,
+        target.getBoundingClientRect().top +
+          (window.scrollY || window.pageYOffset || 0)
+      );
+      window.scrollTo({
+        top,
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+    }
+  }
+
   function jumpToMilestone(idx) {
     const sectionEl = sectionRef.current;
     const stageEl = stageRef.current;
@@ -275,7 +292,7 @@ export default function TimelineSection() {
     function applyGatedRoadDelta(deltaPx) {
       const st = physRef.current;
       st.wheelGating = true;
-      const stepP = clamp(deltaPx / 2100, -0.064, 0.064);
+      const stepP = clamp(deltaPx / 1000, -0.16, 0.16);
       const curTgtP = st.targetTravelZ / MAX_TRAVEL_Z;
       const nextTgtP = clamp(curTgtP + stepP, 0, 1);
       if (stepP > 0) st.startSettledAt = 0;
@@ -353,24 +370,14 @@ export default function TimelineSection() {
       const now = performance.now();
 
       if (dy > 0) {
-        if (
-          tgtP >= 0.995 &&
-          curP >= 0.99 &&
-          st.endSettledAt > 0 &&
-          now - st.endSettledAt >= 180
-        ) {
+        if (tgtP >= 0.995 || curP >= 0.985) {
           st.wheelGating = false;
           return;
         }
         ev.preventDefault();
         applyGatedRoadDelta(dy);
       } else {
-        if (
-          tgtP <= 0.005 &&
-          curP <= 0.01 &&
-          st.startSettledAt > 0 &&
-          now - st.startSettledAt >= 180
-        ) {
+        if (tgtP <= 0.005 || curP <= 0.015) {
           st.wheelGating = false;
           return;
         }
@@ -439,24 +446,14 @@ export default function TimelineSection() {
       const now = performance.now();
 
       if (dy > 0) {
-        if (
-          tgtP >= 0.995 &&
-          curP >= 0.99 &&
-          st.endSettledAt > 0 &&
-          now - st.endSettledAt >= 180
-        ) {
+        if (tgtP >= 0.995 || curP >= 0.985) {
           st.wheelGating = false;
           return;
         }
         if (ev.cancelable) ev.preventDefault();
         applyGatedRoadDelta(dy * 1.45);
       } else {
-        if (
-          tgtP <= 0.005 &&
-          curP <= 0.01 &&
-          st.startSettledAt > 0 &&
-          now - st.startSettledAt >= 180
-        ) {
+        if (tgtP <= 0.005 || curP <= 0.015) {
           st.wheelGating = false;
           return;
         }
@@ -894,7 +891,7 @@ export default function TimelineSection() {
         <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
           <div className="rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 overflow-hidden relative">
             <div className="text-center max-w-xl mx-auto">
-              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8]">
+              <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#FDE6B8]">
                 {'04 \u2022 EVENT TIMELINE'}
               </div>
               <h2
@@ -907,7 +904,7 @@ export default function TimelineSection() {
                 Algo15{' '}
                 <em className="not-italic text-[#C8DCEF]">Roadmap.</em>
               </h2>
-              <p className="hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5">
+              <p className="hidden sm:block text-[#B6C9DC] text-sm leading-relaxed mt-1.5">
                 Key dates from squad registration to the 24-hour campus finale.
               </p>
             </div>
@@ -945,7 +942,7 @@ export default function TimelineSection() {
                     />
                     <div
                       className={
-                        'font-mono text-[10.5px] uppercase tracking-[0.16em] font-medium ' +
+                        'font-mono text-xs uppercase tracking-[0.16em] font-medium ' +
                         (isGold ? 'text-[#FFBE55]' : 'text-[#93C5FD]')
                       }
                     >
@@ -957,7 +954,7 @@ export default function TimelineSection() {
                     >
                       {ev.title}
                     </h3>
-                    <p className="text-xs sm:text-[13px] text-[#DCE8F4] leading-relaxed mt-1.5">
+                    <p className="text-sm text-[#DCE8F4] leading-relaxed mt-1.5">
                       {ev.details}
                     </p>
                   </article>
@@ -985,7 +982,7 @@ export default function TimelineSection() {
             {/* Top Subtle Section Header Bar */}
             <div className="px-5 sm:px-10 pt-3 sm:pt-4 pb-1.5 flex flex-wrap items-center justify-between gap-3 relative z-30 pointer-events-none">
               <div>
-                <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8]">
+                <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#FDE6B8]">
                   {'04 \u2022 EVENT TIMELINE'}
                 </div>
                 <h2
@@ -995,8 +992,17 @@ export default function TimelineSection() {
                   Algo15 Roadmap
                 </h2>
               </div>
-              <div className="font-mono text-[10.5px] sm:text-[11px] text-[#9FB8CE]">
-                {'Scroll to advance \u2022 Click card or marker to jump'}
+              <div className="flex items-center gap-3">
+                <div className="hidden lg:block font-mono text-xs text-[#9FB8CE]">
+                  {'Scroll to advance \u2022 Click card or marker to jump'}
+                </div>
+                <button
+                  type="button"
+                  onClick={skipToPrizes}
+                  className="pointer-events-auto liquid-glass rounded-full px-3.5 min-h-[44px] md:min-h-0 md:py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-[#FDE6B8] hover:text-white hover:border-[#FFBE55]/70 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                >
+                  {'Skip section \u2193'}
+                </button>
               </div>
             </div>
 
@@ -1019,10 +1025,10 @@ export default function TimelineSection() {
                 >
                   Schedule Overview
                 </h3>
-                <p className="text-[11.5px] text-[#B6C9DC] leading-relaxed mt-1">
+                <p className="text-sm text-[#B6C9DC] leading-relaxed mt-1">
                   Eight milestones across Round 1 and the 24-hour finale.
                 </p>
-                <div className="mt-3 space-y-1 font-mono text-[11px]">
+                <div className="mt-3 space-y-1 font-mono text-xs">
                   <div className="flex items-center justify-between">
                     <span className="text-[#B6C9DC]">Total Milestones</span>
                     <span className="text-[#FDE6B8]">08</span>
@@ -1037,7 +1043,7 @@ export default function TimelineSection() {
                   </div>
                 </div>
               </div>
-              <div className="bg-[#FFBE55] text-[#041526] px-4 py-1.5 font-mono text-[11px] font-medium flex items-center justify-between gap-2">
+              <div className="bg-[#FFBE55] text-[#041526] px-4 py-1.5 font-mono text-xs font-medium flex items-center justify-between gap-2">
                 <span>Active:</span>
                 <span className="truncate">{activeEvent.date}</span>
               </div>
@@ -1082,7 +1088,7 @@ export default function TimelineSection() {
                           (isGold
                             ? 'bg-[#FFBE55] text-[#041526]'
                             : 'bg-[#93C5FD] text-[#041526]') +
-                          ' px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] flex items-center justify-between rounded-t-xl'
+                          ' px-3.5 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.12em] flex items-center justify-between rounded-t-xl'
                         }
                       >
                         <span>{ev.phase}</span>
@@ -1090,7 +1096,7 @@ export default function TimelineSection() {
                       </div>
                       <div className="px-4 pt-3 flex items-start justify-between gap-2.5">
                         <div className="text-left">
-                          <div className="font-mono text-[11px] font-medium text-[#FFBE55]">
+                          <div className="font-mono text-xs font-medium text-[#FFBE55]">
                             {ev.date}
                           </div>
                           <h3
@@ -1104,23 +1110,23 @@ export default function TimelineSection() {
                           {renderTimelineEmblem(ev.id, isGold)}
                         </div>
                       </div>
-                      <p className="px-4 pt-2 text-[11.5px] lg:text-[12.5px] text-[#E4EEF7] leading-relaxed text-left">
+                      <p className="px-4 pt-2 text-sm text-[#E4EEF7] leading-relaxed text-left">
                         {ev.details}
                       </p>
                       <div className="mx-4 mt-2.5 mb-3 pt-2.5 border-t border-white/12 grid grid-cols-2 gap-2 text-left">
                         <div>
-                          <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#93C5FD]">
+                          <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#93C5FD]">
                             {ev.spec1Label}
                           </div>
-                          <div className="text-[11px] lg:text-xs font-medium text-[#FDE6B8] mt-0.5">
+                          <div className="text-xs font-medium text-[#FDE6B8] mt-0.5">
                             {ev.spec1Value}
                           </div>
                         </div>
                         <div>
-                          <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#93C5FD]">
+                          <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#93C5FD]">
                             {ev.spec2Label}
                           </div>
-                          <div className="text-[11px] lg:text-xs font-medium text-[#FDE6B8] mt-0.5">
+                          <div className="text-xs font-medium text-[#FDE6B8] mt-0.5">
                             {ev.spec2Value}
                           </div>
                         </div>
@@ -1159,7 +1165,7 @@ export default function TimelineSection() {
                           >
                             {ev.title}
                           </div>
-                          <div className="font-mono text-[11px] text-[#FFBE55] mt-0.5">
+                          <div className="font-mono text-xs text-[#FFBE55] mt-0.5">
                             {ev.date}
                           </div>
                         </div>
@@ -1173,7 +1179,7 @@ export default function TimelineSection() {
             {/* Bottom Interactive Horizontal Timeline Ruler Bar */}
             <div className="absolute bottom-2.5 left-4 right-4 sm:left-8 sm:right-8 z-30 rounded-2xl bg-[#020B14]/94 backdrop-blur-md border border-white/15 px-4 sm:px-8 py-2">
               <div className="max-w-[1200px] mx-auto">
-                <div className="grid grid-cols-4 font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#93C5FD]/85 mb-1">
+                <div className="grid grid-cols-4 font-mono text-xs uppercase tracking-[0.12em] text-[#93C5FD]/85 mb-1">
                   <span>REGISTRATION</span>
                   <span className="text-center">ROUND 01</span>
                   <span className="text-center">SHORTLIST</span>
@@ -1209,7 +1215,7 @@ export default function TimelineSection() {
                         aria-current={isCurrent ? 'step' : undefined}
                         style={{ left: `${pct.toFixed(2)}%` }}
                         className={
-                          'absolute -translate-x-1/2 z-10 px-2 py-0.5 rounded-full font-mono text-[10px] cursor-pointer transition-colors ' +
+                          'absolute -translate-x-1/2 z-10 px-2 py-0.5 rounded-full font-mono text-xs cursor-pointer transition-colors ' +
                           (isCurrent
                             ? 'bg-[#FFBE55] text-[#041526] font-medium'
                             : 'bg-[#041526] text-[#C8DCEF] border border-white/20 hover:border-[#FFBE55]/70')

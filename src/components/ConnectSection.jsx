@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { SITE_CONFIG } from '../config/siteConfig';
+import { SITE_CONFIG, isRegistrationLive } from '../config/siteConfig';
 import { prefersReducedMotion } from '../utils/motion';
 
 function WhatsAppIcon() {
@@ -176,12 +176,15 @@ export default function ConnectSection() {
     }
   }
 
+  const registrationLive = isRegistrationLive();
   const cards = [
     {
       id: 'whatsapp',
-      tag: 'AFTER UNSTOP',
+      tag: registrationLive ? 'AFTER UNSTOP' : 'UPDATES',
       title: 'WhatsApp Group',
-      desc: 'Join the official WhatsApp group right after Unstop registration for updates.',
+      desc: registrationLive
+        ? 'Join the official WhatsApp group right after Unstop registration for updates.'
+        : 'Join the group to hear when registration opens.',
       ctaLabel: 'Join Group',
       arrow: '\u2197',
       href: SITE_CONFIG.whatsappUrl,
@@ -238,8 +241,8 @@ export default function ConnectSection() {
         <div className="h-auto rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:p-10 relative overflow-hidden">
           {/* Centered Header */}
           <div className="text-center max-w-xl mx-auto">
-            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
-              {'11 \u2022 STAY CONNECTED'}
+            <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+              {'12 \u2022 STAY CONNECTED'}
             </div>
             <h2
               className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
@@ -251,7 +254,7 @@ export default function ConnectSection() {
               Stay in the loop{' '}
               <em className="not-italic text-[#C8DCEF]">at every step.</em>
             </h2>
-            <p className="hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5">
+            <p className="hidden sm:block text-[#B6C9DC] text-sm leading-relaxed mt-1.5">
               Official channels for registered squads and live updates.
             </p>
           </div>
@@ -326,7 +329,7 @@ export default function ConnectSection() {
 
                     <span
                       className={
-                        'mt-3 font-mono text-[9.5px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full border ' +
+                        'mt-3 font-mono text-xs uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full border ' +
                         (card.featured
                           ? 'bg-[#FFBE55]/15 border-[#FFD68C]/45 text-[#FFE8A3]'
                           : 'bg-[#08243E]/85 border-[#93C5FD]/30 text-[#93C5FD]')
@@ -342,7 +345,7 @@ export default function ConnectSection() {
                       {card.title}
                     </h3>
 
-                    <p className="text-xs sm:text-[13px] text-[#C8DCEF] leading-relaxed mt-2">
+                    <p className="text-sm text-[#C8DCEF] leading-relaxed mt-2">
                       {card.desc}
                     </p>
                   </div>

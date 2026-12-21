@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import RegisterButton from './RegisterButton';
 import { SITE_CONFIG } from '../config/siteConfig';
 import { prefersReducedMotion } from '../utils/motion';
 import { createVisibilityGate, observeResize } from '../utils/canvasLifecycle';
@@ -15,14 +16,11 @@ export default function FormatSection() {
   const visualRefs = useRef([]);
   const glideActionRef = useRef(null);
 
-  const [mobileRound, setMobileRound] = useState('round1');
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
   const reducedMotion = prefersReducedMotion();
 
-  const isRound1Highlighted =
-    Date.now() < new Date(SITE_CONFIG.round1HighlightUntilISO).getTime();
   const cards = ['round1', 'round2', 'round1', 'round2'];
 
   useEffect(() => {
@@ -522,9 +520,9 @@ export default function FormatSection() {
     const isR1 = kind === 'round1';
     const bullets = isR1
       ? [
-          'Official Pitch Deck (PPT)',
-          'Working Software MVP & Repo',
-          'Short Demo Walkthrough Video',
+          'Official Pitch Deck (PPT) & Repo',
+          'Working Prototype & Demo Video',
+          'Closes Feb 14, 7:07 PM IST',
         ]
       : [
           '24-Hour Live Build & Jury Pitch',
@@ -547,18 +545,18 @@ export default function FormatSection() {
         <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-center px-4 sm:px-6">
           <div
             className={
-              'font-mono text-[10px] uppercase tracking-[0.18em] text-center ' +
+              'font-mono text-xs uppercase tracking-[0.16em] text-center ' +
               (isR1 ? 'text-[#FFBE55]' : 'text-[#93C5FD]')
             }
           >
             {isR1 ? 'ROUND 01 \u2022 DELIVERABLES' : 'ROUND 02 \u2022 CAMPUS FINALE'}
           </div>
-          <div className="text-xs text-[#C8DCEF] mt-1 text-center">
+          <div className="text-sm text-[#C8DCEF] mt-1 text-center">
             {isR1
               ? 'Feb 13\u201314, 2027 \u2022 Online Remote'
               : 'Feb 25\u201326, 2027 \u2022 KPRIET, Coimbatore'}
           </div>
-          <ul className="inline-flex flex-col items-start mx-auto space-y-2 xl:space-y-2.5 mt-3 xl:mt-3.5 text-xs sm:text-[13px] text-[#EDF3F9] text-left">
+          <ul className="inline-flex flex-col items-start mx-auto space-y-2 mt-2.5 text-sm text-[#EDF3F9] text-left">
             {bullets.map((item) => (
               <li key={item} className="flex items-center gap-2.5">
                 <span
@@ -582,16 +580,16 @@ export default function FormatSection() {
           >
             {isR1
               ? 'Fee: \u20b9150 / person'
-              : 'Finale Entry: \u20b90 Free (Finalists)'}
+              : 'Finale Entry: \u20b90 Free'}
           </span>
           {isR1 ? (
-            <a
-              href={SITE_CONFIG.unstopUrl}
+            <RegisterButton
+              fallbackLabel={'Get alerts \u2197'}
               onPointerDown={(ev) => ev.stopPropagation()}
               className="liquid-glass liquid-glass-primary rounded-full px-4 py-1.5 text-xs font-medium text-white hover:scale-[1.03] shrink-0 inline-flex items-center justify-center"
             >
               {'Register \u2197'}
-            </a>
+            </RegisterButton>
           ) : (
             <a
               href="#prizes"
@@ -621,61 +619,50 @@ export default function FormatSection() {
           }}
           className="absolute top-0 left-0 rounded-[22px] bg-gradient-to-br from-[#072138] via-[#041526] to-[#0A141E] p-5 flex flex-col justify-between overflow-hidden will-change-transform"
           style={{
-            border: isRound1Highlighted
-              ? '1.5px solid rgba(255, 214, 140, 0.72)'
-              : '1.5px solid rgba(255, 214, 140, 0.42)',
+            border: '1.5px solid rgba(255, 214, 140, 0.55)',
           }}
         >
-          {isRound1Highlighted ? (
-            <span className="prize-sheen-bar" aria-hidden="true" />
-          ) : null}
           <div className="relative z-10 flex items-center justify-between gap-2 shrink-0">
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FDE6B8]">
+            <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#FDE6B8]">
               {'ROUND 01 \u2022 QUALIFIER'}
             </span>
-            <span
-              className={
-                isRound1Highlighted
-                  ? 'font-mono text-[9.5px] uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-[#FFBE55]/18 border border-[#FFD68C]/55 text-[#FDE6B8] whitespace-nowrap'
-                  : 'font-mono text-[10px] tracking-[0.14em] text-[#DCE8F4] whitespace-nowrap'
-              }
-            >
-              {isRound1Highlighted ? 'OPEN TO ALL TEAMS' : 'FEB 13\u201314, 2027'}
+            <span className="font-mono text-xs tracking-[0.1em] text-[#DCE8F4] whitespace-nowrap">
+              {'FEB 13\u201314, 2027'}
             </span>
           </div>
-          <div className="relative z-10 my-auto py-3">
+          <div className="relative z-10 my-auto py-2">
             <h3
               className="text-2xl lg:text-[28px] text-white font-normal leading-tight"
               style={{ fontFamily: "'Instrument Serif', serif" }}
             >
               Preliminary Sprint
             </h3>
-            <p className="text-xs text-[#DCE8F4] leading-relaxed mt-1.5">
-              Submit your SDG pitch deck, working MVP, repo, and demo online.
+            <p className="text-sm text-[#DCE8F4] leading-relaxed mt-1.5">
+              Submit PPT, prototype, repo &amp; video by Feb 14, 7:07 PM IST.
             </p>
           </div>
           <div className="relative z-10 mt-auto pt-3 border-t border-white/15 grid grid-cols-3 gap-3 shrink-0">
             <div>
-              <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#FDE6B8]">
-                DATES
+              <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#FDE6B8]">
+                DEADLINE
               </div>
-              <div className="text-xs sm:text-sm text-white font-medium mt-0.5">
-                {'Feb 13\u201314'}
+              <div className="text-sm text-white font-medium mt-0.5">
+                Feb 14, 7:07 PM
               </div>
             </div>
             <div>
-              <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#FDE6B8]">
+              <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#FDE6B8]">
                 MODE
               </div>
-              <div className="text-xs sm:text-sm text-white font-medium mt-0.5">
-                100% Online
+              <div className="text-sm text-white font-medium mt-0.5">
+                Online Remote
               </div>
             </div>
             <div>
-              <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#FDE6B8]">
+              <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#FDE6B8]">
                 FEE
               </div>
-              <div className="text-xs sm:text-sm text-[#FFE8A3] font-medium mt-0.5 tabular-nums">
+              <div className="text-sm text-[#FFE8A3] font-medium mt-0.5 tabular-nums">
                 {'\u20b9150 / Person'}
               </div>
             </div>
@@ -693,46 +680,46 @@ export default function FormatSection() {
         className="absolute top-0 left-0 rounded-[22px] bg-gradient-to-br from-[#082642] via-[#041628] to-[#020C17] border border-[#93C5FD]/40 p-5 flex flex-col justify-between overflow-hidden will-change-transform"
       >
         <div className="relative z-10 flex items-center justify-between gap-2 shrink-0">
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#93C5FD]">
+          <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD]">
             {'ROUND 02 \u2022 GRAND FINALE'}
           </span>
-          <span className="font-mono text-[10px] tracking-[0.14em] text-[#DCE8F4] whitespace-nowrap">
-            SHORTLISTED FINALISTS
+          <span className="font-mono text-xs tracking-[0.1em] text-[#DCE8F4] whitespace-nowrap">
+            SHORTLISTED TEAMS
           </span>
         </div>
-        <div className="relative z-10 my-auto py-3">
+        <div className="relative z-10 my-auto py-2">
           <h3
             className="text-2xl lg:text-[28px] text-white font-normal leading-tight"
             style={{ fontFamily: "'Instrument Serif', serif" }}
           >
             24-Hour Grand Finale
           </h3>
-          <p className="text-xs text-[#DCE8F4] leading-relaxed mt-1.5">
+          <p className="text-sm text-[#DCE8F4] leading-relaxed mt-1.5">
             24-hour campus sprint at KPRIET with Wi-Fi, power, food &amp; jury pitch.
           </p>
         </div>
         <div className="relative z-10 mt-auto pt-3 border-t border-white/15 grid grid-cols-3 gap-3 shrink-0">
           <div>
-            <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#93C5FD]">
+            <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#93C5FD]">
               DATES
             </div>
-            <div className="text-xs sm:text-sm text-white font-medium mt-0.5">
+            <div className="text-sm text-white font-medium mt-0.5">
               {'Feb 25\u201326'}
             </div>
           </div>
           <div>
-            <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#93C5FD]">
+            <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#93C5FD]">
               VENUE
             </div>
-            <div className="text-xs sm:text-sm text-white font-medium mt-0.5">
-              KPRIET, Coimbatore
+            <div className="text-sm text-white font-medium mt-0.5">
+              KPRIET
             </div>
           </div>
           <div>
-            <div className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#93C5FD]">
+            <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#93C5FD]">
               FINALE FEE
             </div>
-            <div className="text-xs sm:text-sm text-[#93C5FD] font-medium mt-0.5 tabular-nums">
+            <div className="text-sm text-[#93C5FD] font-medium mt-0.5 tabular-nums">
               {'Free (\u20b90)'}
             </div>
           </div>
@@ -742,24 +729,23 @@ export default function FormatSection() {
   }
 
   const stepperItems = [
-    { num: '01', label: 'Register (Feb 12)', color: 'text-[#FDE6B8]', dot: 'bg-[#FDE6B8]' },
-    { num: '02', label: 'Online MVP (Feb 13\u201314)', color: 'text-[#FFBE55]', dot: 'bg-[#FFBE55]' },
+    { num: '01', label: 'Reg Closes (Feb 12, 11:59 PM)', color: 'text-[#FDE6B8]', dot: 'bg-[#FDE6B8]' },
+    { num: '02', label: 'Online Round (Closes Feb 14, 7:07 PM)', color: 'text-[#FFBE55]', dot: 'bg-[#FFBE55]' },
     { num: '03', label: 'Campus Finale (Feb 25\u201326)', color: 'text-[#93C5FD]', dot: 'bg-[#93C5FD]' },
   ];
 
-  const isMobileR1 = mobileRound === 'round1';
-  const mobileDeliverables = isMobileR1
-    ? [
-        'Official Pitch Deck (PPT)',
-        'Working Software MVP',
-        'Source Code Repository',
-        'Short Demo Video',
-      ]
-    : [
-        '24-Hour Live Campus Build & Jury Pitch',
-        'Wi-Fi & Dedicated Power Supply Provided',
-        'Full Food & Refreshments Included',
-      ];
+  const r1Deliverables = [
+    'Official Pitch Deck (PPT)',
+    'Working Software Prototype',
+    'Source Code Repository & Demo Video',
+    'Submission Closes: Feb 14, 7:07 PM IST',
+  ];
+
+  const r2Deliverables = [
+    '24-Hour Live Build & Jury Pitch at KPRIET',
+    'High-Speed Wi-Fi & Power Supply Provided',
+    'Full Food & Refreshments Included',
+  ];
 
   return (
     <section
@@ -771,8 +757,8 @@ export default function FormatSection() {
         <div className="rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:p-10 flex flex-col justify-between overflow-hidden relative">
           {/* Centered Editorial Header */}
           <div className="shrink-0 relative z-10 text-center max-w-2xl mx-auto">
-            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
-              {'02 \u2022 TWO-STAGE SOFTWARE SPRINT'}
+            <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#FDE6B8] font-medium">
+              {'02 \u2022 COMPETITION FORMAT'}
             </div>
             <h2
               className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
@@ -781,116 +767,86 @@ export default function FormatSection() {
                 fontSize: 'clamp(26px, 3vw, 40px)',
               }}
             >
-              Two stages from{' '}
-              <em className="not-italic text-[#C8DCEF]">
-                concept to campus finale.
-              </em>
+              Round 1 online.{' '}
+              <em className="not-italic text-[#C8DCEF]">Round 2 at KPRIET.</em>
             </h2>
           </div>
 
           <div className="w-full h-px bg-white/12 my-5 sm:my-6 relative z-10" aria-hidden="true" />
 
-          {/* MOBILE & TABLET (< 1024px): Clean Centered Segmented Tabs + Single Stage Card (NO Conveyor Scanner) */}
+          {/* MOBILE & TABLET (< 1024px): Both Round 1 & Round 2 Visibly Stacked (Zero Hidden Tabs) */}
           <div className="lg:hidden relative z-10 flex flex-col items-center">
-            <div
-              role="tablist"
-              aria-label="Select competition round"
-              className="inline-flex items-center p-1 rounded-full bg-[#041526]/90 border border-[#93C5FD]/25 gap-1"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={isMobileR1}
-                onClick={() => setMobileRound('round1')}
-                className={
-                  'min-h-[44px] px-4 sm:px-5 rounded-full font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer whitespace-nowrap ' +
-                  (isMobileR1
-                    ? 'bg-[#FFBE55] text-[#041526] font-medium shadow-[0_4px_16px_rgba(255,190,85,0.28)]'
-                    : 'text-[#C8DCEF] hover:text-white')
-                }
-              >
-                {'Round 01 \u2022 Online'}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={!isMobileR1}
-                onClick={() => setMobileRound('round2')}
-                className={
-                  'min-h-[44px] px-4 sm:px-5 rounded-full font-mono text-[11px] uppercase tracking-[0.12em] transition-colors cursor-pointer whitespace-nowrap ' +
-                  (!isMobileR1
-                    ? 'bg-[#93C5FD] text-[#041526] font-medium shadow-[0_4px_16px_rgba(147,197,253,0.28)]'
-                    : 'text-[#C8DCEF] hover:text-white')
-                }
-              >
-                {'Round 02 \u2022 Finale'}
-              </button>
-            </div>
-
-            <div
-              key={mobileRound}
-              className={
-                'mt-5 w-full max-w-[540px] rounded-[22px] border p-6 sm:p-7 flex flex-col items-center text-center bg-gradient-to-br from-[#072138]/95 via-[#041526] to-[#020C17] ' +
-                (isMobileR1 ? 'border-[#FFBE55]/45' : 'border-[#93C5FD]/45') +
-                (reducedMotion ? '' : ' rw-modal-line')
-              }
-            >
-              <div
-                className={
-                  'font-mono text-[10.5px] uppercase tracking-[0.18em] ' +
-                  (isMobileR1 ? 'text-[#FFBE55]' : 'text-[#93C5FD]')
-                }
-              >
-                {isMobileR1
-                  ? 'FEB 13\u201314, 2027 \u2022 100% ONLINE'
-                  : 'FEB 25\u201326, 2027 \u2022 KPRIET, COIMBATORE'}
-              </div>
-
-              <h3
-                className="text-2xl sm:text-3xl text-white font-normal leading-tight mt-1.5"
-                style={{ fontFamily: "'Instrument Serif', serif" }}
-              >
-                {isMobileR1 ? 'Preliminary Sprint' : '24-Hour Grand Finale'}
-              </h3>
-
-              {/* Centered 2-Pill Highlight Row */}
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-                <span
-                  className={
-                    'font-mono text-[11px] uppercase tracking-[0.13em] px-3.5 py-1.5 rounded-full border ' +
-                    (isMobileR1
-                      ? 'bg-[#FFBE55]/15 border-[#FFD68C]/45 text-[#FFE8A3]'
-                      : 'bg-emerald-400/15 border-emerald-300/45 text-emerald-200')
-                  }
-                >
-                  {isMobileR1 ? '\u20b9150 / Person' : '\u20b90 Free Entry'}
-                </span>
-                <span className="font-mono text-[11px] uppercase tracking-[0.13em] px-3.5 py-1.5 rounded-full bg-[#061D33] border border-[#93C5FD]/30 text-[#DCE8F4]">
-                  {isMobileR1 ? 'Teams of 2\u20134' : 'Shortlisted Finalists'}
-                </span>
-              </div>
-
-              {/* Clean Single-Line Highlight Items */}
-              <ul className="w-full max-w-sm mt-5 space-y-3 text-xs sm:text-sm text-[#EDF3F9]">
-                {mobileDeliverables.map((item) => (
-                  <li
-                    key={item}
-                    className="rounded-xl bg-[#03111E]/85 border border-white/10 px-4 py-2.5 font-medium"
+            <div className="w-full max-w-3xl grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Mobile/Tablet Round 01 Card */}
+              <article className="rounded-[22px] border border-[#FFBE55]/45 p-5 sm:p-6 flex flex-col items-center text-center justify-between bg-gradient-to-br from-[#072138]/95 via-[#041526] to-[#020C17]">
+                <div className="w-full flex flex-col items-center">
+                  <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#FFBE55]">
+                    {'ROUND 01 \u2022 FEB 13\u201314 (ONLINE)'}
+                  </div>
+                  <h3
+                    className="text-2xl sm:text-3xl text-white font-normal leading-tight mt-1.5"
+                    style={{ fontFamily: "'Instrument Serif', serif" }}
                   >
-                    {item}
-                  </li>
-                ))}
-              </ul>
+                    Preliminary Sprint
+                  </h3>
+                  <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+                    <span className="font-mono text-xs uppercase tracking-[0.12em] px-3 py-1 rounded-full border bg-[#FFBE55]/15 border-[#FFD68C]/45 text-[#FFE8A3]">
+                      {'\u20b9150 / Person (\u20b9300\u2013\u20b9600 Team)'}
+                    </span>
+                    <span className="font-mono text-xs uppercase tracking-[0.12em] px-3 py-1 rounded-full bg-[#061D33] border border-[#93C5FD]/30 text-[#DCE8F4]">
+                      {'Same-College Teams (2\u20134)'}
+                    </span>
+                  </div>
+                  <ul className="w-full mt-4 space-y-2.5 text-sm text-[#EDF3F9]">
+                    {r1Deliverables.map((item) => (
+                      <li
+                        key={item}
+                        className="rounded-xl bg-[#03111E]/85 border border-white/10 px-4 py-2.5 font-medium"
+                      >
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-5 w-full flex justify-center">
+                  <RegisterButton className="liquid-glass liquid-glass-primary rounded-full px-7 min-h-[46px] text-sm font-medium text-white inline-flex items-center justify-center gap-2 hover:scale-[1.02]">
+                    {'Register on Unstop \u2197'}
+                  </RegisterButton>
+                </div>
+              </article>
 
-              <div className="mt-6 w-full flex justify-center">
-                {isMobileR1 ? (
-                  <a
-                    href={SITE_CONFIG.unstopUrl}
-                    className="liquid-glass liquid-glass-primary rounded-full px-7 min-h-[46px] text-sm font-medium text-white inline-flex items-center justify-center gap-2 hover:scale-[1.02]"
+              {/* Mobile/Tablet Round 02 Card */}
+              <article className="rounded-[22px] border border-[#93C5FD]/45 p-5 sm:p-6 flex flex-col items-center text-center justify-between bg-gradient-to-br from-[#072138]/95 via-[#041526] to-[#020C17]">
+                <div className="w-full flex flex-col items-center">
+                  <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD]">
+                    {'ROUND 02 \u2022 FEB 25\u201326 (KPRIET)'}
+                  </div>
+                  <h3
+                    className="text-2xl sm:text-3xl text-white font-normal leading-tight mt-1.5"
+                    style={{ fontFamily: "'Instrument Serif', serif" }}
                   >
-                    <span>{'Register on Unstop \u2197'}</span>
-                  </a>
-                ) : (
+                    24-Hour Grand Finale
+                  </h3>
+                  <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+                    <span className="font-mono text-xs uppercase tracking-[0.12em] px-3 py-1 rounded-full border bg-emerald-400/15 border-emerald-300/45 text-emerald-200">
+                      {'\u20b90 Free Entry'}
+                    </span>
+                    <span className="font-mono text-xs uppercase tracking-[0.12em] px-3 py-1 rounded-full bg-[#061D33] border border-[#93C5FD]/30 text-[#DCE8F4]">
+                      Shortlisted Finalists
+                    </span>
+                  </div>
+                  <ul className="w-full mt-4 space-y-2.5 text-sm text-[#EDF3F9]">
+                    {r2Deliverables.map((item) => (
+                      <li
+                        key={item}
+                        className="rounded-xl bg-[#03111E]/85 border border-white/10 px-4 py-2.5 font-medium"
+                      >
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-5 w-full flex justify-center">
                   <a
                     href="#prizes"
                     onClick={(ev) => {
@@ -901,23 +857,23 @@ export default function FormatSection() {
                   >
                     <span>{'View Prize Vault \u2193'}</span>
                   </a>
-                )}
-              </div>
+                </div>
+              </article>
             </div>
 
-            <div className="mt-4 flex justify-center">
+            <div className="mt-5 flex justify-center">
               {SITE_CONFIG.pptTemplateUrl ? (
                 <a
                   href={SITE_CONFIG.pptTemplateUrl}
-                  className="liquid-glass rounded-full px-4 min-h-[44px] text-[10.5px] uppercase tracking-[0.15em] text-[#FDE6B8] hover:text-white inline-flex items-center gap-2"
+                  className="liquid-glass rounded-full px-4 min-h-[44px] text-xs uppercase tracking-[0.14em] text-[#FDE6B8] hover:text-white inline-flex items-center gap-2"
                 >
                   {renderDocIcon()}
                   <span>Download Official PPT Template</span>
                 </a>
               ) : (
-                <span className="liquid-glass rounded-full px-4 py-1.5 text-[10.5px] uppercase tracking-[0.15em] text-[#FDE6B8]/85 inline-flex items-center gap-2 cursor-default">
+                <span className="liquid-glass rounded-full px-4 py-2 text-xs uppercase tracking-[0.14em] text-[#FDE6B8] inline-flex items-center gap-2 cursor-default">
                   {renderDocIcon()}
-                  <span>{'Official PPT Template \u2022 Releasing Soon'}</span>
+                  <span>{'Official PPT Template \u2022 Shared After Opening'}</span>
                 </span>
               )}
             </div>
@@ -928,14 +884,14 @@ export default function FormatSection() {
             <div className="hidden lg:flex lg:flex-col relative z-10">
               <div
                 ref={beltRef}
-                className="h-[clamp(260px,43svh,350px)] relative w-full select-none overflow-hidden cursor-grab active:cursor-grabbing"
+                className="h-[clamp(270px,44svh,360px)] relative w-full select-none overflow-hidden cursor-grab active:cursor-grabbing"
               >
                 {/* Floating Scanner Pill Badge */}
                 <div className="absolute top-0.5 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-0.5 pointer-events-none">
-                  <div className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#9FB8CE]">
+                  <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#9FB8CE]">
                     STAGE FORMAT SCANNER
                   </div>
-                  <div className="h-[22px] rounded-full overflow-hidden flex items-center font-mono text-[10px] shadow-[0_0_22px_rgba(255,190,85,0.35)]">
+                  <div className="h-[24px] rounded-full overflow-hidden flex items-center font-mono text-xs shadow-[0_0_22px_rgba(255,190,85,0.35)]">
                     <span
                       ref={stageBadgeRef}
                       className="bg-[#FFBE55] text-[#041526] font-medium px-3 h-full flex items-center tabular-nums whitespace-nowrap"
@@ -955,8 +911,8 @@ export default function FormatSection() {
                 <div
                   ref={scannerLineRef}
                   aria-hidden="true"
-                  className="absolute left-1/2 top-[38px] z-30 pointer-events-none"
-                  style={{ height: 'calc(100% - 42px)' }}
+                  className="absolute left-1/2 top-[44px] z-30 pointer-events-none"
+                  style={{ height: 'calc(100% - 48px)' }}
                 >
                   <div
                     className="absolute -left-[2px] w-[4px] h-full rounded-full"
@@ -971,12 +927,12 @@ export default function FormatSection() {
                 </div>
 
                 {/* Layer 1 (Bottom): Revealed Round Details Panels */}
-                <div className="format-codes-mask absolute left-0 right-0 top-[46px] bottom-0 z-10">
+                <div className="format-codes-mask absolute left-0 right-0 top-[52px] bottom-0 z-10">
                   {cards.map(renderDetailCard)}
                 </div>
 
                 {/* Layer 2 (Middle): Visual Stage Cards */}
-                <div className="absolute left-0 right-0 top-[46px] bottom-0 z-20">
+                <div className="absolute left-0 right-0 top-[52px] bottom-0 z-20">
                   {cards.map(renderVisualCard)}
                 </div>
 
@@ -984,7 +940,7 @@ export default function FormatSection() {
                 <canvas
                   ref={canvasRef}
                   aria-hidden="true"
-                  className="fx absolute left-0 top-[46px] z-[25] pointer-events-none"
+                  className="fx absolute left-0 top-[52px] z-[25] pointer-events-none"
                 />
               </div>
 
@@ -1014,21 +970,21 @@ export default function FormatSection() {
                 {SITE_CONFIG.pptTemplateUrl ? (
                   <a
                     href={SITE_CONFIG.pptTemplateUrl}
-                    className="liquid-glass liquid-glass-primary rounded-full px-4 py-1.5 text-[11px] uppercase tracking-[0.15em] text-white inline-flex items-center gap-2 hover:scale-[1.03]"
+                    className="liquid-glass liquid-glass-primary rounded-full px-4 py-1.5 text-xs uppercase tracking-[0.14em] text-white inline-flex items-center gap-2 hover:scale-[1.03]"
                   >
                     {renderDocIcon()}
                     <span>Download Official PPT Template</span>
                   </a>
                 ) : (
-                  <span className="liquid-glass rounded-full px-4 py-1.5 text-[10.5px] uppercase tracking-[0.15em] text-[#FDE6B8]/85 inline-flex items-center gap-2 cursor-default">
+                  <span className="liquid-glass rounded-full px-4 py-1.5 text-xs uppercase tracking-[0.14em] text-[#FDE6B8] inline-flex items-center gap-2 cursor-default">
                     {renderDocIcon()}
-                    <span>{'Official PPT Template \u2022 Releasing Soon'}</span>
+                    <span>{'Official PPT Template \u2022 Shared via Unstop & WhatsApp'}</span>
                   </span>
                 )}
               </div>
 
               {/* Slim Single-Line Horizontal 3-Dot Progress Stepper */}
-              <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-center gap-5 font-mono text-[11px]">
+              <div className="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center justify-center gap-5 font-mono text-xs">
                 {stepperItems.map((step, sIdx) => (
                   <React.Fragment key={step.num}>
                     <div className="inline-flex items-center gap-2">

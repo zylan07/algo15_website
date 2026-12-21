@@ -1,0 +1,5 @@
+# Update Sitemap URL alongside CANONICAL_BASE_URL in src/config/siteConfig.js when moving to the college domain
+User-agent: *
+Allow: /
+
+Sitemap: https://algo15-website.kprcse.workers.dev/sitemap.xml

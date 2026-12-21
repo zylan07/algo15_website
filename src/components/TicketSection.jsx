@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { SITE_CONFIG } from '../config/siteConfig';
+import RegisterButton from './RegisterButton';
 import { prefersReducedMotion } from '../utils/motion';
 
 const BARCODE_BARS = [
@@ -309,7 +309,7 @@ export default function TicketSection() {
 
           {/* Centered Editorial Header */}
           <div className="shrink-0 relative z-10 text-center max-w-xl mx-auto">
-            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+            <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#FDE6B8] font-medium">
               {'08 \u2022 ENTRY PASS & FEE'}
             </div>
             <h2
@@ -319,20 +319,20 @@ export default function TicketSection() {
                 fontSize: 'clamp(26px, 3vw, 40px)',
               }}
             >
-              One pass to{' '}
-              <em className="not-italic text-[#C8DCEF]">board the sprint.</em>
+              Entry fee:{' '}
+              <em className="not-italic text-[#C8DCEF]">{'\u20b9150 per person'}</em>
             </h2>
-            <div className="font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.16em] text-[#FFBE55] mt-2">
+            <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#FFBE55] mt-2">
               {torn
                 ? 'PASS VALIDATED \u2022 BOARDING READY'
-                : 'DRAG OR TAP STUB TO TEAR'}
+                : 'OPTIONAL: DRAG OR TAP STUB TO TEAR'}
             </div>
           </div>
 
           <div className="w-full h-px bg-white/12 my-6 relative z-10" aria-hidden="true" />
 
           {/* Centered Luxury Boarding Pass */}
-          <div className="relative z-10 my-2 sm:my-4 w-full flex items-center justify-center">
+          <div className="relative z-10 my-2 sm:my-4 w-full flex flex-col items-center justify-center">
             <div className="max-w-[940px] w-full relative">
               <div className="flex flex-col md:flex-row items-stretch shadow-[0_24px_64px_rgba(0,6,14,0.72)] rounded-[22px] sm:rounded-[26px]">
                 {/* LEFT MAIN BOARDING PASS (~72% desktop) */}
@@ -370,11 +370,11 @@ export default function TicketSection() {
 
                   {/* 1. Carrier Top Bar */}
                   <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/12">
-                    <div className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-[#FDE6B8]">
+                    <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#FDE6B8]">
                       <PlaneGlyph className="text-[#FFBE55]" />
-                      <span>{'ALGO15 \u2022 SOFTWARE EDITION // CSE KPRIET'}</span>
+                      <span>{'ALGO15 // CSE KPRIET'}</span>
                     </div>
-                    <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.15em] text-[#93C5FD]">
+                    <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#93C5FD]">
                       {'BOARDING PASS \u2022 FEB 2027'}
                     </span>
                   </div>
@@ -388,8 +388,8 @@ export default function TicketSection() {
                       >
                         R1
                       </div>
-                      <div className="font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.12em] text-[#9FB8CE] mt-1">
-                        {'ONLINE PRELIM \u2022 FEB 13\u201314'}
+                      <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#9FB8CE] mt-1">
+                        {'ONLINE \u2022 FEB 13\u201314'}
                       </div>
                     </div>
 
@@ -408,8 +408,8 @@ export default function TicketSection() {
                       >
                         R2
                       </div>
-                      <div className="font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.12em] text-[#9FB8CE] mt-1">
-                        {'KPRIET, COIMBATORE \u2022 FEB 25\u201326'}
+                      <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#9FB8CE] mt-1">
+                        {'KPRIET \u2022 FEB 25\u201326'}
                       </div>
                     </div>
                   </div>
@@ -424,8 +424,8 @@ export default function TicketSection() {
                       >
                         {'\u20b9150'}
                       </span>
-                      <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#FDE6B8]">
-                        {'/ PERSON \u2022 ROUND 1 ONLINE'}
+                      <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#FDE6B8]">
+                        {'/ PERSON \u2022 \u20b9300\u2013\u20b9600 TEAM'}
                       </div>
                     </div>
 
@@ -437,42 +437,42 @@ export default function TicketSection() {
                       >
                         {'\u20b90 Free Entry'}
                       </span>
-                      <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-200 leading-snug">
+                      <div className="font-mono text-xs uppercase tracking-[0.1em] text-emerald-200 leading-snug">
                         {'ROUND 2 \u2022 WI-FI, POWER & FOOD'}
                       </div>
                     </div>
                   </div>
 
-                  {/* 4. Bottom Flight-Pass Metadata + Decorative Barcode */}
-                  <div className="relative z-10 mt-3 pt-2.5 border-t border-white/12 flex flex-wrap items-center justify-between gap-3">
-                    <div className="grid grid-cols-3 gap-4 sm:gap-6">
+                  {/* 4. Bottom Flight-Pass Metadata + Direct RegisterButton */}
+                  <div className="relative z-10 mt-3 pt-3 border-t border-white/12 flex flex-wrap items-center justify-between gap-3">
+                    <div className="grid grid-cols-3 gap-3 sm:gap-5">
                       <div>
-                        <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#93C5FD]">
-                          TEAM SIZE
+                        <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#93C5FD]">
+                          TEAM
                         </div>
-                        <div className="font-mono text-[11px] sm:text-xs text-white mt-0.5 whitespace-nowrap">
-                          {'2\u20134 MEMBERS'}
+                        <div className="font-mono text-xs text-white mt-0.5 whitespace-nowrap">
+                          {'2\u20134 SAME COLLEGE'}
                         </div>
                       </div>
                       <div>
-                        <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#93C5FD]">
-                          REG CLOSES
+                        <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#93C5FD]">
+                          CLOSES
                         </div>
-                        <div className="font-mono text-[11px] sm:text-xs text-white mt-0.5 whitespace-nowrap">
+                        <div className="font-mono text-xs text-white mt-0.5 whitespace-nowrap">
                           FEB 12, 2027
                         </div>
                       </div>
                       <div>
-                        <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#93C5FD]">
+                        <div className="font-mono text-xs uppercase tracking-[0.1em] text-[#93C5FD]">
                           PRIZE POOL
                         </div>
-                        <div className="font-mono text-[11px] sm:text-xs text-[#FFBE55] font-medium mt-0.5 tabular-nums whitespace-nowrap">
+                        <div className="font-mono text-xs text-[#FFBE55] font-medium mt-0.5 tabular-nums whitespace-nowrap">
                           {'\u20b930,000'}
                         </div>
                       </div>
                     </div>
 
-                    <BarcodeStrip widthClass="w-28 sm:w-36" heightClass="h-6" />
+                    <BarcodeStrip widthClass="w-24 sm:w-28" heightClass="h-6" />
                   </div>
                 </div>
 
@@ -525,31 +525,25 @@ export default function TicketSection() {
                     }}
                     className="w-full rounded-b-[22px] md:rounded-bl-none md:rounded-r-[26px] border border-[#FFBE55]/50 md:border-l-0 border-t-0 md:border-t bg-gradient-to-br from-[#08243E] via-[#041628] to-[#020B16] px-5 py-5 flex flex-col items-center justify-center text-center gap-3.5"
                   >
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFBE55]/15 border border-[#FFBE55]/55 font-mono text-[10px] uppercase tracking-[0.14em] text-[#FFE8A3]">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFBE55]/15 border border-[#FFBE55]/55 font-mono text-xs uppercase tracking-[0.12em] text-[#FFE8A3]">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#FFBE55]" />
-                      {'PASS TORN \u2022 READY FOR BOARDING'}
+                      {'PASS TORN \u2022 READY'}
                     </div>
 
-                    <a
-                      href={SITE_CONFIG.unstopUrl}
+                    <RegisterButton
+                      sheen
+                      arrow
                       tabIndex={torn ? 0 : -1}
                       className="prize-monolith relative overflow-hidden w-full rounded-full px-5 min-h-[46px] py-3 text-sm font-medium text-white inline-flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform group"
                     >
-                      <span className="prize-sheen-bar" aria-hidden="true" />
-                      <span className="relative z-10">Register on Unstop</span>
-                      <span
-                        className="relative z-10 rw-arrow-nudge text-[#FFE8A3]"
-                        aria-hidden="true"
-                      >
-                        {'\u2197'}
-                      </span>
-                    </a>
+                      Register on Unstop
+                    </RegisterButton>
 
                     <button
                       type="button"
                       tabIndex={torn ? 0 : -1}
                       onClick={handleReattach}
-                      className="min-h-[44px] px-4 rounded-full font-mono text-[10.5px] uppercase tracking-[0.15em] text-[#93C5FD] hover:text-white transition-colors cursor-pointer"
+                      className="min-h-[44px] px-4 rounded-full font-mono text-xs uppercase tracking-[0.14em] text-[#93C5FD] hover:text-white transition-colors cursor-pointer"
                     >
                       Re-attach Ticket
                     </button>
@@ -589,22 +583,22 @@ export default function TicketSection() {
                     </div>
 
                     <div className="flex md:flex-col items-center md:items-start justify-between gap-2">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFBE55] font-medium">
+                      <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#FFBE55] font-medium">
                         {'ADMIT ONE \u2022 ALGO15'}
                       </span>
-                      <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#93C5FD]">
+                      <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#93C5FD]">
                         SQUAD PASS
                       </span>
                     </div>
 
                     <div className="my-2 md:my-auto space-y-1.5 border-y border-white/12 py-2.5">
-                      <div className="flex items-center justify-between font-mono text-[11px]">
+                      <div className="flex items-center justify-between font-mono text-xs">
                         <span className="text-[#C8DCEF]">ROUND 1</span>
                         <span className="text-[#FFE8A3] font-medium tabular-nums">
                           {'\u20b9150'}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between font-mono text-[11px]">
+                      <div className="flex items-center justify-between font-mono text-xs">
                         <span className="text-[#C8DCEF]">ROUND 2</span>
                         <span className="text-emerald-200 font-medium tabular-nums">
                           {'\u20b90 (FREE)'}
@@ -614,13 +608,24 @@ export default function TicketSection() {
 
                     <div className="flex md:flex-col items-center justify-between gap-2.5">
                       <BarcodeStrip widthClass="w-28 md:w-full" heightClass="h-5" />
-                      <div className="w-full min-h-[44px] rounded-full bg-[#FFBE55] text-[#041526] font-mono text-[11px] font-medium uppercase tracking-[0.15em] px-4 py-2 flex items-center justify-center gap-2 shadow-[0_6px_22px_rgba(255,190,85,0.38)] hover:brightness-105 transition-all">
+                      <div className="w-full min-h-[44px] rounded-full bg-[#FFBE55] text-[#041526] font-mono text-xs font-medium uppercase tracking-[0.14em] px-4 py-2 flex items-center justify-center gap-2 shadow-[0_6px_22px_rgba(255,190,85,0.38)] hover:brightness-105 transition-all">
                         <span>{'TEAR HERE \u2193'}</span>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* Direct CTA Directly Below Boarding Pass (Never Gated Behind Tear Interaction) */}
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <RegisterButton
+                sheen
+                arrow
+                className="prize-monolith relative overflow-hidden rounded-full px-8 min-h-[46px] text-sm font-medium text-white inline-flex items-center justify-center gap-2 hover:scale-[1.02] transition-transform"
+              >
+                Register on Unstop
+              </RegisterButton>
             </div>
           </div>
         </div>

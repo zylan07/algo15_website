@@ -12,6 +12,22 @@ export default function CriteriaSection() {
 
   const [notesDrawn, setNotesDrawn] = useState(reducedMotion);
   const [activeCardIdx, setActiveCardIdx] = useState(null);
+  const [isMobileView, setIsMobileView] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const sync = () => setIsMobileView(mq.matches);
+    sync();
+    if (mq.addEventListener) mq.addEventListener('change', sync);
+    else if (mq.addListener) mq.addListener(sync);
+    return () => {
+      if (mq.removeEventListener) mq.removeEventListener('change', sync);
+      else if (mq.removeListener) mq.removeListener(sync);
+    };
+  }, []);
 
   const stateRef = useRef({
     offset: 0,
@@ -67,6 +83,7 @@ export default function CriteriaSection() {
   }
 
   useEffect(() => {
+    if (isMobileView) return undefined;
     const sectionEl = sectionRef.current;
     const trackEl = trackRef.current;
     if (!sectionEl || !trackEl) return undefined;
@@ -309,7 +326,7 @@ export default function CriteriaSection() {
       trackEl.removeEventListener('mouseenter', onMouseEnter);
       trackEl.removeEventListener('mouseleave', onMouseLeave);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, isMobileView]);
 
   return (
     <section
@@ -321,7 +338,7 @@ export default function CriteriaSection() {
         <div className="rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:py-8 lg:px-10 flex flex-col justify-between overflow-hidden relative">
           {/* Centered Editorial Header */}
           <div className="shrink-0 relative z-10 text-center max-w-2xl mx-auto">
-            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+            <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#FDE6B8] font-medium">
               {'06 \u2022 EVALUATION RUBRIC'}
             </div>
             <h2
@@ -334,188 +351,219 @@ export default function CriteriaSection() {
               Round 1{' '}
               <em className="not-italic text-[#C8DCEF]">judging criteria.</em>
             </h2>
-            <p className="hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5">
-              Round 1 online evaluation pillars. Click or hover any card to focus.
+            <p className="text-[#B6C9DC] text-sm leading-relaxed mt-1.5">
+              {isMobileView
+                ? 'Submit all four: PPT, prototype, repo, video.'
+                : 'Round 1 online evaluation pillars. Click or hover any card to focus.'}
             </p>
           </div>
 
           <div className="w-full h-px bg-white/12 my-4 sm:my-5 relative z-10" aria-hidden="true" />
 
-          {/* Full-Bleed Smooth Curvable 3D-Arc Card Carousel + Self-Drawing Calligraphic Notes */}
-          <div
-            ref={trackRef}
-            tabIndex={0}
-            aria-label="Round 1 judging criteria carousel"
-            onKeyDown={(ev) => {
-              if (ev.key === 'ArrowLeft') {
-                ev.preventDefault();
-                stepCylinder(1);
-              } else if (ev.key === 'ArrowRight') {
-                ev.preventDefault();
-                stepCylinder(-1);
-              } else if (ev.key === 'Escape') {
-                clearCardFocus();
-              }
-            }}
-            style={{ perspective: '950px' }}
-            className="h-[clamp(290px,44svh,365px)] py-6 relative w-full select-none overflow-x-clip overflow-y-visible cursor-grab active:cursor-grabbing touch-pan-y focus:outline-none"
-          >
-            {/* Top-Left Self-Drawing Calligraphic Note */}
-            <div className="hidden md:flex items-center gap-1.5 left-6 top-0 absolute z-40 pointer-events-none">
-              <span
-                className="italic text-sm lg:text-base text-[#FFE8A3]"
-                style={{ fontFamily: "'Instrument Serif', serif" }}
-              >
-                All 4 submissions mandatory
-              </span>
-              <svg
-                width="36"
-                height="24"
-                viewBox="0 0 54 38"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M 4 8 C 24 6, 38 14, 42 32 M 35 26 L 42 33 L 48 25"
-                  stroke="#FFBE55"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{
-                    strokeDasharray: '90',
-                    strokeDashoffset: notesDrawn ? '0' : '90',
-                    transition:
-                      'stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1) 150ms',
-                  }}
-                />
-              </svg>
-            </div>
-
-            {/* 8 Smooth Curvable Criterion Cards */}
-            {ROUND1_CRITERIA.map((item, idx) => {
-              const isCardActive = activeCardIdx === idx;
-              return (
-                <article
+          {isMobileView ? (
+            <div className="relative z-10 space-y-2.5">
+              {ROUND1_CRITERIA.map((item) => (
+                <div
                   key={item.num}
-                  ref={(el) => {
-                    cardRefs.current[idx] = el;
-                  }}
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={isCardActive}
-                  aria-label={`${item.title} evaluation criterion`}
-                  onPointerEnter={(ev) => {
-                    if (ev.pointerType === 'mouse') {
-                      stateRef.current.hoveredCardIdx = idx;
-                    }
-                  }}
-                  onPointerLeave={(ev) => {
-                    if (ev.pointerType === 'mouse' && stateRef.current.hoveredCardIdx === idx) {
-                      stateRef.current.hoveredCardIdx = null;
-                    }
-                  }}
-                  onClick={() => {
-                    if (stateRef.current.movedDist >= 7) return;
-                    focusCardAtIndex(idx);
-                  }}
-                  onKeyDown={(ev) => {
-                    if (ev.key === 'Enter' || ev.key === ' ') {
-                      ev.preventDefault();
-                      focusCardAtIndex(idx);
-                    }
-                  }}
-                  className="absolute top-0 left-0 rounded-2xl border border-[#FFD68C]/35 bg-gradient-to-b from-[#072138] via-[#041526] to-[#020C17] p-4 sm:p-5 flex flex-col items-center text-center justify-between will-change-transform cursor-pointer transition-colors duration-200 focus:outline-none"
+                  className="rounded-2xl border border-[#FFD68C]/28 bg-gradient-to-br from-[#072138]/90 via-[#041526]/95 to-[#020C17] p-4 flex flex-col gap-1.5"
                 >
-                  <div className="w-full flex items-center justify-between gap-2 shrink-0">
-                    <span className="font-mono text-xs font-medium text-[#FFBE55]">
-                      {item.num}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full bg-[#FFBE55]/15 border border-[#FFD68C]/40 text-[#FDE6B8]">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-mono text-xs font-medium text-[#FFBE55] shrink-0">
+                        {item.num}
+                      </span>
+                      <h3
+                        className="text-lg text-white font-normal leading-tight"
+                        style={{ fontFamily: "'Instrument Serif', serif" }}
+                      >
+                        {item.title}
+                      </h3>
+                    </div>
+                    <span className="font-mono text-xs uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-[#FFBE55]/15 border border-[#FFD68C]/40 text-[#FDE6B8] shrink-0">
                       {item.weight}
                     </span>
                   </div>
-
-                  <div className="my-auto py-1 flex flex-col items-center">
-                    <div className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#93C5FD]">
-                      {item.tag}
-                    </div>
-                    <h3
-                      className="text-lg sm:text-xl text-white font-normal leading-tight mt-1"
-                      style={{ fontFamily: "'Instrument Serif', serif" }}
-                    >
-                      {item.title}
-                    </h3>
-                    <p className="text-[11px] sm:text-[11.5px] text-[#DCE8F4] leading-[1.36] mt-1.5">
-                      {item.summary}
-                    </p>
-                  </div>
-
-                  <div className="w-full pt-2 border-t border-white/12 flex items-center justify-center shrink-0">
-                    <span className="font-mono text-[9.5px] text-[#9FB8CE] leading-tight">
-                      {item.note}
-                    </span>
-                  </div>
-                </article>
-              );
-            })}
-
-            {/* Bottom-Right Self-Drawing Calligraphic Note */}
-            <div className="hidden md:flex items-center gap-1.5 right-6 bottom-0 absolute z-40 pointer-events-none">
-              <svg
-                width="36"
-                height="24"
-                viewBox="0 0 54 38"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M 50 30 C 30 32, 16 24, 12 6 M 6 14 L 12 5 L 19 13"
-                  stroke="#FFBE55"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{
-                    strokeDasharray: '90',
-                    strokeDashoffset: notesDrawn ? '0' : '90',
-                    transition:
-                      'stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1) 350ms',
-                  }}
-                />
-              </svg>
-              <span
-                className="italic text-sm lg:text-base text-[#FFE8A3]"
-                style={{ fontFamily: "'Instrument Serif', serif" }}
-              >
-                Round 2 rubric released post-shortlist
-              </span>
+                  <p className="text-sm text-[#DCE8F4] leading-snug">
+                    {item.summary}
+                  </p>
+                </div>
+              ))}
             </div>
-          </div>
+          ) : (
+            <div
+              ref={trackRef}
+              tabIndex={0}
+              aria-label="Round 1 judging criteria carousel"
+              onKeyDown={(ev) => {
+                if (ev.key === 'ArrowLeft') {
+                  ev.preventDefault();
+                  stepCylinder(1);
+                } else if (ev.key === 'ArrowRight') {
+                  ev.preventDefault();
+                  stepCylinder(-1);
+                } else if (ev.key === 'Escape') {
+                  clearCardFocus();
+                }
+              }}
+              style={{ perspective: '950px' }}
+              className="h-[clamp(310px,46svh,380px)] py-6 relative w-full select-none overflow-x-clip overflow-y-visible cursor-grab active:cursor-grabbing touch-pan-y focus:outline-none"
+            >
+              {/* Top-Left Self-Drawing Calligraphic Note */}
+              <div className="hidden md:flex items-center gap-1.5 left-6 top-0 absolute z-40 pointer-events-none">
+                <span
+                  className="italic text-sm lg:text-base text-[#FFE8A3]"
+                  style={{ fontFamily: "'Instrument Serif', serif" }}
+                >
+                  Submit all four: PPT, prototype, repo, video
+                </span>
+                <svg
+                  width="36"
+                  height="24"
+                  viewBox="0 0 54 38"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M 4 8 C 24 6, 38 14, 42 32 M 35 26 L 42 33 L 48 25"
+                    stroke="#FFBE55"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{
+                      strokeDasharray: '90',
+                      strokeDashoffset: notesDrawn ? '0' : '90',
+                      transition:
+                        'stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1) 150ms',
+                    }}
+                  />
+                </svg>
+              </div>
+
+              {/* 8 Smooth Curvable Criterion Cards */}
+              {ROUND1_CRITERIA.map((item, idx) => {
+                const isCardActive = activeCardIdx === idx;
+                return (
+                  <article
+                    key={item.num}
+                    ref={(el) => {
+                      cardRefs.current[idx] = el;
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={isCardActive}
+                    aria-label={`${item.title} evaluation criterion`}
+                    onPointerEnter={(ev) => {
+                      if (ev.pointerType === 'mouse') {
+                        stateRef.current.hoveredCardIdx = idx;
+                      }
+                    }}
+                    onPointerLeave={(ev) => {
+                      if (
+                        ev.pointerType === 'mouse' &&
+                        stateRef.current.hoveredCardIdx === idx
+                      ) {
+                        stateRef.current.hoveredCardIdx = null;
+                      }
+                    }}
+                    onClick={() => {
+                      if (stateRef.current.movedDist >= 7) return;
+                      focusCardAtIndex(idx);
+                    }}
+                    onKeyDown={(ev) => {
+                      if (ev.key === 'Enter' || ev.key === ' ') {
+                        ev.preventDefault();
+                        focusCardAtIndex(idx);
+                      }
+                    }}
+                    className="absolute top-0 left-0 rounded-2xl border border-[#FFD68C]/35 bg-gradient-to-b from-[#072138] via-[#041526] to-[#020C17] p-4 sm:p-5 flex flex-col items-center text-center justify-between will-change-transform cursor-pointer transition-colors duration-200 focus:outline-none"
+                  >
+                    <div className="w-full flex items-center justify-between gap-2 shrink-0">
+                      <span className="font-mono text-xs font-medium text-[#FFBE55]">
+                        {item.num}
+                      </span>
+                      <span className="font-mono text-xs uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-[#FFBE55]/15 border border-[#FFD68C]/40 text-[#FDE6B8]">
+                        {item.weight}
+                      </span>
+                    </div>
+
+                    <div className="my-auto py-1 flex flex-col items-center">
+                      <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#93C5FD]">
+                        {item.tag}
+                      </div>
+                      <h3
+                        className="text-lg sm:text-xl text-white font-normal leading-tight mt-1"
+                        style={{ fontFamily: "'Instrument Serif', serif" }}
+                      >
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-[#DCE8F4] leading-snug mt-1.5">
+                        {item.summary}
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
+
+              {/* Bottom-Right Self-Drawing Calligraphic Note */}
+              <div className="hidden md:flex items-center gap-1.5 right-6 bottom-0 absolute z-40 pointer-events-none">
+                <svg
+                  width="36"
+                  height="24"
+                  viewBox="0 0 54 38"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M 50 30 C 30 32, 16 24, 12 6 M 6 14 L 12 5 L 19 13"
+                    stroke="#FFBE55"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{
+                      strokeDasharray: '90',
+                      strokeDashoffset: notesDrawn ? '0' : '90',
+                      transition:
+                        'stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1) 350ms',
+                    }}
+                  />
+                </svg>
+                <span
+                  className="italic text-sm lg:text-base text-[#FFE8A3]"
+                  style={{ fontFamily: "'Instrument Serif', serif" }}
+                >
+                  Round 2 rubric released post-shortlist
+                </span>
+              </div>
+            </div>
+          )}
 
           {/* Centered Controls & Round 2 Notice Pill */}
           <div className="shrink-0 mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 relative z-30">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#061C30]/90 border border-[#FFBE55]/40 text-[10.5px] sm:text-[11px] text-[#FDE6B8]">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#061C30]/90 border border-[#FFBE55]/40 text-xs text-[#FDE6B8]">
               <span
                 className="w-1.5 h-1.5 rounded-full bg-[#FFBE55] animate-pulse shrink-0"
                 aria-hidden="true"
               />
               <span>Round 2 finale rubric shared with shortlisted teams.</span>
             </div>
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => stepCylinder(1)}
-                className="liquid-glass rounded-full px-4 min-h-[44px] sm:min-h-0 sm:py-1.5 text-xs text-[#FDE6B8] hover:text-white cursor-pointer"
-              >
-                {'\u2190 Previous'}
-              </button>
-              <button
-                type="button"
-                onClick={() => stepCylinder(-1)}
-                className="liquid-glass rounded-full px-4 min-h-[44px] sm:min-h-0 sm:py-1.5 text-xs text-[#FDE6B8] hover:text-white cursor-pointer"
-              >
-                {'Next \u2192'}
-              </button>
-            </div>
+            {!isMobileView ? (
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => stepCylinder(1)}
+                  className="liquid-glass rounded-full px-4 min-h-[44px] sm:min-h-0 sm:py-1.5 text-xs text-[#FDE6B8] hover:text-white cursor-pointer"
+                >
+                  {'\u2190 Previous'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => stepCylinder(-1)}
+                  className="liquid-glass rounded-full px-4 min-h-[44px] sm:min-h-0 sm:py-1.5 text-xs text-[#FDE6B8] hover:text-white cursor-pointer"
+                >
+                  {'Next \u2192'}
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

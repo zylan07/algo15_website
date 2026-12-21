@@ -15,23 +15,36 @@ export const THEME_08_IMG = '/images/theme_08_open_sdg.webp';
 export const PIGGY_EMPTY_URL = '/images/piggy_empty.webp';
 export const PIGGY_FULL_URL = '/images/piggy_full.webp';
 
+// Swap canonicalBaseUrl in one edit once KPRIET IT confirms the official college subdomain
+export const CANONICAL_BASE_URL = 'https://algo15-website.kprcse.workers.dev';
+
 // Centralized Site Configuration
 export const SITE_CONFIG = {
-  unstopUrl: '#register',
+  canonicalBaseUrl: CANONICAL_BASE_URL,
+  unstopUrl: '',
   pptTemplateUrl: '',
   countdownTargetISO: '2027-02-12T23:59:59+05:30',
-  round1HighlightUntilISO: '2026-12-14T18:00:00+05:30',
   contactEmail: 'algo15@kpriet.ac.in',
   mailtoUrl: 'mailto:algo15@kpriet.ac.in',
-  whatsappUrl: 'https://chat.whatsapp.com/Gb6Ef43wdTvFJnhAlzYJ0Z?s=cl&p=a&iam=2',
-  instagramUrl: 'https://www.instagram.com/algo15_codekaizen?evlk=MXI1YnluMDRxeXl0bg==',
+  whatsappUrl: 'https://chat.whatsapp.com/Gb6Ef43wdTvFJnhAlzYJ0Z',
+  instagramUrl: 'https://www.instagram.com/algo15_codekaizen',
   deskAnchorX: 60.25,
   deskAnchorY: 68.8,
-  eventSubtitle: '24-Hour SDG-Based Inter-College Hackathon',
+  eventSubtitle: '24-Hour SDG Software Hackathon',
   venueLabel: 'KPRIET, Coimbatore',
 };
 
-export const UNSTOP_URL = SITE_CONFIG.unstopUrl;
+export function isRegistrationLive() {
+  return Boolean(SITE_CONFIG.unstopUrl && SITE_CONFIG.unstopUrl.trim());
+}
+
+export function getRegistrationTarget() {
+  const live = isRegistrationLive();
+  return {
+    live,
+    href: live ? SITE_CONFIG.unstopUrl : SITE_CONFIG.whatsappUrl,
+  };
+}
 
 export const SPONSORS_DATA = [
   {
@@ -42,7 +55,6 @@ export const SPONSORS_DATA = [
         id: 'unstop',
         name: 'Unstop',
         role: 'Official Hackathon & Registration Platform Partner',
-        url: SITE_CONFIG.unstopUrl,
         logo: '/images/unstop-logo.webp',
       },
     ],
@@ -221,20 +233,24 @@ export const SDG_TRACKS = [
   },
 ];
 
+const registrationLive = isRegistrationLive();
+
 export const TIMELINE_EVENTS = [
   {
     id: 0,
     lane: 0,
-    date: 'DEC 2026 \u2022 LIVE NOW',
-    shortDate: 'DEC 2026',
+    date: registrationLive ? 'OPEN NOW' : 'COMING SOON',
+    shortDate: registrationLive ? 'OPEN' : 'SOON',
     phase: 'REGISTRATION',
     accent: 'gold',
-    title: 'Registrations Open on Unstop',
-    details: 'Register a 2\u20134 student squad under any UN SDG track.',
+    title: 'Registration on Unstop',
+    details: registrationLive
+      ? 'Register a same-college team of 2\u20134 under any UN SDG track.'
+      : 'Join WhatsApp for registration opening alerts (teams of 2\u20134).',
     spec1Label: 'TEAM SIZE',
     spec1Value: '2\u20134 Students',
     spec2Label: 'ROUND 1 FEE',
-    spec2Value: '\u20b9150 / Participant',
+    spec2Value: '\u20b9150 / Person',
   },
   {
     id: 1,
@@ -248,33 +264,35 @@ export const TIMELINE_EVENTS = [
     spec1Label: 'DELIVERABLE',
     spec1Value: 'Official PPT Format',
     spec2Label: 'ACCESS',
-    spec2Value: 'All Registered Squads',
+    spec2Value: 'Unstop & WhatsApp',
   },
   {
     id: 2,
     lane: 1,
-    date: 'FEB 12, 2027 \u2022 23:59 IST',
+    date: 'FEB 12, 2027 \u2022 11:59 PM IST',
     shortDate: 'FEB 12',
     phase: 'DEADLINE',
     accent: 'gold',
-    title: 'Registration & Track Lock',
-    details: 'Finalize 2\u20134 member roster, \u20b9150 fee, and track lock.',
+    title: 'Registration Close & Track Cutoff',
+    details:
+      "You can't change your track or team members after this cutoff.",
     spec1Label: 'CUTOFF TIME',
     spec1Value: '11:59 PM IST',
-    spec2Label: 'STATUS',
-    spec2Value: 'Roster & Track Locked',
+    spec2Label: 'RULE',
+    spec2Value: 'Track & Team Final',
   },
   {
     id: 3,
     lane: 0,
-    date: 'FEB 13\u201314, 2027',
+    date: 'FEB 13\u201314, 2027 \u2022 CLOSES 7:07 PM IST',
     shortDate: 'FEB 13\u201314',
     phase: 'ROUND 01 \u2022 ONLINE',
     accent: 'gold',
-    title: 'Online Prototype & Deck Sprint',
-    details: 'Submit PPT, working MVP, source repo, and demo video online.',
-    spec1Label: 'SUBMISSION',
-    spec1Value: 'PPT + MVP + Video',
+    title: 'Online Round 1 Submissions',
+    details:
+      'Submit PPT, prototype, repo, and demo video before Feb 14, 7:07 PM IST.',
+    spec1Label: 'CLOSES SHARPLY',
+    spec1Value: 'Feb 14, 7:07 PM IST',
     spec2Label: 'MODE',
     spec2Value: '100% Online Remote',
   },
@@ -286,9 +304,10 @@ export const TIMELINE_EVENTS = [
     phase: 'SELECTION',
     accent: 'blue',
     title: 'Finalist Shortlist Announcement',
-    details: 'Jury shortlist published; finalists advance at \u20b90 fee.',
-    spec1Label: 'EVALUATION',
-    spec1Value: 'Merit Jury Review',
+    details:
+      'Shortlist announced on Unstop and WhatsApp; finalists pay no finale fee.',
+    spec1Label: 'ANNOUNCEMENT',
+    spec1Value: 'Unstop & WhatsApp',
     spec2Label: 'FINALE FEE',
     spec2Value: 'Free (\u20b90) for Finalists',
   },
@@ -300,11 +319,11 @@ export const TIMELINE_EVENTS = [
     phase: 'ROUND 02 \u2022 DAY 01',
     accent: 'blue',
     title: '24-Hour On-Campus Kickoff',
-    details: 'Shortlisted squads check in at KPRIET, Coimbatore to build.',
+    details: 'Shortlisted teams check in at KPRIET, Coimbatore to build.',
     spec1Label: 'VENUE',
     spec1Value: 'KPRIET, Coimbatore',
-    spec2Label: 'DURATION',
-    spec2Value: '24 Hours Non-Stop',
+    spec2Label: 'FACILITIES',
+    spec2Value: 'Wi-Fi, Power & Food',
   },
   {
     id: 6,
@@ -314,11 +333,11 @@ export const TIMELINE_EVENTS = [
     phase: 'MENTORSHIP',
     accent: 'blue',
     title: 'Overnight Build & Checkpoints',
-    details: 'Overnight software sprint with live mentor reviews.',
+    details: 'Overnight software sprint with live mentor checkpoints.',
     spec1Label: 'REVIEWS',
-    spec1Value: 'Live Mentor Audits',
-    spec2Label: 'REQUIREMENT',
-    spec2Value: 'Working Prototype',
+    spec1Value: 'Live Mentor Feedback',
+    spec2Label: 'FOCUS',
+    spec2Value: 'Working Software',
   },
   {
     id: 7,
@@ -327,8 +346,8 @@ export const TIMELINE_EVENTS = [
     shortDate: 'FEB 26',
     phase: 'CHAMPIONSHIP',
     accent: 'gold',
-    title: 'Final Jury Pitch & \u20b930,000 Awards',
-    details: 'Live demo pitch to the jury and \u20b930,000 cash awards.',
+    title: 'Final Jury Pitch & \u20b930,000 Prize Pool',
+    details: 'Live demo pitch to the jury and \u20b930,000 total cash prize pool.',
     spec1Label: 'PRIZE POOL',
     spec1Value: '\u20b930,000 Cash',
     spec2Label: 'VENUE',
@@ -337,42 +356,24 @@ export const TIMELINE_EVENTS = [
 ];
 
 export const TIMELINE_BADGES = [
-  'OPEN',
+  registrationLive ? 'OPEN' : 'SOON',
   'TEMPLATE',
-  '23:59 IST',
-  'REMOTE',
-  'MERIT',
+  '11:59 PM IST',
+  '7:07 PM IST',
+  'SHORTLIST',
   'KPRIET',
   '24 HOURS',
   'FINALE',
-];
-
-export const PRIZE_PILLARS = [
-  {
-    kicker: 'MERIT AWARDS',
-    title: 'Cash Prize Pool \u2014 \u20b930,000',
-    body: 'Distributed across top-performing finalist teams and standout SDG engineering solutions at the KPRIET campus finale.',
-  },
-  {
-    kicker: 'FINALIST PERKS',
-    title: 'Zero Finale Fee & Certificates',
-    body: 'All Round 1 shortlisted squads receive free Round 2 entry, live mentorship, and official KPRIET participation credentials.',
-  },
-  {
-    kicker: 'JURY EVALUATION',
-    title: 'Four Judging Pillars',
-    body: 'Evaluated on UN SDG Impact (30%), Working Prototype Execution (30%), Technical Architecture (25%), and Live Pitch Clarity (15%).',
-  },
 ];
 
 export const ROUND1_CRITERIA = [
   {
     num: '01',
     tag: 'MANDATORY GATE',
-    weight: 'REQUIRED',
+    weight: 'Required',
     title: 'Complete Required Submissions',
     summary:
-      'Submit official PPT, working MVP, repo link, and short demo video.',
+      'Submit all four: official PPT, working prototype, code repo, and demo video.',
     note: 'Incomplete entries are filtered before scoring.',
   },
   {
@@ -417,7 +418,7 @@ export const ROUND1_CRITERIA = [
     weight: '15%',
     title: 'Working Prototype & Demo Proof',
     summary:
-      'Live working MVP shown in the demo video and repo commits.',
+      'Live working prototype shown in your demo video and source repository.',
     note: 'Code-backed software required.',
   },
   {
@@ -432,7 +433,7 @@ export const ROUND1_CRITERIA = [
   {
     num: '08',
     tag: 'ADOPTION',
-    weight: '05%',
+    weight: '5%',
     title: 'Usability & Practical Feasibility',
     summary:
       'Accessible interface built for realistic field or community adoption.',
@@ -445,71 +446,66 @@ export const FAQ_ITEMS = [
     num: '01',
     category: 'ELIGIBILITY',
     filterGroup: 'ELIGIBILITY & FEES',
-    question:
-      'Who is eligible to participate in Algo15, and what is the team size?',
+    question: 'Who can take part?',
     answer:
-      'Any undergraduate engineering team of 2 to 4 builders may participate. Register together on Unstop before February 12, 2027.',
+      'Any college student from any department or stream in teams of 2\u20134. Inter-department teams from the same college are allowed; mixed teams across different colleges are not allowed.',
   },
   {
     num: '02',
     category: 'FEES',
     filterGroup: 'ELIGIBILITY & FEES',
-    question:
-      'What is the registration fee, and does Round 2 cost extra?',
+    question: 'What does it cost?',
     answer:
-      'Round 1 costs \u20b9150 per participant on Unstop. Round 2 is completely free (\u20b90) for shortlisted finalists.',
+      '\u20b9150 per person for Round 1 (\u20b9300\u2013\u20b9600 per team). Shortlisted teams pay nothing for the 24-hour on-campus finale at KPRIET.',
   },
   {
     num: '03',
     category: 'ROUND 01',
     filterGroup: 'ROUND 01 ONLINE',
-    question: 'How does Round 1 work, and what deliverables are required?',
+    question: 'What do we submit and when?',
     answer:
-      'Round 1 runs online on February 13\u201314, 2027. Submit the official PPT, working MVP, source repo link, and a short demo video.',
+      'Submit your official PPT, working prototype, code repository, and demo video. Round 1 submissions close sharply on Feb 14, 2027 at 7:07 PM IST (template and detailed guidelines shared via Unstop and the WhatsApp group).',
   },
   {
     num: '04',
-    category: 'THEMES',
-    filterGroup: 'ROUND 01 ONLINE',
-    question:
-      'Can we address multiple UN SDGs or pitch an original problem?',
+    category: 'PRIZES',
+    filterGroup: 'ROUND 02 FINALE',
+    question: 'What do we win?',
     answer:
-      'Yes. Choose any of the 7 SDG tracks or Track 08 (Open Cross-SDG) to map your software prototype to measurable UN SDG targets.',
+      'A \u20b930,000 total cash prize pool, plus participation certificates for every team completing a valid Round 1 submission.',
   },
   {
     num: '05',
-    category: 'ROUND 02',
+    category: 'CAMPUS & OD',
     filterGroup: 'ROUND 02 FINALE',
-    question:
-      'When and where is the Round 2 Grand Finale held?',
+    question: 'What about travel, stay, food, and OD letters?',
     answer:
-      'Shortlisted squads compete in a 24-hour sprint on February 25\u201326, 2027 at KPRIET, Coimbatore. Wi-Fi, power, food & refreshments are provided; the Round 2 rubric is shared with qualifiers.',
+      'Food and refreshments are provided on campus during the 24-hour finale along with Wi-Fi and power; reach out on the WhatsApp group or algo15@kpriet.ac.in for travel, accommodation, or OD letter queries.',
   },
   {
     num: '06',
-    category: 'BUILD RULES',
+    category: 'THEMES',
     filterGroup: 'ROUND 01 ONLINE',
     question:
-      'Are open-source libraries, APIs, and AI tools allowed?',
+      'Can we combine multiple UN SDGs or pitch an original problem?',
     answer:
-      'Yes. Open-source tools, public APIs, and AI assistants are allowed when core architecture is built by your team and documented.',
+      'Yes. Pick any of the 7 SDG tracks or Track 08 (Open Cross-SDG) to tackle a real-world UN Sustainable Development Goal challenge.',
   },
   {
     num: '07',
-    category: 'FINALE PREP',
-    filterGroup: 'ROUND 02 FINALE',
-    question:
-      'What should shortlisted finalists bring to KPRIET?',
+    category: 'BUILD RULES',
+    filterGroup: 'ROUND 01 ONLINE',
+    question: 'Are open-source libraries, APIs, and AI tools allowed?',
     answer:
-      'Bring laptops, chargers, and college ID cards. High-speed Wi-Fi, continuous power supply, and full food & refreshments are provided on campus.',
+      'Yes. Public open-source packages, APIs, and AI tools are allowed when your team authors the core solution and discloses tool usage.',
   },
   {
     num: '08',
-    category: 'AWARDS',
+    category: 'ROUND 02',
     filterGroup: 'ROUND 02 FINALE',
-    question: 'What prizes and certificates are awarded?',
+    question: 'When are Round 2 timings and shortlist details shared?',
     answer:
-      'Top finalists share the \u20b930,000 cash prize pool. All valid Round 1 squads earn participation certificates and finalists receive CSE, KPRIET credentials.',
+      'Shortlist notices, Round 2 check-in timings, and campus instructions will be announced via Unstop and the official WhatsApp group.',
   },
 ];
 
@@ -518,6 +514,48 @@ export const FAQ_FILTER_TABS = [
   'ELIGIBILITY & FEES',
   'ROUND 01 ONLINE',
   'ROUND 02 FINALE',
+];
+
+export const RULES_DATA = [
+  {
+    num: '01',
+    title: 'Eligibility & Same-College Teams',
+    items: [
+      'Open to college students from any department or academic stream in teams of 2\u20134 members.',
+      'Inter-department teams within the same college are permitted.',
+      'Mixed inter-college teams (combining members from different colleges) are not allowed.',
+      "You can't change your track or team members after registration closes on Feb 12, 2027 (11:59 PM IST).",
+    ],
+  },
+  {
+    num: '02',
+    title: 'Originality, Code & AI Disclosure',
+    items: [
+      'Submit original software built specifically for your chosen Algo15 SDG challenge.',
+      'Public open-source frameworks, APIs, and AI coding assistants are allowed with clear attribution.',
+      'All third-party libraries and AI assistance must be disclosed honestly; core architecture must be yours.',
+      'Plagiarism, copied repositories, or fabricated demos result in immediate disqualification.',
+    ],
+  },
+  {
+    num: '03',
+    title: 'Entry Fee & Refund Policy',
+    items: [
+      'Round 1 online entry is \u20b9150 per participant (\u20b9300\u2013\u20b9600 per team) via Unstop.',
+      'Round 2 on-campus finale at KPRIET is completely free (\u20b90) for shortlisted finalist teams.',
+      'Registration fees are non-refundable unless the organizers cancel the event.',
+    ],
+  },
+  {
+    num: '04',
+    title: 'Project IP, Conduct & Appeals',
+    items: [
+      'Teams retain full intellectual property ownership of their ideas, prototypes, and source code.',
+      'All participants must uphold respectful, harassment-free conduct online and on campus.',
+      'Registration and coordination details are handled through Unstop and the official WhatsApp group.',
+      'Questions, disputes, or appeals may be sent to algo15@kpriet.ac.in for organizer review.',
+    ],
+  },
 ];
 
 export const COORDINATORS_DATA = [
@@ -533,7 +571,7 @@ export const COORDINATORS_DATA = [
       {
         id: 'fac-1',
         initials: 'PV',
-        name: 'Dr. PRIYA V',
+        name: 'Dr. Priya V',
         role: 'Associate Professor',
         dept: 'Computer Science and Engineering',
         displayPhone: '99654 18490',
@@ -543,7 +581,7 @@ export const COORDINATORS_DATA = [
       {
         id: 'fac-2',
         initials: 'AM',
-        name: 'Dr. AMBIKA M',
+        name: 'Dr. Ambika M',
         role: 'Assistant Professor III',
         dept: 'Computer Science and Engineering',
         displayPhone: '87546 06290',

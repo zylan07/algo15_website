@@ -201,13 +201,13 @@ export default function PrizesSection() {
   const reducedMotion = prefersReducedMotion();
 
   const [digitState, setDigitState] = useState({
-    digits: reducedMotion ? ['3', '0', '0', '0', '0'] : ['0', '0', '0', '0', '0'],
+    digits: ['3', '0', '0', '0', '0'],
     flip: 0,
   });
   const digits = digitState.digits;
   const tickFlip = digitState.flip;
 
-  const [isLocked, setIsLocked] = useState(reducedMotion);
+  const [isLocked, setIsLocked] = useState(true);
   const [isRunning, setIsRunning] = useState(false);
   const perf = getPerfProfile();
 
@@ -298,8 +298,8 @@ export default function PrizesSection() {
     st.lastDigitUpdate = 0;
     st.lastSpawnTime = 0;
     st.fallingNotes = [];
-    setDigitState({ digits: ['0', '0', '0', '0', '0'], flip: 0 });
-    setIsLocked(false);
+    setDigitState({ digits: ['3', '0', '0', '0', '0'], flip: 0 });
+    setIsLocked(true);
     setIsRunning(true);
   }
 
@@ -976,16 +976,6 @@ export default function PrizesSection() {
           setIsLocked(true);
           setIsRunning(false);
         } else {
-          if (now - st.lastDigitUpdate >= 55) {
-            st.lastDigitUpdate = now;
-            const randomAmount = Math.floor(10000 + Math.random() * 10001);
-            const nextDigits = String(randomAmount).split('');
-            setDigitState((prev) => ({
-              digits: nextDigits,
-              flip: prev.flip === 0 ? 1 : 0,
-            }));
-          }
-
           if (
             now - st.lastSpawnTime >= 140 &&
             st.fallingNotes.length < perf.piggyMaxNotes
@@ -1607,16 +1597,16 @@ export default function PrizesSection() {
           <div className="shrink-0 flex justify-center relative z-30 mt-5 sm:mt-0">
             <div
               ref={titleCardRef}
-              className="mx-auto w-fit max-w-[228px] sm:max-w-[92%] text-center px-4 py-2 sm:px-8 sm:py-3 rounded-2xl bg-[#021220]/92 border border-[#93C5FD]/25 shadow-[0_12px_32px_rgba(0,6,14,0.68)] backdrop-blur-md"
+              className="mx-auto w-fit max-w-[260px] sm:max-w-[92%] text-center px-4 py-2 sm:px-8 sm:py-3 rounded-2xl bg-[#021220]/92 border border-[#93C5FD]/25 shadow-[0_12px_32px_rgba(0,6,14,0.68)] backdrop-blur-md"
             >
-              <div className="font-mono text-[9.5px] sm:text-[11px] uppercase tracking-[0.2em] sm:tracking-[0.22em] text-[#FDE6B8]">
-                {'05 \u2022 PRIZE POOL & HONORS'}
+              <div className="font-mono text-xs uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[#FDE6B8]">
+                {'05 \u2022 PRIZE POOL'}
               </div>
               <h2
                 className="text-xl sm:text-3xl lg:text-[2.1rem] leading-tight tracking-[-0.025em] text-white font-normal mt-0.5"
                 style={{ fontFamily: "'Instrument Serif', serif" }}
               >
-                The Grand Prize Vault
+                {'\u20b930,000 in cash prizes'}
               </h2>
             </div>
           </div>
@@ -1625,8 +1615,8 @@ export default function PrizesSection() {
           <div className="flex-1 min-h-0 grid grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-5 items-center px-0 sm:px-4 pb-1 relative z-20 mt-1 sm:mt-0">
             {/* Left Side Card */}
             <div className="col-span-1 lg:col-span-3 order-2 lg:order-1 rounded-2xl bg-[#041424]/82 border border-white/12 p-4 sm:p-5 backdrop-blur-md text-center flex flex-col items-center justify-center">
-              <div className="font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.18em] text-[#FFBE55]">
-                MERIT PRIZE POOL
+              <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#FFBE55]">
+                TOTAL PRIZE POOL
               </div>
               <h3
                 className="text-xl sm:text-2xl text-white font-normal mt-1 tabular-nums"
@@ -1634,8 +1624,8 @@ export default function PrizesSection() {
               >
                 {'\u20b930,000'}
               </h3>
-              <p className="hidden sm:block text-xs text-[#DCE8F4] leading-relaxed mt-1.5">
-                Cash awards for top finalists &amp; standout SDG builds.
+              <p className="hidden sm:block text-sm text-[#DCE8F4] leading-relaxed mt-1.5">
+                Total cash prize pool plus Round 1 participation certificates.
               </p>
             </div>
 
@@ -1647,64 +1637,42 @@ export default function PrizesSection() {
                 className="flex-1 min-h-[220px] sm:min-h-[260px] lg:min-h-[190px] w-full relative z-10 pointer-events-none"
               />
               <div className="shrink-0 relative z-20 -mt-1 pb-0.5 flex flex-col items-center">
-                <div className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#FDE6B8] px-3 py-0.5 rounded-full bg-[#041526]/90 border border-[#FFBE55]/45 mb-1.5 shadow-[0_6px_20px_rgba(0,0,0,0.6)]">
-                  {'INR \u2022 \u20b9 PRIZE POOL'}
+                <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#FDE6B8] px-3.5 py-1 rounded-full bg-[#041526]/90 border border-[#FFBE55]/45 mb-1.5 shadow-[0_6px_20px_rgba(0,0,0,0.6)]">
+                  Prize pool
                 </div>
                 <div className="flex items-center justify-center gap-2 sm:gap-2.5">
-                  {digits.map((digit, dIdx) => {
-                    const tickY =
-                      isRunning && !isLocked
-                        ? tickFlip === 0
-                          ? '-1.5px'
-                          : '1.5px'
-                        : '0px';
-                    return (
+                  {digits.map((digit, dIdx) => (
                       <div
                         key={dIdx}
                         style={{
                           background:
                             'linear-gradient(180deg, #061A2E 0%, #020C17 50%, #051628 100%)',
-                          boxShadow: isLocked
-                            ? 'inset 0 1px 0 rgba(255, 240, 196, 0.35), 0 14px 32px rgba(0, 0, 0, 0.88), 0 0 36px rgba(255, 190, 85, 0.48)'
-                            : 'inset 0 1px 0 rgba(255, 240, 196, 0.35), 0 14px 32px rgba(0, 0, 0, 0.88), 0 0 24px rgba(255, 190, 85, 0.24)',
+                          boxShadow:
+                            'inset 0 1px 0 rgba(255, 240, 196, 0.35), 0 14px 32px rgba(0, 0, 0, 0.88), 0 0 36px rgba(255, 190, 85, 0.48)',
                         }}
-                        className={
-                          'w-[42px] h-[52px] sm:w-[50px] sm:h-[60px] md:w-[56px] md:h-[66px] rounded-2xl relative overflow-hidden flex items-center justify-center border-[1.5px] transition-all duration-300 ' +
-                          (isLocked ? 'border-[#FFE8A3]' : 'border-[#FFBE55]/75')
-                        }
+                        className="w-[42px] h-[52px] sm:w-[50px] sm:h-[60px] md:w-[56px] md:h-[66px] rounded-2xl relative overflow-hidden flex items-center justify-center border-[1.5px] border-[#FFE8A3]"
                       >
-                        {isLocked ? (
-                          <span className="prize-sheen-bar" aria-hidden="true" />
-                        ) : null}
+                        <span className="prize-sheen-bar" aria-hidden="true" />
                         <div
                           aria-hidden="true"
                           className="absolute inset-x-0 top-1/2 h-px bg-black/45 pointer-events-none"
                         />
                         <span
                           className="relative z-10 text-2xl sm:text-3xl md:text-[34px] leading-none font-normal tabular-nums prize-gradient-text select-none"
-                          style={{
-                            fontFamily: "'Instrument Serif', serif",
-                            transform: `translate3d(0, ${tickY}, 0)`,
-                          }}
+                          style={{ fontFamily: "'Instrument Serif', serif" }}
                         >
                           {digit}
                         </span>
                       </div>
-                    );
-                  })}
+                  ))}
                 </div>
-                <div
-                  className={
-                    'font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.16em] text-[#FDE6B8] mt-1.5 text-center transition-opacity duration-500 ' +
-                    (isLocked ? 'opacity-100' : 'opacity-0')
-                  }
-                >
-                  {'INR 30,000 TOTAL CASH PRIZE POOL \u2022 MERIT & TRACK HONORS'}
+                <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#FDE6B8] mt-1.5 text-center">
+                  {'\u20b930,000 TOTAL CASH PRIZE POOL'}
                 </div>
                 <button
                   type="button"
                   onClick={triggerReplay}
-                  className="mt-1.5 liquid-glass rounded-full px-4 min-h-[44px] sm:min-h-0 sm:py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#FDE6B8] hover:text-white cursor-pointer"
+                  className="mt-1.5 liquid-glass rounded-full px-4 min-h-[44px] sm:min-h-0 sm:py-1.5 font-mono text-xs uppercase tracking-[0.14em] text-[#FDE6B8] hover:text-white cursor-pointer"
                 >
                   Replay Vault Drop
                 </button>
@@ -1713,7 +1681,7 @@ export default function PrizesSection() {
 
             {/* Right Side Card */}
             <div className="col-span-1 lg:col-span-3 order-3 rounded-2xl bg-[#041424]/82 border border-white/12 p-4 sm:p-5 backdrop-blur-md text-center flex flex-col items-center justify-center">
-              <div className="font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.18em] text-[#FFBE55]">
+              <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#FFBE55]">
                 ROUND 2 FINALE
               </div>
               <h3
@@ -1722,7 +1690,7 @@ export default function PrizesSection() {
               >
                 {'\u20b90 Free Entry'}
               </h3>
-              <p className="hidden sm:block text-xs text-[#DCE8F4] leading-relaxed mt-1.5">
+              <p className="hidden sm:block text-sm text-[#DCE8F4] leading-relaxed mt-1.5">
                 24-hr campus sprint with Wi-Fi, power &amp; food.
               </p>
             </div>

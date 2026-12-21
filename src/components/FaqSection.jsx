@@ -54,8 +54,8 @@ export default function FaqSection() {
           {/* Centered Editorial Header + Filter Strip */}
           <div className="shrink-0">
             <div className="text-center max-w-xl mx-auto">
-              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
-                {'09 \u2022 FREQUENTLY ASKED QUESTIONS'}
+              <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+                {'10 \u2022 FREQUENTLY ASKED QUESTIONS'}
               </div>
               <h2
                 className="leading-[1.02] tracking-[-0.03em] text-white font-normal mt-1.5"
@@ -67,7 +67,7 @@ export default function FaqSection() {
                 Answers before{' '}
                 <em className="not-italic text-[#C8DCEF]">you build.</em>
               </h2>
-              <p className="hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5">
+              <p className="hidden sm:block text-[#B6C9DC] text-sm leading-relaxed mt-1.5">
                 Quick answers on teams, deliverables, and campus facilities.
               </p>
             </div>
@@ -90,7 +90,7 @@ export default function FaqSection() {
                       aria-selected={isActive}
                       onClick={() => setActiveFilter(tab)}
                       className={
-                        'font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.13em] px-3.5 min-h-[44px] lg:min-h-0 lg:py-1.5 rounded-full transition-colors cursor-pointer shrink-0 whitespace-nowrap ' +
+                        'font-mono text-xs uppercase tracking-[0.13em] px-3.5 min-h-[44px] lg:min-h-0 lg:py-1.5 rounded-full transition-colors cursor-pointer shrink-0 whitespace-nowrap ' +
                         (isActive
                           ? 'bg-[#FFBE55] text-[#041526] font-medium'
                           : 'bg-[#041526]/90 border border-[#93C5FD]/25 text-[#C8DCEF] hover:border-[#FFBE55]/60 hover:text-white')
@@ -104,7 +104,7 @@ export default function FaqSection() {
               <button
                 type="button"
                 onClick={handleToggleAll}
-                className="font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.13em] px-3.5 min-h-[44px] lg:min-h-0 lg:py-1.5 rounded-full bg-[#041526]/90 border border-[#FFD68C]/35 text-[#FDE6B8] hover:border-[#FFBE55] hover:text-white transition-colors cursor-pointer self-center sm:self-auto shrink-0"
+                className="font-mono text-xs uppercase tracking-[0.13em] px-3.5 min-h-[44px] lg:min-h-0 lg:py-1.5 rounded-full bg-[#041526]/90 border border-[#FFD68C]/35 text-[#FDE6B8] hover:border-[#FFBE55] hover:text-white transition-colors cursor-pointer self-center sm:self-auto shrink-0"
               >
                 {allVisibleOpen ? 'Collapse All' : 'Expand All'}
               </button>
@@ -131,10 +131,10 @@ export default function FaqSection() {
                     className="w-full min-h-[48px] py-3.5 sm:py-4 flex items-center justify-between gap-3 text-left cursor-pointer group focus:outline-none"
                   >
                     <div className="flex items-baseline sm:items-center gap-2 sm:gap-2.5">
-                      <span className="font-mono text-[10.5px] text-[#FFBE55] shrink-0">
+                      <span className="font-mono text-xs text-[#FFBE55] shrink-0">
                         {item.num}
                       </span>
-                      <span className="hidden sm:inline-block font-mono text-[9px] uppercase tracking-[0.12em] px-2 py-0.5 rounded-full bg-[#061C30] border border-[#93C5FD]/25 text-[#93C5FD] shrink-0">
+                      <span className="hidden sm:inline-block font-mono text-xs uppercase tracking-[0.1em] px-2.5 py-0.5 rounded-full bg-[#061C30] border border-[#93C5FD]/25 text-[#93C5FD] shrink-0">
                         {item.category}
                       </span>
                       <span
@@ -192,7 +192,7 @@ export default function FaqSection() {
                     }}
                   >
                     <div className="overflow-hidden">
-                      <div className="pl-6 sm:pl-9 pr-2 pb-4 text-xs sm:text-[13px] text-[#DCE8F4] leading-relaxed">
+                      <div className="pl-6 sm:pl-9 pr-2 pb-4 text-sm text-[#DCE8F4] leading-relaxed">
                         {item.answer}
                       </div>
                     </div>
@@ -205,13 +205,13 @@ export default function FaqSection() {
           {/* Grounded Quick Facts & Support Bar */}
           <div className="w-full max-w-[760px] mx-auto border-t border-[#93C5FD]/15 pt-5 mt-6 flex flex-col items-center justify-center gap-3 text-center">
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <span className="font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.14em] px-3 py-1.5 rounded-full bg-[#041526]/90 border border-[#93C5FD]/25 text-[#DCE8F4]">
+              <span className="font-mono text-xs uppercase tracking-[0.12em] px-3 py-1.5 rounded-full bg-[#041526]/90 border border-[#93C5FD]/25 text-[#DCE8F4]">
                 {'TEAMS: 2\u20134 MEMBERS'}
               </span>
-              <span className="font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.14em] px-3 py-1.5 rounded-full bg-[#041526]/90 border border-[#FFD68C]/35 text-[#FDE6B8]">
+              <span className="font-mono text-xs uppercase tracking-[0.12em] px-3 py-1.5 rounded-full bg-[#041526]/90 border border-[#FFD68C]/35 text-[#FDE6B8]">
                 {'ROUND 1: \u20b9150 / MEMBER'}
               </span>
-              <span className="font-mono text-[10px] sm:text-[10.5px] uppercase tracking-[0.14em] px-3 py-1.5 rounded-full bg-[#041526]/90 border border-[#93C5FD]/25 text-[#93C5FD]">
+              <span className="font-mono text-xs uppercase tracking-[0.12em] px-3 py-1.5 rounded-full bg-[#041526]/90 border border-[#93C5FD]/25 text-[#93C5FD]">
                 ROUND 2 FINALE: FREE FOR FINALISTS
               </span>
             </div>
@@ -232,7 +232,7 @@ export default function FaqSection() {
                   });
                 }
               }}
-              className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#FFBE55] hover:text-white transition-colors min-h-[44px] lg:min-h-0 shrink-0"
+              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#FFBE55] hover:text-white transition-colors min-h-[44px] lg:min-h-0 shrink-0"
             >
               <span>Still have a question? Reach Coordinators</span>
               <span aria-hidden="true">{'\u2193'}</span>

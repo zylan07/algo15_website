@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { SDG_TRACKS, SITE_CONFIG } from '../config/siteConfig';
-import * as THREE from 'three';
+import { SDG_TRACKS } from '../config/siteConfig';
 import { prefersReducedMotion } from '../utils/motion';
 import {
   createVisibilityGate,
@@ -13,6 +12,7 @@ import {
   isProgrammaticScrollBypassed,
   setProgrammaticScrollBypass,
 } from '../utils/scrollBypass';
+import RegisterButton from './RegisterButton';
 
 function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
   const words = text.split(' ');
@@ -69,11 +69,7 @@ export default function ThemesSection() {
   const activeTrackRef = useRef(0);
   const modalOpenRef = useRef(false);
 
-  const [viewMode, setViewMode] = useState(() =>
-    typeof window !== 'undefined' && window.innerWidth < 768
-      ? 'list'
-      : 'gallery'
-  );
+  const [viewMode, setViewMode] = useState('list');
   const [galleryNear, setGalleryNear] = useState(false);
   const [contextLost, setContextLost] = useState(false);
 
@@ -140,6 +136,22 @@ export default function ThemesSection() {
     };
   }, [modalTrackId]);
 
+  function skipToTimeline() {
+    setProgrammaticScrollBypass(1800);
+    const target = document.getElementById('timeline');
+    if (target) {
+      const top = Math.max(
+        0,
+        target.getBoundingClientRect().top +
+          (window.scrollY || window.pageYOffset || 0)
+      );
+      window.scrollTo({
+        top,
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+    }
+  }
+
   useEffect(() => {
     if (viewMode !== 'gallery' || !galleryNear || contextLost) return undefined;
     const mountEl = mountRef.current;
@@ -147,11 +159,16 @@ export default function ThemesSection() {
     const sectionEl = sectionRef.current;
     if (!mountEl || !stageEl || !sectionEl) return undefined;
 
-    let isDisposed = false;
-    const reduced = prefersReducedMotion();
-    const perf = getPerfProfile();
-    const w = mountEl.clientWidth || 1200;
-    const h = mountEl.clientHeight || 680;
+    let isCancelled = false;
+    let cleanUpScene = null;
+
+    function initGalleryScene(THREE) {
+      if (isCancelled) return () => {};
+      let isDisposed = false;
+      const reduced = prefersReducedMotion();
+      const perf = getPerfProfile();
+      const w = mountEl.clientWidth || 1200;
+      const h = mountEl.clientHeight || 680;
 
     const renderer = new THREE.WebGLRenderer({
       antialias: !perf.isMobile,
@@ -982,7 +999,7 @@ export default function ThemesSection() {
       }
       wheelGating = true;
       const curTgtP = thToProgress(targetTh);
-      const stepP = Math.max(-0.064, Math.min(0.064, deltaPx / 2200));
+      const stepP = Math.max(-0.16, Math.min(0.16, deltaPx / 1050));
       const nextTgtP = clamp01(curTgtP + stepP);
       if (stepP > 0) startSettledAt = 0;
       if (stepP < 0) endSettledAt = 0;
@@ -1073,24 +1090,14 @@ export default function ThemesSection() {
       const now = performance.now();
 
       if (dy > 0) {
-        if (
-          tgtP >= 0.995 &&
-          curP >= 0.99 &&
-          endSettledAt > 0 &&
-          now - endSettledAt >= 180
-        ) {
+        if (tgtP >= 0.995 || curP >= 0.985) {
           wheelGating = false;
           return;
         }
         ev.preventDefault();
         applyGatedProgressDelta(dy);
       } else {
-        if (
-          tgtP <= 0.005 &&
-          curP <= 0.01 &&
-          startSettledAt > 0 &&
-          now - startSettledAt >= 180
-        ) {
+        if (tgtP <= 0.005 || curP <= 0.015) {
           wheelGating = false;
           return;
         }
@@ -1159,24 +1166,14 @@ export default function ThemesSection() {
       const now = performance.now();
 
       if (dy > 0) {
-        if (
-          tgtP >= 0.995 &&
-          curP >= 0.99 &&
-          endSettledAt > 0 &&
-          now - endSettledAt >= 180
-        ) {
+        if (tgtP >= 0.995 || curP >= 0.985) {
           wheelGating = false;
           return;
         }
         if (ev.cancelable) ev.preventDefault();
         applyGatedProgressDelta(dy * 1.45);
       } else {
-        if (
-          tgtP <= 0.005 &&
-          curP <= 0.01 &&
-          startSettledAt > 0 &&
-          now - startSettledAt >= 180
-        ) {
+        if (tgtP <= 0.005 || curP <= 0.015) {
           wheelGating = false;
           return;
         }
@@ -1408,6 +1405,17 @@ export default function ThemesSection() {
       }
       renderer.dispose();
     };
+    }
+
+    import('three').then((THREE) => {
+      if (isCancelled) return;
+      cleanUpScene = initGalleryScene(THREE);
+    });
+
+    return () => {
+      isCancelled = true;
+      if (cleanUpScene) cleanUpScene();
+    };
   }, [viewMode, galleryNear, contextLost]);
 
   const displayIdx = focusedPlaque ? focusedPlaque.trackId : activeTrackIdx;
@@ -1420,7 +1428,7 @@ export default function ThemesSection() {
     <section
       id="themes"
       ref={sectionRef}
-      className={'relative z-20 ' + (usePinnedScroll ? 'h-[520vh]' : 'pt-[76px] pb-3 bg-[#001220]')}
+      className={'relative z-20 ' + (usePinnedScroll ? 'h-[380vh]' : 'pt-[76px] pb-3 bg-[#001220]')}
     >
       <div
         className={
@@ -1443,7 +1451,7 @@ export default function ThemesSection() {
           >
             {/* Compact Centered Header */}
             <div className="px-6 py-4 sm:px-8 sm:py-5 lg:px-10 lg:py-6 shrink-0 text-center max-w-2xl mx-auto">
-              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+              <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
                 {'03 \u2022 SDG INNOVATION THEMES'}
               </div>
               <h2
@@ -1458,7 +1466,7 @@ export default function ThemesSection() {
                   sustainable impact.
                 </em>
               </h2>
-              <p className="hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5">
+              <p className="hidden sm:block text-[#B6C9DC] text-sm leading-relaxed mt-1.5">
                 Explore the 8 UN SDG innovation tracks and problem briefs.
               </p>
             </div>
@@ -1595,7 +1603,7 @@ export default function ThemesSection() {
                             {/* Line 0 */}
                             <div
                               className={
-                                'font-mono text-[10.5px] sm:text-xs uppercase tracking-[0.15em] text-[#93C5FD] text-center ' +
+                                'font-mono text-xs uppercase tracking-[0.15em] text-[#93C5FD] text-center ' +
                                 (isLeftWall ? 'md:text-left' : 'md:text-right')
                               }
                               style={getLineStyle(0)}
@@ -1637,10 +1645,10 @@ export default function ThemesSection() {
                                   (isAct
                                     ? 'pointer-events-auto '
                                     : 'pointer-events-none ') +
-                                  'liquid-glass liquid-glass-primary rounded-full px-6 min-h-[44px] sm:min-h-0 sm:py-2.5 text-xs sm:text-sm font-medium text-white inline-flex items-center gap-2 cursor-pointer group'
+                                  'liquid-glass liquid-glass-primary rounded-full px-6 min-h-[44px] sm:min-h-0 sm:py-2.5 text-sm font-medium text-white inline-flex items-center gap-2 cursor-pointer group'
                                 }
                               >
-                                <span>{`Theme ${j + 1} \u2014 View for details`}</span>
+                                <span>See problem ideas</span>
                                 <span
                                   className="rw-arrow-nudge text-[#FFBE55]"
                                   aria-hidden="true"
@@ -1660,11 +1668,11 @@ export default function ThemesSection() {
                     ref={cursorPillRef}
                     aria-hidden="true"
                     className={
-                      'pointer-events-none hidden md:block absolute top-0 left-0 z-30 bg-[#FFBE55] text-[#041526] font-mono text-[10px] font-medium uppercase tracking-[0.16em] px-3.5 py-1.5 rounded-full shadow-[0_6px_20px_rgba(255,190,85,0.45)] transition-opacity duration-150 ' +
+                      'pointer-events-none hidden md:block absolute top-0 left-0 z-30 bg-[#FFBE55] text-[#041526] font-mono text-xs font-medium uppercase tracking-[0.16em] px-3.5 py-1.5 rounded-full shadow-[0_6px_20px_rgba(255,190,85,0.45)] transition-opacity duration-150 ' +
                       (hoveringPlaque ? 'opacity-100' : 'opacity-0')
                     }
                   >
-                    {focusedPlaque ? 'OPEN TRACK BRIEF' : 'INSPECT TRACK'}
+                    {focusedPlaque ? 'SEE PROBLEM IDEAS' : 'INSPECT TRACK'}
                   </div>
                 </>
               ) : (
@@ -1688,7 +1696,7 @@ export default function ThemesSection() {
                               className="w-full h-full object-cover transition-opacity duration-300"
                             />
                           </div>
-                          <div className="mt-4 flex items-center justify-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em]">
+                          <div className="mt-4 flex items-center justify-center gap-2 font-mono text-xs uppercase tracking-[0.14em]">
                             <span className="text-[#FFBE55]">
                               {`TRACK 0${tr.id + 1}`}
                             </span>
@@ -1705,7 +1713,7 @@ export default function ThemesSection() {
                           >
                             {tr.title}
                           </h3>
-                          <p className="text-xs text-[#C8DCEF] mt-2 leading-relaxed">
+                          <p className="text-sm text-[#C8DCEF] mt-2 leading-relaxed">
                             {tr.summary}
                           </p>
                         </div>
@@ -1714,7 +1722,7 @@ export default function ThemesSection() {
                           onClick={() => setModalTrackId(tr.id)}
                           className="mt-5 w-full liquid-glass rounded-full px-4 min-h-[44px] sm:min-h-0 sm:py-2 text-xs font-mono uppercase tracking-[0.14em] text-[#FDE6B8] hover:text-white hover:scale-[1.01] cursor-pointer text-center"
                         >
-                          {'View Brief \u2192'}
+                          {'See problem ideas \u2192'}
                         </button>
                       </article>
                     ))}
@@ -1722,9 +1730,9 @@ export default function ThemesSection() {
                 </div>
               )}
 
-              {/* Top-Left Status & Top-Right GALLERY / LIST Toggle */}
-              <div className="pointer-events-none absolute top-3 left-3 right-3 sm:top-4 sm:left-7 sm:right-7 z-20 flex items-center justify-between gap-2">
-                <div className="pointer-events-auto bg-[#041526]/85 backdrop-blur-md border border-[#93C5FD]/25 rounded-full px-3.5 py-1.5 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] text-[#FDE6B8] truncate max-w-[46vw] sm:max-w-2xl">
+              {/* Top-Left Status & Top-Right GALLERY / LIST + Skip Controls */}
+              <div className="pointer-events-none absolute top-3 left-3 right-3 sm:top-4 sm:left-7 sm:right-7 z-20 flex flex-wrap items-center justify-between gap-2">
+                <div className="pointer-events-auto bg-[#041526]/85 backdrop-blur-md border border-[#93C5FD]/25 rounded-full px-3.5 py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-[#FDE6B8] truncate max-w-[44vw] sm:max-w-xl">
                   <span className="hidden sm:inline">
                     {`THEME 0${displayIdx + 1} OF 08 \u2022 ${displayTrack.title.toUpperCase()}`}
                   </span>
@@ -1732,7 +1740,18 @@ export default function ThemesSection() {
                     {`TRACK 0${displayIdx + 1} / 08`}
                   </span>
                 </div>
-                <div className="pointer-events-auto bg-[#041526]/85 backdrop-blur-md border border-[#93C5FD]/30 rounded-full p-1 flex items-center gap-1 font-mono text-[10.5px] sm:text-[11px] tracking-[0.14em] shrink-0">
+                <div className="pointer-events-auto flex items-center gap-2 shrink-0">
+                  {viewMode === 'gallery' ? (
+                    <button
+                      type="button"
+                      onClick={skipToTimeline}
+                      className="bg-[#041526]/85 backdrop-blur-md border border-[#93C5FD]/30 rounded-full px-3 sm:px-3.5 min-h-[44px] md:min-h-0 md:py-1.5 font-mono text-xs uppercase tracking-[0.12em] text-[#FDE6B8] hover:text-white hover:border-[#FFBE55]/70 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <span className="hidden sm:inline">{'Skip section \u2193'}</span>
+                      <span className="sm:hidden">{'Skip \u2193'}</span>
+                    </button>
+                  ) : null}
+                  <div className="bg-[#041526]/85 backdrop-blur-md border border-[#93C5FD]/30 rounded-full p-1 flex items-center gap-1 font-mono text-xs tracking-[0.14em] shrink-0">
                   <button
                     type="button"
                     onClick={() => switchViewMode('gallery')}
@@ -1757,6 +1776,7 @@ export default function ThemesSection() {
                   >
                     LIST
                   </button>
+                  </div>
                 </div>
               </div>
 
@@ -1798,7 +1818,7 @@ export default function ThemesSection() {
                     onClick={() => setModalTrackId(focusedPlaque.trackId)}
                     className="bg-[#FFBE55] text-[#041526] font-mono text-xs font-medium uppercase tracking-[0.16em] px-5 min-h-[44px] sm:min-h-0 sm:py-2.5 rounded-full shadow-[0_8px_26px_rgba(255,190,85,0.45)] hover:brightness-105 transition-all cursor-pointer"
                   >
-                    {'Open Track Brief \u2197'}
+                    {'See problem ideas \u2197'}
                   </button>
                   <button
                     type="button"
@@ -1814,7 +1834,7 @@ export default function ThemesSection() {
               {viewMode === 'gallery' ? (
                 <div className="pointer-events-none absolute right-3.5 bottom-3.5 md:left-7 md:right-7 md:bottom-4 z-20 flex items-end justify-end md:justify-between gap-3">
                   <div className="pointer-events-auto text-right md:text-left">
-                    <div className="hidden md:block text-[10.5px] font-mono uppercase tracking-[0.18em] text-[#FDE6B8]">
+                    <div className="hidden md:block text-xs font-mono uppercase tracking-[0.18em] text-[#FDE6B8]">
                       {'CURVED EXHIBITION \u2022 8 SDG TRACKS'}
                     </div>
                     <div
@@ -1826,12 +1846,12 @@ export default function ThemesSection() {
                     <button
                       type="button"
                       onClick={() => switchViewMode('list')}
-                      className="mt-1 inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#FDE6B8] hover:text-white cursor-pointer min-h-[44px] md:min-h-0"
+                      className="mt-1 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#FDE6B8] hover:text-white cursor-pointer min-h-[44px] md:min-h-0"
                     >
                       {'VIEW ALL 8 TRACKS \u2192'}
                     </button>
                   </div>
-                  <div className="hidden md:block font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#C8DCEF] text-right leading-relaxed">
+                  <div className="hidden md:block font-mono text-xs uppercase tracking-[0.14em] text-[#C8DCEF] text-right leading-relaxed">
                     {focusedPlaque ? (
                       <>
                         <div>Click plaque again for problem briefs</div>
@@ -1901,7 +1921,7 @@ export default function ThemesSection() {
                           className="rw-modal-line pr-12"
                           style={{ animationDelay: '30ms' }}
                         >
-                          <span className="inline-block font-mono text-[10.5px] uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full bg-[#FFBE55]/15 border border-[#FFD68C]/40 text-[#FDE6B8]">
+                          <span className="inline-block font-mono text-xs uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full bg-[#FFBE55]/15 border border-[#FFD68C]/40 text-[#FDE6B8]">
                             {`TRACK 0${modalTrack.id + 1} \u2022 ${modalTrack.sdgCode}`}
                           </span>
                         </div>
@@ -1918,25 +1938,25 @@ export default function ThemesSection() {
                           className="rw-modal-line space-y-2 mt-1"
                           style={{ animationDelay: '90ms' }}
                         >
-                          <div className="text-xs sm:text-sm text-[#93C5FD]">
+                          <div className="text-sm text-[#93C5FD]">
                             {modalTrack.subtitle}
                           </div>
                           <div>
-                            <div className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#FDE6B8] mb-1">
+                            <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#FDE6B8] mb-1">
                               UN SDG GOALS CARRIED
                             </div>
                             <div className="flex flex-wrap gap-1.5">
                               {modalTrack.sdgGoals.map((goal) => (
                                 <span
                                   key={goal}
-                                  className="font-mono text-[10.5px] px-2.5 py-0.5 rounded-full bg-[#08243E] border border-[#93C5FD]/30 text-[#DCE8F4]"
+                                  className="font-mono text-xs px-2.5 py-0.5 rounded-full bg-[#08243E] border border-[#93C5FD]/30 text-[#DCE8F4]"
                                 >
                                   {goal}
                                 </span>
                               ))}
                             </div>
                           </div>
-                          <p className="text-[13px] text-[#DCE8F4] leading-snug">
+                          <p className="text-sm text-[#DCE8F4] leading-snug">
                             {modalTrack.summary}
                           </p>
                         </div>
@@ -1944,10 +1964,10 @@ export default function ThemesSection() {
                           className="rw-modal-line mt-3"
                           style={{ animationDelay: '120ms' }}
                         >
-                          <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#FDE6B8] mb-1.5">
+                          <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#FDE6B8] mb-1.5">
                             SAMPLE PROBLEM STATEMENTS
                           </div>
-                          <ul className="space-y-1.5 text-[12.5px] sm:text-[13px] leading-snug text-[#E4EEF7]">
+                          <ul className="space-y-1.5 text-sm leading-snug text-[#E4EEF7]">
                             {modalTrack.prompts.map((pr) => (
                               <li key={pr} className="flex items-start gap-2">
                                 <span
@@ -1963,10 +1983,10 @@ export default function ThemesSection() {
                           className="rw-modal-line mt-3 bg-[#061C30]/80 border border-[#93C5FD]/25 rounded-xl p-2.5 sm:p-3"
                           style={{ animationDelay: '150ms' }}
                         >
-                          <div className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-[#93C5FD]">
+                          <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#93C5FD]">
                             EVALUATION FOCUS
                           </div>
-                          <p className="text-xs sm:text-[13px] text-[#DCE8F4] mt-0.5 leading-snug">
+                          <p className="text-sm text-[#DCE8F4] mt-0.5 leading-snug">
                             {modalTrack.evaluation}
                           </p>
                         </div>
@@ -1992,12 +2012,11 @@ export default function ThemesSection() {
                             {'Next Track \u2192'}
                           </button>
                         </div>
-                        <a
-                          href={SITE_CONFIG.unstopUrl}
-                          className="liquid-glass liquid-glass-primary rounded-full px-5 sm:px-6 min-h-[44px] md:min-h-0 md:py-2 text-xs sm:text-sm font-medium text-white hover:scale-[1.03] inline-flex items-center justify-center"
+                        <RegisterButton
+                          className="liquid-glass liquid-glass-primary rounded-full px-5 sm:px-6 min-h-[44px] md:min-h-0 md:py-2 text-sm font-medium text-white hover:scale-[1.03] inline-flex items-center justify-center"
                         >
                           Register Team for This Track
-                        </a>
+                        </RegisterButton>
                       </div>
                     </div>
                   </div>

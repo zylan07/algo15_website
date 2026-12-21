@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { SITE_CONFIG } from '../config/siteConfig';
+import RegisterButton from './RegisterButton';
 import { prefersReducedMotion } from '../utils/motion';
 import { createVisibilityGate } from '../utils/canvasLifecycle';
 import { getCanvas2dDpr } from '../utils/perfProfile';
@@ -588,20 +588,20 @@ export default function AboutSection() {
   const cards = [
     {
       num: '/01',
-      title: '24-Hour SDG Build',
-      desc: 'Solve real UN SDG challenges with working software built from scratch in 24 hours.',
+      title: 'Online Round to 24-Hr Finale',
+      desc: 'Build a Round 1 prototype with open tools; shortlisted squads code live for 24 hours at KPRIET.',
       kind: 'globe',
     },
     {
       num: '/02',
       title: 'Two-Stage Merit Path',
-      desc: 'Clear the Feb 13\u201314 online round to join the campus finale at KPRIET free.',
+      desc: 'Get shortlisted online, then compete at KPRIET with no finale fee.',
       kind: 'monoliths',
     },
     {
       num: '/03',
-      title: 'Teams of 2\u20134 Builders',
-      desc: 'Team up in squads of 2\u20134 builders to compete for \u20b930,000 in cash awards.',
+      title: 'Same-College Teams (2\u20134)',
+      desc: 'Inter-department squads from the same college compete for \u20b930,000 in cash prizes.',
       kind: 'constellation',
     },
   ];
@@ -638,7 +638,7 @@ export default function AboutSection() {
         <div className="h-auto lg:h-[calc(100svh-88px)] min-h-0 rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:py-6 lg:px-10 flex flex-col justify-between overflow-hidden relative">
           {/* Centered Editorial Header */}
           <div className="shrink-0 relative z-10 text-center max-w-2xl mx-auto">
-            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+            <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#FDE6B8] font-medium">
               {'01 \u2022 ABOUT ALGO15'}
             </div>
             <h2
@@ -659,11 +659,10 @@ export default function AboutSection() {
               className={
                 'vault-head-fade' +
                 (visible ? ' is-visible' : '') +
-                ' hidden sm:block text-[#B6C9DC] text-xs sm:text-sm leading-relaxed mt-1.5'
+                ' hidden sm:block text-[#B6C9DC] text-sm leading-relaxed mt-1.5'
               }
             >
-              A 24-hour inter-college software hackathon built around UN
-              Sustainable Development Goals.
+              A 24-hour SDG software hackathon uniting teams of 2\u20134 within their college.
             </p>
             <div className="mt-2.5 lg:mt-3">
               <a
@@ -744,7 +743,7 @@ export default function AboutSection() {
                         >
                           {card.title}
                         </h3>
-                        <span className="relative z-10 inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-[#061D33]/80 border border-[#FFD68C]/25 text-[10px] font-mono uppercase tracking-[0.16em] text-[#FDE6B8]">
+                        <span className="relative z-10 inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-[#061D33]/80 border border-[#FFD68C]/25 text-xs font-mono uppercase tracking-[0.14em] text-[#FDE6B8]">
                           <span className="hidden lg:inline">Hover to explore</span>
                           <span className="lg:hidden">Tap to flip</span>
                           {renderArrowSvg('rgba(253, 230, 184, 0.85)')}
@@ -773,17 +772,14 @@ export default function AboutSection() {
                         >
                           {card.title}
                         </h3>
-                        <p className="relative z-10 text-xs sm:text-sm leading-relaxed text-[#DCE8F4] max-w-[30ch] mx-auto">
+                        <p className="relative z-10 text-sm leading-relaxed text-[#DCE8F4] max-w-[30ch] mx-auto">
                           {card.desc}
                         </p>
-                        <a
-                          href={SITE_CONFIG.unstopUrl}
+                        <RegisterButton
+                          fallbackLabel="Get alerts"
                           onClick={(ev) => ev.stopPropagation()}
                           className="relative z-10 liquid-glass liquid-glass-primary rounded-full px-6 min-h-[44px] sm:min-h-0 sm:py-2 text-xs font-medium text-white inline-flex items-center gap-2 mx-auto hover:scale-[1.03]"
-                        >
-                          <span>Register</span>
-                          {renderArrowSvg('#FFFFFF')}
-                        </a>
+                        />
                       </div>
                     </div>
                   </article>

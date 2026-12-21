@@ -1,5 +1,5 @@
 import React from 'react';
-import { SPONSORS_DATA } from '../config/siteConfig';
+import { SPONSORS_DATA, getRegistrationTarget } from '../config/siteConfig';
 
 function renderPartnerLogo(logoUrl, partnerName, partnerId) {
   if (logoUrl) {
@@ -48,6 +48,8 @@ export default function SponsorsSection() {
 
   if (activeTiers.length === 0) return null;
 
+  const regTarget = getRegistrationTarget();
+
   return (
     <section
       id="sponsors"
@@ -57,7 +59,7 @@ export default function SponsorsSection() {
         <div className="h-auto rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 py-10 sm:py-12 lg:py-14 px-6 sm:px-10 flex flex-col items-center justify-center overflow-hidden relative">
           {/* Minimal Centered Header */}
           <div className="shrink-0 text-center max-w-xl mx-auto">
-            <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8] font-medium">
+            <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#FDE6B8] font-medium">
               {'07 \u2022 PARTNERS & ECOSYSTEM'}
             </div>
             <h2
@@ -84,14 +86,16 @@ export default function SponsorsSection() {
                 key={`${tier.tierLabel}-${tierIdx}`}
                 className={(tierIdx === 0 ? '' : 'mt-8 ') + 'w-full flex flex-col items-center'}
               >
-                <div className="font-mono text-[10.5px] uppercase tracking-[0.24em] text-[#FFBE55] text-center">
+                <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#FFBE55] text-center">
                   {tier.tierLabel}
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-5 w-full mt-4">
                   {tier.partners.map((partner) => (
                     <a
                       key={partner.id}
-                      href={partner.url}
+                      href={partner.url || regTarget.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       aria-label={`${tier.tierLabel} ${partner.name}`}
                       className="prize-monolith w-full max-w-[270px] sm:max-w-[290px] p-5 sm:p-6 rounded-2xl flex flex-col items-center text-center group hover:scale-[1.015] transition-transform duration-300 cursor-pointer relative overflow-hidden"
                     >
@@ -102,11 +106,15 @@ export default function SponsorsSection() {
                         aria-hidden="true"
                       />
                       <div className="relative z-10 w-full flex flex-col items-center gap-1">
-                        <span className="text-xs text-[#C8DCEF]">
+                        <span className="text-sm text-[#C8DCEF]">
                           Official Registration &amp; Hosting Partner
                         </span>
-                        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FDE6B8] group-hover:text-white inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[28px]">
-                          VISIT EVENT PAGE
+                        <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#FDE6B8] group-hover:text-white inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[32px]">
+                          {partner.url
+                            ? 'Visit event page'
+                            : regTarget.live
+                              ? 'Visit event page'
+                              : 'Get registration alerts'}
                           <span
                             className="rw-arrow-nudge inline-block"
                             aria-hidden="true"

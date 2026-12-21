@@ -76,7 +76,7 @@ export default function NotFoundPage({ onNavigate }) {
                 aria-hidden="true"
               />
               <span
-                className="text-[11px] uppercase tracking-[0.22em] text-[#FDE6B8]"
+                className="text-xs uppercase tracking-[0.22em] text-[#FDE6B8]"
                 style={{ fontFamily: "'IBM Plex Mono', monospace" }}
               >
                 HTTP 404

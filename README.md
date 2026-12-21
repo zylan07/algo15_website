@@ -4,18 +4,21 @@ Official web application for **Algo15 — Software Edition**, a 24-hour SDG-base
 
 ## Project Structure
 
-- `public/images/` — Compressed WebP artwork, hero backdrops, prize vault assets, and partner logo.
+- `public/images/` — Compressed WebP artwork, hero backdrops, prize vault assets, partner logo, and `og-card.jpg` social preview.
 - `public/_headers` — Security and cache headers deployed with Cloudflare Workers Static Assets.
-- `src/config/siteConfig.js` — Centralized event URLs, schedule timelines, SDG tracks, Round 1/Round 2 details, FAQs, sponsors, and coordinator contacts.
+- `public/robots.txt` & `public/sitemap.xml` — Search engine crawl and canonical URL configuration.
+- `404.html` — Dedicated Vite multi-page entry generating `dist/404.html` for HTTP 404 responses.
+- `src/config/siteConfig.js` — Centralized canonical domain, registration links, timelines, SDG tracks, Round 1/Round 2 details, rules, FAQs, sponsors, and coordinator contacts.
 - `src/components/` — Modular section components, Three.js scenes, interactive canvas widgets, navigation, and footer.
 - `src/utils/` — Device performance tiering, canvas visibility gating, resize helpers, and reduced-motion utilities.
 - `wrangler.jsonc` — Cloudflare Workers Static Assets deployment configuration.
 
-## Updating Live Event Links
+## Updating Live Event Links & Domain
 
-All external event links and partner metadata live in `src/config/siteConfig.js`:
+All external event links and domain settings live in `src/config/siteConfig.js`:
 
-- `SITE_CONFIG.unstopUrl` — Unstop registration and competition page URL
+- `CANONICAL_BASE_URL` — Primary deployed base URL (also update `<link rel="canonical">`, `og:*`/`twitter:*` URLs in `index.html`, `public/robots.txt`, and `public/sitemap.xml` when switching to the official college domain).
+- `SITE_CONFIG.unstopUrl` — Unstop registration URL. Leaving this as `''` automatically routes registration CTAs through `RegisterButton` to `whatsappUrl` (`Get registration alerts`).
 - `SITE_CONFIG.whatsappUrl` — Official participant WhatsApp community invite link
 - `SITE_CONFIG.instagramUrl` — Official Instagram profile URL
 - `SITE_CONFIG.contactEmail` / `mailtoUrl` — Organizing desk email (`algo15@kpriet.ac.in`)
@@ -38,7 +41,7 @@ npm run preview
 
 ## Cloudflare Workers Deployment
 
-This repository deploys the Vite build output (`./dist`) directly via Cloudflare Workers Static Assets with SPA fallback routing (`not_found_handling: "single-page-application"`).
+This repository deploys the Vite build output (`./dist`) via Cloudflare Workers Static Assets configured with `"not_found_handling": "404-page"`, serving `dist/404.html` with a true HTTP `404` status on unmatched routes.
 
 ### CLI Deployment
 
