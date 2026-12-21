@@ -630,7 +630,7 @@ function DeskCountdownInstrument({
           style={{ fontFamily: "'Instrument Serif', serif" }}
         >
           Registration closes{' '}
-          <em className="not-italic text-[#FDE6B8]">Feb 12, 11:59 PM IST</em>
+          <em className="not-italic text-[#FDE6B8]">Feb 12, 7:07 PM IST</em>
         </h2>
       </div>
 
@@ -777,7 +777,7 @@ export function ReducedMotionCountdownSection() {
               style={{ fontFamily: "'Instrument Serif', serif" }}
             >
               Registration closes{' '}
-              <em className="not-italic text-[#C8DCEF]">Feb 12, 11:59 PM IST</em>
+              <em className="not-italic text-[#C8DCEF]">Feb 12, 7:07 PM IST</em>
             </h2>
             <p className="text-sm text-[#C8DCEF] mt-2">
               {'Round 1 online Feb 13\u201314 \u2022 \u20b9150 per person'}

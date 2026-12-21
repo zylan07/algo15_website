@@ -728,7 +728,7 @@ export default function FormatSection() {
   }
 
   const stepperItems = [
-    { num: '01', label: 'Reg Closes (Feb 12, 11:59 PM)', color: 'text-[#FDE6B8]', dot: 'bg-[#FDE6B8]' },
+    { num: '01', label: 'Reg Closes (Feb 12, 7:07 PM)', color: 'text-[#FDE6B8]', dot: 'bg-[#FDE6B8]' },
     { num: '02', label: 'Online Round (Closes Feb 14, 7:07 PM)', color: 'text-[#FFBE55]', dot: 'bg-[#FFBE55]' },
     { num: '03', label: 'Campus Finale (Feb 25\u201326)', color: 'text-[#93C5FD]', dot: 'bg-[#93C5FD]' },
   ];

@@ -302,7 +302,7 @@ export function ContactSection() {
                   {"Reserve your team's spot for Algo15."}
                 </h3>
                 <p className="text-sm text-[#B6C9DC] mt-1.5">
-                  {'Closes Feb 12, 2027 \u2022 Teams of 2\u20134 \u2022 \u20b930,000 Pool'}
+                  {'Closes Feb 12, 2027 \u2022 7:07 PM IST \u2022 Teams of 2\u20134 \u2022 \u20b930,000 Pool'}
                 </p>
               </div>
               <RegisterButton

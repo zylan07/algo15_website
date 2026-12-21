@@ -23,7 +23,7 @@ export const SITE_CONFIG = {
   canonicalBaseUrl: CANONICAL_BASE_URL,
   unstopUrl: '', // Paste live Unstop URL here to activate all Register buttons
   pptTemplateUrl: '',
-  countdownTargetISO: '2027-02-12T23:59:59+05:30',
+  countdownTargetISO: '2027-02-12T19:07:00+05:30',
   contactEmail: 'algo15@kpriet.ac.in',
   mailtoUrl: 'mailto:algo15@kpriet.ac.in',
   whatsappUrl: 'https://chat.whatsapp.com/Gb6Ef43wdTvFJnhAlzYJ0Z',
@@ -269,7 +269,7 @@ export const TIMELINE_EVENTS = [
   {
     id: 2,
     lane: 1,
-    date: 'FEB 12, 2027 \u2022 11:59 PM IST',
+    date: 'FEB 12, 2027 \u2022 7:07 PM IST',
     shortDate: 'FEB 12',
     phase: 'DEADLINE',
     accent: 'gold',
@@ -277,7 +277,7 @@ export const TIMELINE_EVENTS = [
     details:
       "You can't change your track or team members after this cutoff.",
     spec1Label: 'CUTOFF TIME',
-    spec1Value: '11:59 PM IST',
+    spec1Value: '7:07 PM IST',
     spec2Label: 'RULE',
     spec2Value: 'Track & Team Final',
   },
@@ -358,7 +358,7 @@ export const TIMELINE_EVENTS = [
 export const TIMELINE_BADGES = [
   registrationLive ? 'OPEN' : 'SOON',
   'TEMPLATE',
-  '11:59 PM IST',
+  '7:07 PM IST',
   '7:07 PM IST',
   'SHORTLIST',
   'KPRIET',
