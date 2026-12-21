@@ -776,10 +776,11 @@ export default function AboutSection() {
                           {card.desc}
                         </p>
                         <RegisterButton
-                          fallbackLabel="Get alerts"
                           onClick={(ev) => ev.stopPropagation()}
-                          className="relative z-10 liquid-glass liquid-glass-primary rounded-full px-6 min-h-[44px] sm:min-h-0 sm:py-2 text-xs font-medium text-white inline-flex items-center gap-2 mx-auto hover:scale-[1.03]"
-                        />
+                          className="relative z-10 liquid-glass liquid-glass-primary rounded-full px-6 min-h-[44px] sm:min-h-0 sm:py-2 text-xs font-medium text-white inline-flex items-center gap-2 mx-auto hover:scale-[1.03] cursor-pointer"
+                        >
+                          Register
+                        </RegisterButton>
                       </div>
                     </div>
                   </article>

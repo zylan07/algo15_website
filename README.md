@@ -18,7 +18,7 @@ Official web application for **Algo15 — Software Edition**, a 24-hour SDG-base
 All external event links and domain settings live in `src/config/siteConfig.js`:
 
 - `CANONICAL_BASE_URL` — Primary deployed base URL (also update `<link rel="canonical">`, `og:*`/`twitter:*` URLs in `index.html`, `public/robots.txt`, and `public/sitemap.xml` when switching to the official college domain).
-- `SITE_CONFIG.unstopUrl` — Unstop registration URL. Leaving this as `''` automatically routes registration CTAs through `RegisterButton` to `whatsappUrl` (`Get registration alerts`).
+- `SITE_CONFIG.unstopUrl` — Unstop registration URL. Leaving this as `''` keeps `RegisterButton` CTAs displaying a clean `"Unstop registration link will be live shortly."` notice until pasted.
 - `SITE_CONFIG.whatsappUrl` — Official participant WhatsApp community invite link
 - `SITE_CONFIG.instagramUrl` — Official Instagram profile URL
 - `SITE_CONFIG.contactEmail` / `mailtoUrl` — Organizing desk email (`algo15@kpriet.ac.in`)

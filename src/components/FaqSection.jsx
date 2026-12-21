@@ -209,7 +209,7 @@ export default function FaqSection() {
                 {'TEAMS: 2\u20134 MEMBERS'}
               </span>
               <span className="font-mono text-xs uppercase tracking-[0.12em] px-3 py-1.5 rounded-full bg-[#041526]/90 border border-[#FFD68C]/35 text-[#FDE6B8]">
-                {'ROUND 1: \u20b9150 / MEMBER'}
+                {'ROUND 1: \u20b9150 PER PERSON'}
               </span>
               <span className="font-mono text-xs uppercase tracking-[0.12em] px-3 py-1.5 rounded-full bg-[#041526]/90 border border-[#93C5FD]/25 text-[#93C5FD]">
                 ROUND 2 FINALE: FREE FOR FINALISTS

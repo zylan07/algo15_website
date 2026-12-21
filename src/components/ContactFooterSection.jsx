@@ -43,6 +43,7 @@ const FOOTER_LINKS = [
   { label: 'About', href: '#about' },
   { label: 'Themes', href: '#themes' },
   { label: 'Timeline', href: '#timeline' },
+  { label: 'Rules', href: '#rules' },
   { label: 'FAQ', href: '#faq' },
 ];
 

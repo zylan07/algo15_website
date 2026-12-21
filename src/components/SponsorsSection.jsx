@@ -1,5 +1,6 @@
 import React from 'react';
 import { SPONSORS_DATA, getRegistrationTarget } from '../config/siteConfig';
+import { triggerRegistrationNotice } from './RegisterButton';
 
 function renderPartnerLogo(logoUrl, partnerName, partnerId) {
   if (logoUrl) {
@@ -90,41 +91,56 @@ export default function SponsorsSection() {
                   {tier.tierLabel}
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-5 w-full mt-4">
-                  {tier.partners.map((partner) => (
-                    <a
-                      key={partner.id}
-                      href={partner.url || regTarget.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${tier.tierLabel} ${partner.name}`}
-                      className="prize-monolith w-full max-w-[270px] sm:max-w-[290px] p-5 sm:p-6 rounded-2xl flex flex-col items-center text-center group hover:scale-[1.015] transition-transform duration-300 cursor-pointer relative overflow-hidden"
-                    >
-                      <span className="prize-sheen-bar" aria-hidden="true" />
-                      {renderPartnerLogo(partner.logo, partner.name, partner.id)}
-                      <div
-                        className="w-full h-px bg-white/12 my-4 relative z-10"
-                        aria-hidden="true"
-                      />
-                      <div className="relative z-10 w-full flex flex-col items-center gap-1">
-                        <span className="text-sm text-[#C8DCEF]">
-                          Official Registration &amp; Hosting Partner
-                        </span>
-                        <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#FDE6B8] group-hover:text-white inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[32px]">
-                          {partner.url
-                            ? 'Visit event page'
-                            : regTarget.live
-                              ? 'Visit event page'
-                              : 'Get registration alerts'}
-                          <span
-                            className="rw-arrow-nudge inline-block"
-                            aria-hidden="true"
-                          >
-                            {'\u2197'}
+                  {tier.partners.map((partner) => {
+                    const targetUrl = partner.url || regTarget.href;
+                    const cardInner = (
+                      <>
+                        <span className="prize-sheen-bar" aria-hidden="true" />
+                        {renderPartnerLogo(partner.logo, partner.name, partner.id)}
+                        <div
+                          className="w-full h-px bg-white/12 my-4 relative z-10"
+                          aria-hidden="true"
+                        />
+                        <div className="relative z-10 w-full flex flex-col items-center gap-1">
+                          <span className="text-sm text-[#C8DCEF]">
+                            Official Registration &amp; Hosting Partner
                           </span>
-                        </span>
-                      </div>
-                    </a>
-                  ))}
+                          <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#FDE6B8] group-hover:text-white inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[32px]">
+                            {targetUrl ? 'Visit event page' : 'Opening Soon'}
+                            <span
+                              className="rw-arrow-nudge inline-block"
+                              aria-hidden="true"
+                            >
+                              {'\u2197'}
+                            </span>
+                          </span>
+                        </div>
+                      </>
+                    );
+
+                    return targetUrl ? (
+                      <a
+                        key={partner.id}
+                        href={targetUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${tier.tierLabel} ${partner.name}`}
+                        className="prize-monolith w-full max-w-[270px] sm:max-w-[290px] p-5 sm:p-6 rounded-2xl flex flex-col items-center text-center group hover:scale-[1.015] transition-transform duration-300 cursor-pointer relative overflow-hidden"
+                      >
+                        {cardInner}
+                      </a>
+                    ) : (
+                      <button
+                        key={partner.id}
+                        type="button"
+                        onClick={triggerRegistrationNotice}
+                        aria-label={`${tier.tierLabel} ${partner.name} - Opening Soon`}
+                        className="prize-monolith w-full max-w-[270px] sm:max-w-[290px] p-5 sm:p-6 rounded-2xl flex flex-col items-center text-center group hover:scale-[1.015] transition-transform duration-300 cursor-pointer relative overflow-hidden"
+                      >
+                        {cardInner}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             ))}

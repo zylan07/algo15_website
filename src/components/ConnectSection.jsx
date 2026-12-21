@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { SITE_CONFIG, isRegistrationLive } from '../config/siteConfig';
+import { SITE_CONFIG } from '../config/siteConfig';
 import { prefersReducedMotion } from '../utils/motion';
 
 function WhatsAppIcon() {
@@ -176,15 +176,12 @@ export default function ConnectSection() {
     }
   }
 
-  const registrationLive = isRegistrationLive();
   const cards = [
     {
       id: 'whatsapp',
-      tag: registrationLive ? 'AFTER UNSTOP' : 'UPDATES',
+      tag: 'REGISTERED ONLY',
       title: 'WhatsApp Group',
-      desc: registrationLive
-        ? 'Join the official WhatsApp group right after Unstop registration for updates.'
-        : 'Join the group to hear when registration opens.',
+      desc: 'Unstop-registered participants only. Join after registering on Unstop\u2014requests are approved after verifying registration.',
       ctaLabel: 'Join Group',
       arrow: '\u2197',
       href: SITE_CONFIG.whatsappUrl,

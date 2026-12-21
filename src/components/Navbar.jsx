@@ -9,7 +9,7 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
   const drawerRef = useRef(null);
   const reducedMotion = prefersReducedMotion();
 
-  const navLinks = [
+  const drawerLinks = [
     { id: 'home', label: 'Home', href: '#home', active: activeSection === 'home' },
     { id: 'countdown', label: 'Countdown', href: '#countdown', active: activeSection === 'countdown' },
     { id: 'about', label: 'About', href: '#about', active: activeSection === 'about' },
@@ -24,6 +24,15 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
     { id: 'faq', label: 'FAQ', href: '#faq', active: activeSection === 'faq' },
     { id: 'contact', label: 'Contact', href: '#contact', active: activeSection === 'contact' },
   ];
+
+  // Spacious desktop top bar: #rules and secondary subsections live in Mobile Drawer / Footer
+  const desktopNavLinks = drawerLinks.filter(
+    (item) =>
+      item.id !== 'rules' &&
+      item.id !== 'countdown' &&
+      item.id !== 'criteria' &&
+      item.id !== 'sponsors'
+  );
 
   useEffect(() => {
     const el = drawerRef.current;
@@ -110,10 +119,10 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
           </a>
 
           <nav
-            className="hidden lg:flex items-center lg:gap-2 xl:gap-3.5 2xl:gap-4 min-w-0"
+            className="hidden lg:flex items-center lg:gap-4 xl:gap-6 2xl:gap-7 min-w-0"
             aria-label="Primary Navigation"
           >
-            {navLinks.map((item) => (
+            {desktopNavLinks.map((item) => (
               <a
                 key={item.id}
                 href={item.href}
@@ -121,7 +130,7 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
                   (item.active
                     ? 'is-active font-medium text-white '
                     : 'text-white/[0.84] hover:text-white ') +
-                  'nav-link-underline sky-text-shadow transition-colors text-xs xl:text-[13px] 2xl:text-sm whitespace-nowrap'
+                  'nav-link-underline sky-text-shadow transition-colors text-[13px] xl:text-sm whitespace-nowrap'
                 }
               >
                 {item.label}
@@ -129,7 +138,7 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <a
               href="#home"
               aria-label="Algo15 Logo"
@@ -145,15 +154,7 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
               />
             </a>
             <RegisterButton
-              fallbackLabel={
-                <>
-                  <span className="hidden min-[380px]:inline">
-                    Get registration alerts
-                  </span>
-                  <span className="min-[380px]:hidden">Get alerts</span>
-                </>
-              }
-              className="liquid-glass liquid-glass-primary rounded-full px-3 sm:px-4 lg:px-4 xl:px-5 min-h-[44px] lg:min-h-0 lg:py-2 text-xs xl:text-sm font-medium text-white hover:scale-[1.03] cursor-pointer inline-flex items-center justify-center whitespace-nowrap"
+              className="liquid-glass liquid-glass-primary rounded-full px-4 sm:px-5 lg:px-5 xl:px-6 min-h-[44px] lg:min-h-0 lg:py-2 text-xs xl:text-sm font-medium text-white hover:scale-[1.03] cursor-pointer inline-flex items-center justify-center whitespace-nowrap"
             >
               Register
             </RegisterButton>
@@ -263,7 +264,7 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
               aria-label="Mobile Section Links"
               className="mt-4 grid grid-cols-1 gap-1.5"
             >
-              {navLinks.map((item, idx) => (
+              {drawerLinks.map((item, idx) => (
                 <a
                   key={item.id}
                   href={item.href}

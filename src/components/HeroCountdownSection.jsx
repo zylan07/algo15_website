@@ -731,7 +731,7 @@ function DeskCountdownInstrument({
         style={{ opacity: 0, pointerEvents: 'none' }}
       >
         <p className="rounded-full bg-[#001220]/85 border border-[#93C5FD]/25 px-4 py-2 text-sm text-white shadow-[0_8px_24px_rgba(0,8,18,0.65)] text-center sm:text-left">
-          {'Round 1 online Feb 13\u201314 \u2022 \u20b9150/person (\u20b9300\u2013\u20b9600/team)'}
+          {'Round 1 online Feb 13\u201314 \u2022 \u20b9150 per person'}
         </p>
         <RegisterButton className="liquid-glass liquid-glass-primary rounded-full px-8 min-h-[44px] sm:min-h-0 sm:py-2.5 text-sm font-medium text-white hover:scale-[1.03] cursor-pointer inline-flex items-center justify-center shrink-0" />
       </div>
@@ -780,7 +780,7 @@ export function ReducedMotionCountdownSection() {
               <em className="not-italic text-[#C8DCEF]">Feb 12, 11:59 PM IST</em>
             </h2>
             <p className="text-sm text-[#C8DCEF] mt-2">
-              {'Round 1 online Feb 13\u201314 \u2022 \u20b9150/person (\u20b9300\u2013\u20b9600/team)'}
+              {'Round 1 online Feb 13\u201314 \u2022 \u20b9150 per person'}
             </p>
             <div className="mt-4">
               <RegisterButton className="liquid-glass liquid-glass-primary rounded-full px-7 min-h-[44px] text-sm font-medium text-white hover:scale-[1.03] cursor-pointer inline-flex items-center justify-center" />
@@ -1480,7 +1480,7 @@ export default function HeroCountdownSection({
                     >
                       <div className="text-[#EDF3F9] sky-text-shadow text-sm sm:text-base font-normal max-w-2xl mt-2 sm:mt-2.5 leading-snug space-y-1">
                         <p>
-                          {'Online round Feb 13\u201314 \u2022 Finale Feb 25\u201326 \u2022 Teams of 2\u20134 \u2022 \u20b9150/person, finale free'}
+                          {'Online round Feb 13\u201314 \u2022 Finale Feb 25\u201326 \u2022 Teams of 2\u20134 \u2022 \u20b9150 per person, finale free'}
                         </p>
                         <p className="text-[#C8DCEF]">
                           {'Same-college teams (inter-department allowed) \u2022 CSE, KPRIET, Coimbatore'}

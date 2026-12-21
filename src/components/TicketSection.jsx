@@ -425,7 +425,7 @@ export default function TicketSection() {
                         {'\u20b9150'}
                       </span>
                       <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#FDE6B8]">
-                        {'/ PERSON \u2022 \u20b9300\u2013\u20b9600 TEAM'}
+                        {'PER PERSON \u2022 ROUND 1 ONLINE'}
                       </div>
                     </div>
 

@@ -21,7 +21,7 @@ export const CANONICAL_BASE_URL = 'https://algo15-website.kprcse.workers.dev';
 // Centralized Site Configuration
 export const SITE_CONFIG = {
   canonicalBaseUrl: CANONICAL_BASE_URL,
-  unstopUrl: '',
+  unstopUrl: '', // Paste live Unstop URL here to activate all Register buttons
   pptTemplateUrl: '',
   countdownTargetISO: '2027-02-12T23:59:59+05:30',
   contactEmail: 'algo15@kpriet.ac.in',
@@ -42,7 +42,7 @@ export function getRegistrationTarget() {
   const live = isRegistrationLive();
   return {
     live,
-    href: live ? SITE_CONFIG.unstopUrl : SITE_CONFIG.whatsappUrl,
+    href: live ? SITE_CONFIG.unstopUrl : '',
   };
 }
 
@@ -246,11 +246,11 @@ export const TIMELINE_EVENTS = [
     title: 'Registration on Unstop',
     details: registrationLive
       ? 'Register a same-college team of 2\u20134 under any UN SDG track.'
-      : 'Join WhatsApp for registration opening alerts (teams of 2\u20134).',
+      : 'Register a same-college team of 2\u20134 on Unstop (link opening soon).',
     spec1Label: 'TEAM SIZE',
     spec1Value: '2\u20134 Students',
     spec2Label: 'ROUND 1 FEE',
-    spec2Value: '\u20b9150 / Person',
+    spec2Value: '\u20b9150 per person',
   },
   {
     id: 1,
@@ -456,7 +456,7 @@ export const FAQ_ITEMS = [
     filterGroup: 'ELIGIBILITY & FEES',
     question: 'What does it cost?',
     answer:
-      '\u20b9150 per person for Round 1 (\u20b9300\u2013\u20b9600 per team). Shortlisted teams pay nothing for the 24-hour on-campus finale at KPRIET.',
+      '\u20b9150 per person for Round 1. Shortlisted teams pay nothing for the 24-hour on-campus finale at KPRIET.',
   },
   {
     num: '03',
@@ -519,42 +519,29 @@ export const FAQ_FILTER_TABS = [
 export const RULES_DATA = [
   {
     num: '01',
-    title: 'Eligibility & Same-College Teams',
-    items: [
-      'Open to college students from any department or academic stream in teams of 2\u20134 members.',
-      'Inter-department teams within the same college are permitted.',
-      'Mixed inter-college teams (combining members from different colleges) are not allowed.',
-      "You can't change your track or team members after registration closes on Feb 12, 2027 (11:59 PM IST).",
-    ],
+    label: 'Eligibility',
+    text: 'Open to all college departments; teams of 2\u20134 from the same college only (no mixed-college teams).',
   },
   {
     num: '02',
-    title: 'Originality, Code & AI Disclosure',
-    items: [
-      'Submit original software built specifically for your chosen Algo15 SDG challenge.',
-      'Public open-source frameworks, APIs, and AI coding assistants are allowed with clear attribution.',
-      'All third-party libraries and AI assistance must be disclosed honestly; core architecture must be yours.',
-      'Plagiarism, copied repositories, or fabricated demos result in immediate disqualification.',
-    ],
+    label: 'Original Work',
+    text: 'Build during the hackathon; disclose AI tools and third-party libraries; plagiarism disqualifies.',
   },
   {
     num: '03',
-    title: 'Entry Fee & Refund Policy',
-    items: [
-      'Round 1 online entry is \u20b9150 per participant (\u20b9300\u2013\u20b9600 per team) via Unstop.',
-      'Round 2 on-campus finale at KPRIET is completely free (\u20b90) for shortlisted finalist teams.',
-      'Registration fees are non-refundable unless the organizers cancel the event.',
-    ],
+    label: 'Entry Fee',
+    text: '\u20b9150 per person for Round 1 (non-refundable unless cancelled); Round 2 finale is free.',
   },
   {
     num: '04',
-    title: 'Project IP, Conduct & Appeals',
-    items: [
-      'Teams retain full intellectual property ownership of their ideas, prototypes, and source code.',
-      'All participants must uphold respectful, harassment-free conduct online and on campus.',
-      'Registration and coordination details are handled through Unstop and the official WhatsApp group.',
-      'Questions, disputes, or appeals may be sent to algo15@kpriet.ac.in for organizer review.',
-    ],
+    label: 'IP & Conduct',
+    text: 'Teams keep ownership of their code; respectful conduct is mandatory.',
+  },
+  {
+    num: '05',
+    label: 'Support & Appeals',
+    text: 'Contact algo15@kpriet.ac.in for clarifications or judging queries.',
+    email: 'algo15@kpriet.ac.in',
   },
 ];
 

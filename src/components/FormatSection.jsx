@@ -579,14 +579,13 @@ export default function FormatSection() {
             }
           >
             {isR1
-              ? 'Fee: \u20b9150 / person'
+              ? 'Fee: \u20b9150 per person'
               : 'Finale Entry: \u20b90 Free'}
           </span>
           {isR1 ? (
             <RegisterButton
-              fallbackLabel={'Get alerts \u2197'}
               onPointerDown={(ev) => ev.stopPropagation()}
-              className="liquid-glass liquid-glass-primary rounded-full px-4 py-1.5 text-xs font-medium text-white hover:scale-[1.03] shrink-0 inline-flex items-center justify-center"
+              className="liquid-glass liquid-glass-primary rounded-full px-4 py-1.5 text-xs font-medium text-white hover:scale-[1.03] shrink-0 inline-flex items-center justify-center cursor-pointer"
             >
               {'Register \u2197'}
             </RegisterButton>
@@ -663,7 +662,7 @@ export default function FormatSection() {
                 FEE
               </div>
               <div className="text-sm text-[#FFE8A3] font-medium mt-0.5 tabular-nums">
-                {'\u20b9150 / Person'}
+                {'\u20b9150 per person'}
               </div>
             </div>
           </div>
@@ -791,7 +790,7 @@ export default function FormatSection() {
                   </h3>
                   <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
                     <span className="font-mono text-xs uppercase tracking-[0.12em] px-3 py-1 rounded-full border bg-[#FFBE55]/15 border-[#FFD68C]/45 text-[#FFE8A3]">
-                      {'\u20b9150 / Person (\u20b9300\u2013\u20b9600 Team)'}
+                      {'\u20b9150 per person'}
                     </span>
                     <span className="font-mono text-xs uppercase tracking-[0.12em] px-3 py-1 rounded-full bg-[#061D33] border border-[#93C5FD]/30 text-[#DCE8F4]">
                       {'Same-College Teams (2\u20134)'}
