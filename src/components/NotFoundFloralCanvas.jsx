@@ -469,11 +469,16 @@ export default function NotFoundFloralCanvas() {
     camera.position.set(0, 0, baseCamZ);
     camera.lookAt(0, 0, 0);
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: !perf.isMobile,
-      powerPreference: 'high-performance',
-    });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: !perf.isMobile,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      return undefined;
+    }
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height);
     if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {

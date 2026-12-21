@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://algo15-website.kprcse.workers.dev/sitemap.xml
+Sitemap: https://algo15.kprcse.workers.dev/sitemap.xml

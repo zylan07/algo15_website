@@ -16,7 +16,7 @@ export const PIGGY_EMPTY_URL = '/images/piggy_empty.webp';
 export const PIGGY_FULL_URL = '/images/piggy_full.webp';
 
 // Swap canonicalBaseUrl in one edit once KPRIET IT confirms the official college subdomain
-export const CANONICAL_BASE_URL = 'https://algo15-website.kprcse.workers.dev';
+export const CANONICAL_BASE_URL = 'https://algo15.kprcse.workers.dev';
 
 // Centralized Site Configuration
 export const SITE_CONFIG = {

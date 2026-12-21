@@ -22,6 +22,61 @@ function isRootPathname(path) {
 }
 
 const FormatSection = lazy(() => import('./components/FormatSection'));
+
+class AppErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(err) {
+    const msg = String(err?.message || err || '');
+    const isChunkErr =
+      /Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk/i.test(
+        msg
+      );
+    if (isChunkErr && typeof window !== 'undefined' && typeof sessionStorage !== 'undefined') {
+      const reloaded = sessionStorage.getItem('algo15_chunk_reload');
+      if (!reloaded) {
+        sessionStorage.setItem('algo15_chunk_reload', '1');
+        window.location.reload();
+      }
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      if (this.props.fallback !== undefined) {
+        return this.props.fallback;
+      }
+      return (
+        <div className="min-h-[100svh] bg-[#001220] text-white flex flex-col items-center justify-center p-6 text-center">
+          <h1
+            className="text-3xl sm:text-4xl font-normal"
+            style={{ fontFamily: "'Instrument Serif', serif" }}
+          >
+            Algo15 — Software Edition
+          </h1>
+          <p className="text-sm text-[#C8DCEF] mt-2 max-w-md">
+            A newer build may have just gone live. Reload the page to continue.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-5 px-6 min-h-[44px] rounded-full bg-[#FFBE55] text-[#041526] text-sm font-medium cursor-pointer"
+          >
+            Reload Page
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 const ThemesSection = lazy(() => import('./components/ThemesSection'));
 const TimelineSection = lazy(() => import('./components/TimelineSection'));
 const PrizesSection = lazy(() => import('./components/PrizesSection'));
@@ -187,10 +242,11 @@ export default function App() {
 
     const fallbackTimer = setTimeout(revealAfterTwoFrames, 320);
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
+      const onFontsSettled = () => {
         clearTimeout(fallbackTimer);
         revealAfterTwoFrames();
-      });
+      };
+      document.fonts.ready.then(onFontsSettled, onFontsSettled);
     } else {
       revealAfterTwoFrames();
     }
@@ -325,7 +381,7 @@ export default function App() {
 
   if (isNotFound) {
     return (
-      <>
+      <AppErrorBoundary>
         <Suspense
           fallback={
             <div className="twilight-atmosphere-404 min-h-[100svh] w-full bg-[#001220]" />
@@ -334,11 +390,12 @@ export default function App() {
           <NotFoundPage onNavigate={handleNavigateFrom404} />
         </Suspense>
         <CustomCursor />
-      </>
+      </AppErrorBoundary>
     );
   }
 
   return (
+    <AppErrorBoundary>
     <div className="relative w-full bg-[#001220]">
       <Navbar
         isReady={isReady}
@@ -355,50 +412,75 @@ export default function App() {
 
       <AboutSection />
 
-      <Suspense fallback={<SectionPlaceholder id="format" />}>
-        <FormatSection />
-      </Suspense>
-      <Suspense
-        fallback={
-          <SectionPlaceholder
-            id="themes"
-            heightClass="min-h-[85svh]"
-          />
-        }
-      >
-        <ThemesSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="timeline" />}>
-        <TimelineSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="prizes" />}>
-        <PrizesSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="criteria" />}>
-        <CriteriaSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="sponsors" />}>
-        <SponsorsSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="tickets" />}>
-        <TicketSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="rules" heightClass="min-h-[60svh]" />}>
-        <RulesSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="faq" heightClass="min-h-[64svh]" />}>
-        <FaqSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="contact" heightClass="min-h-[68svh]" />}>
-        <ContactSection />
-      </Suspense>
-      <Suspense fallback={<SectionPlaceholder id="connect" heightClass="min-h-[42svh]" />}>
-        <ConnectSection />
-      </Suspense>
-      <Suspense fallback={null}>
-        <SiteFooter />
-      </Suspense>
+      <AppErrorBoundary fallback={null}>
+        <Suspense fallback={<SectionPlaceholder id="format" />}>
+          <FormatSection />
+        </Suspense>
+      </AppErrorBoundary>
+      <AppErrorBoundary fallback={null}>
+        <Suspense
+          fallback={
+            <SectionPlaceholder
+              id="themes"
+              heightClass="min-h-[85svh]"
+            />
+          }
+        >
+          <ThemesSection />
+        </Suspense>
+      </AppErrorBoundary>
+      <AppErrorBoundary fallback={null}>
+        <Suspense fallback={<SectionPlaceholder id="timeline" />}>
+          <TimelineSection />
+        </Suspense>
+      </AppErrorBoundary>
+      <AppErrorBoundary fallback={null}>
+        <Suspense fallback={<SectionPlaceholder id="prizes" />}>
+          <PrizesSection />
+        </Suspense>
+      </AppErrorBoundary>
+      <AppErrorBoundary fallback={null}>
+        <Suspense fallback={<SectionPlaceholder id="criteria" />}>
+          <CriteriaSection />
+        </Suspense>
+      </AppErrorBoundary>
+      <AppErrorBoundary fallback={null}>
+        <Suspense fallback={<SectionPlaceholder id="sponsors" />}>
+          <SponsorsSection />
+        </Suspense>
+      </AppErrorBoundary>
+      <AppErrorBoundary fallback={null}>
+        <Suspense fallback={<SectionPlaceholder id="tickets" />}>
+          <TicketSection />
+        </Suspense>
+      </AppErrorBoundary>
+      <AppErrorBoundary fallback={null}>
+        <Suspense fallback={<SectionPlaceholder id="rules" heightClass="min-h-[60svh]" />}>
+          <RulesSection />
+        </Suspense>
+      </AppErrorBoundary>
+      <AppErrorBoundary fallback={null}>
+        <Suspense fallback={<SectionPlaceholder id="faq" heightClass="min-h-[64svh]" />}>
+          <FaqSection />
+        </Suspense>
+      </AppErrorBoundary>
+      <AppErrorBoundary fallback={null}>
+        <Suspense fallback={<SectionPlaceholder id="contact" heightClass="min-h-[68svh]" />}>
+          <ContactSection />
+        </Suspense>
+      </AppErrorBoundary>
+      <AppErrorBoundary fallback={null}>
+        <Suspense fallback={<SectionPlaceholder id="connect" heightClass="min-h-[42svh]" />}>
+          <ConnectSection />
+        </Suspense>
+      </AppErrorBoundary>
+      <AppErrorBoundary fallback={null}>
+        <Suspense fallback={null}>
+          <SiteFooter />
+        </Suspense>
+      </AppErrorBoundary>
       <CustomCursor />
     </div>
+    </AppErrorBoundary>
   );
 }

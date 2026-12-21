@@ -511,11 +511,16 @@ export default function HeroMeadowCanvas({ registerHovered, hostRef }) {
       camera.position.set(0, 2.35, 13.5);
       camera.lookAt(0, 1.15, -10.0);
 
-      const renderer = new THREE.WebGLRenderer({
-        alpha: true,
-        antialias: bypassBloom ? !perf.isMobile : false,
-        powerPreference: 'high-performance',
-      });
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          alpha: true,
+          antialias: bypassBloom ? !perf.isMobile : false,
+          powerPreference: 'high-performance',
+        });
+      } catch {
+        return;
+      }
       renderer.setPixelRatio(dpr);
       renderer.setSize(width, height);
       if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
@@ -1171,7 +1176,7 @@ export default function HeroMeadowCanvas({ registerHovered, hostRef }) {
           container.removeChild(domEl);
         }
       };
-    });
+    }).catch(() => {});
 
     return () => {
       cancelled = true;

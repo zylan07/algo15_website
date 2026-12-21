@@ -170,11 +170,18 @@ export default function ThemesSection() {
       const w = mountEl.clientWidth || 1200;
       const h = mountEl.clientHeight || 680;
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !perf.isMobile,
-      alpha: false,
-      powerPreference: 'high-performance',
-    });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !perf.isMobile,
+        alpha: false,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      setContextLost(true);
+      setViewMode('list');
+      return () => {};
+    }
     renderer.setPixelRatio(getWebglDpr());
     renderer.setSize(w, h);
     if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
@@ -1407,10 +1414,17 @@ export default function ThemesSection() {
     };
     }
 
-    import('three').then((THREE) => {
-      if (isCancelled) return;
-      cleanUpScene = initGalleryScene(THREE);
-    });
+    import('three')
+      .then((THREE) => {
+        if (isCancelled) return;
+        cleanUpScene = initGalleryScene(THREE);
+      })
+      .catch(() => {
+        if (!isCancelled) {
+          setContextLost(true);
+          setViewMode('list');
+        }
+      });
 
     return () => {
       isCancelled = true;
