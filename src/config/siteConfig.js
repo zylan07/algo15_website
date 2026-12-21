@@ -23,10 +23,8 @@ export const SITE_CONFIG = {
   round1HighlightUntilISO: '2026-12-14T18:00:00+05:30',
   contactEmail: 'algo15@kpriet.ac.in',
   mailtoUrl: 'mailto:algo15@kpriet.ac.in',
-  // Replace with official Algo15 WhatsApp community/contact link (final link pasted later)
-  whatsappUrl: 'https://chat.whatsapp.com/',
-  // Replace with official Algo15 Instagram profile link (final link pasted later)
-  instagramUrl: 'https://www.instagram.com/',
+  whatsappUrl: 'https://chat.whatsapp.com/Gb6Ef43wdTvFJnhAlzYJ0Z?s=cl&p=a&iam=2',
+  instagramUrl: 'https://www.instagram.com/algo15_codekaizen?evlk=MXI1YnluMDRxeXl0bg==',
   deskAnchorX: 60.25,
   deskAnchorY: 68.8,
   eventSubtitle: '24-Hour SDG-Based Inter-College Hackathon',
