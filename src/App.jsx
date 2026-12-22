@@ -12,7 +12,7 @@ import {
 const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
 
 const MAIN_TITLE =
-  'Algo15 — Software Edition | 24-Hour SDG Hackathon, CSE KPRIET';
+  'Algo15 — Software Edition | 24-Hour Software Hackathon, CSE KPRIET';
 const NOT_FOUND_TITLE = '404 — Route Not Found | Algo15 Software Edition';
 
 function isRootPathname(path) {
@@ -22,6 +22,9 @@ function isRootPathname(path) {
 }
 
 const FormatSection = lazy(() => import('./components/FormatSection'));
+const ProblemStatementSection = lazy(() =>
+  import('./components/ProblemStatementSection')
+);
 
 class AppErrorBoundary extends React.Component {
   constructor(props) {
@@ -77,7 +80,6 @@ class AppErrorBoundary extends React.Component {
     return this.props.children;
   }
 }
-const ThemesSection = lazy(() => import('./components/ThemesSection'));
 const TimelineSection = lazy(() => import('./components/TimelineSection'));
 const PrizesSection = lazy(() => import('./components/PrizesSection'));
 const CriteriaSection = lazy(() => import('./components/CriteriaSection'));
@@ -102,7 +104,7 @@ function SectionPlaceholder({ id, heightClass = 'min-h-[84svh]' }) {
     <section
       id={id}
       aria-hidden="true"
-      className={`relative z-20 pt-[76px] pb-3 bg-[#001220] ${heightClass}`}
+      className={`relative z-20 scroll-mt-24 pt-4 sm:pt-6 pb-6 sm:pb-8 bg-[#001220] ${heightClass}`}
     >
       <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5 h-full">
         <div className="h-[calc(100svh-88px)] min-h-[420px] rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/16" />
@@ -272,7 +274,7 @@ export default function App() {
       'criteria',
       'prizes',
       'timeline',
-      'themes',
+      'problem',
       'format',
       'about',
     ];
@@ -421,12 +423,12 @@ export default function App() {
         <Suspense
           fallback={
             <SectionPlaceholder
-              id="themes"
-              heightClass="min-h-[85svh]"
+              id="problem"
+              heightClass="min-h-[70svh]"
             />
           }
         >
-          <ThemesSection />
+          <ProblemStatementSection />
         </Suspense>
       </AppErrorBoundary>
       <AppErrorBoundary fallback={null}>

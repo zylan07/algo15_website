@@ -36,19 +36,19 @@ function renderTimelineEmblem(id, isGold) {
   if (id === 1) {
     return (
       <svg {...common}>
-        <rect x={6} y={8} width={24} height={17} rx={2.5} />
-        <line x1={18} y1={25} x2={18} y2={30} />
-        <line x1={12} y1={30} x2={24} y2={30} />
-        <polyline points="11,19 15,15 19,17 25,12" />
+        <circle cx={18} cy={19} r={10} />
+        <polyline points="18,13 18,19 22,21" />
+        <path d="M13,9.5 L15,7 L21,7 L23,9.5" />
       </svg>
     );
   }
   if (id === 2) {
     return (
       <svg {...common}>
-        <circle cx={18} cy={19} r={10} />
-        <polyline points="18,13 18,19 22,21" />
-        <path d="M13,9.5 L15,7 L21,7 L23,9.5" />
+        <rect x={6} y={8} width={24} height={17} rx={2.5} />
+        <line x1={18} y1={25} x2={18} y2={30} />
+        <line x1={12} y1={30} x2={24} y2={30} />
+        <polyline points="11,19 15,15 19,17 25,12" />
       </svg>
     );
   }
@@ -886,7 +886,7 @@ export default function TimelineSection() {
       <section
         id="timeline"
         ref={sectionRef}
-        className="relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-10 bg-[#001220]"
+        className="relative z-20 scroll-mt-24 pt-4 sm:pt-6 pb-6 sm:pb-8 bg-[#001220]"
       >
         <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
           <div className="rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 overflow-hidden relative">
@@ -973,14 +973,14 @@ export default function TimelineSection() {
       ref={sectionRef}
       className="relative h-[360vh] w-full z-20"
     >
-      <div className="sticky top-0 h-[100svh] pt-[76px] pb-3 bg-[#001220] overflow-hidden">
+      <div className="sticky top-0 h-[100svh] pt-[84px] pb-3 bg-[#001220] overflow-hidden">
         <div className="max-w-[1380px] w-full h-full mx-auto px-3 sm:px-5 flex flex-col">
           <div
             ref={stageRef}
             className="flex-1 min-h-0 rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 overflow-hidden relative flex flex-col"
           >
             {/* Top Subtle Section Header Bar */}
-            <div className="px-5 sm:px-10 pt-3 sm:pt-4 pb-1.5 flex flex-wrap items-center justify-between gap-3 relative z-30 pointer-events-none">
+            <div className="px-5 sm:px-10 pt-4 sm:pt-5 pb-1.5 flex flex-wrap items-center justify-between gap-3 relative z-30 pointer-events-none">
               <div>
                 <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#FDE6B8]">
                   {'04 \u2022 EVENT TIMELINE'}

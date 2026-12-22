@@ -3,15 +3,6 @@ export const HERO_BACKDROP_MOBILE_URL = '/images/algo15_hero_backdrop_mobile.web
 export const MACRO_DESK_URL = '/images/algo15_macro_desk.webp';
 export const MEADOW_SPRITE_ATLAS_URL = '';
 
-export const THEME_01_IMG = '/images/theme_01_healthcare.webp';
-export const THEME_02_IMG = '/images/theme_02_education.webp';
-export const THEME_03_IMG = '/images/theme_03_energy.webp';
-export const THEME_04_IMG = '/images/theme_04_water_agritech.webp';
-export const THEME_05_IMG = '/images/theme_05_infrastructure.webp';
-export const THEME_06_IMG = '/images/theme_06_cities.webp';
-export const THEME_07_IMG = '/images/theme_07_livelihoods.webp';
-export const THEME_08_IMG = '/images/theme_08_open_sdg.webp';
-
 export const PIGGY_EMPTY_URL = '/images/piggy_empty.webp';
 export const PIGGY_FULL_URL = '/images/piggy_full.webp';
 
@@ -22,7 +13,6 @@ export const CANONICAL_BASE_URL = 'https://algo15.kprcse.workers.dev';
 export const SITE_CONFIG = {
   canonicalBaseUrl: CANONICAL_BASE_URL,
   unstopUrl: '', // Paste live Unstop URL here to activate all Register buttons
-  pptTemplateUrl: '',
   countdownTargetISO: '2027-02-12T19:07:00+05:30',
   contactEmail: 'algo15@kpriet.ac.in',
   mailtoUrl: 'mailto:algo15@kpriet.ac.in',
@@ -30,8 +20,18 @@ export const SITE_CONFIG = {
   instagramUrl: 'https://www.instagram.com/algo15_codekaizen',
   deskAnchorX: 60.25,
   deskAnchorY: 68.8,
-  eventSubtitle: '24-Hour SDG Software Hackathon',
+  eventSubtitle: '24-Hour Inter-College Software Hackathon',
   venueLabel: 'KPRIET, Coimbatore',
+};
+
+export const PROBLEM_STATEMENT_CONFIG = {
+  isRevealed: false, // Flip to true on Feb 13, 2027 when Round 1 starts
+  revealDateLabel: 'Feb 13, 2027',
+  title: '', // Problem statement title when revealed
+  summary: '', // Problem statement overview when revealed
+  highlights: [], // Array of key requirements/constraints when revealed
+  problemPdfUrl: '', // e.g. '/docs/algo15-problem-statement.pdf'
+  reportGuidelinesPdfUrl: '', // e.g. '/docs/algo15-report-guidelines.pdf'
 };
 
 export function isRegistrationLive() {
@@ -61,178 +61,6 @@ export const SPONSORS_DATA = [
   },
 ];
 
-export const SDG_TRACKS = [
-  {
-    id: 0,
-    sdgCode: 'SDG 3 & 10',
-    sdgGoals: [
-      'SDG 3: Good Health and Well-Being',
-      'SDG 10: Reduced Inequalities',
-    ],
-    labelSummary: 'SDG 3: Good Health \u2022 SDG 10: Reduced Inequalities',
-    title: 'Healthcare & Clinical Access',
-    subtitle: 'Preventive Diagnostics & Rural Care Delivery',
-    summary:
-      'Preventive diagnostics, rural triage, and continuous patient care.',
-    prompts: [
-      'AI-assisted rural symptom triage and referral routing',
-      'Low-bandwidth maternal and chronic care adherence tools',
-      'Accessible early-risk mental health screening apps',
-    ],
-    evaluation:
-      'Clinical safety guardrails, offline-first reliability, and inclusive patient usability.',
-    imgUrl: THEME_01_IMG,
-  },
-  {
-    id: 1,
-    sdgCode: 'SDG 4 & 8',
-    sdgGoals: [
-      'SDG 4: Quality Education',
-      'SDG 8: Decent Work and Economic Growth',
-    ],
-    labelSummary: 'SDG 4: Quality Education \u2022 SDG 8: Decent Work',
-    title: 'Equitable Education & Skill Pathways',
-    subtitle: 'Adaptive Learning & Practical Employability',
-    summary:
-      'Regional-language STEM sandboxes and inclusive skill-building platforms.',
-    prompts: [
-      'Vernacular STEM and coding sandboxes for learners',
-      'Assistive interfaces for visually impaired and neurodiverse students',
-      'Skill-gap diagnostics paired with verified project portfolios',
-    ],
-    evaluation:
-      'Pedagogical clarity, multilingual accessibility, and lightweight device performance.',
-    imgUrl: THEME_02_IMG,
-  },
-  {
-    id: 2,
-    sdgCode: 'SDG 7 & 13',
-    sdgGoals: [
-      'SDG 7: Affordable and Clean Energy',
-      'SDG 13: Climate Action',
-    ],
-    labelSummary: 'SDG 7: Clean Energy \u2022 SDG 13: Climate Action',
-    title: 'Clean Energy & Climate Resilience',
-    subtitle: 'Microgrid Intelligence & Hazard Readiness',
-    summary:
-      'Solar microgrid forecasting and hyperlocal climate risk alerts.',
-    prompts: [
-      'Campus solar microgrid load-forecasting and peak balancing',
-      'Hyperlocal heatwave, flood, and air-quality alert networks',
-      'Carbon footprint auditing for regional logistics and plants',
-    ],
-    evaluation:
-      'Forecasting accuracy, live telemetry integration, and measurable emission reduction.',
-    imgUrl: THEME_03_IMG,
-  },
-  {
-    id: 3,
-    sdgCode: 'SDG 6 & 2',
-    sdgGoals: [
-      'SDG 6: Clean Water and Sanitation',
-      'SDG 2: Zero Hunger',
-    ],
-    labelSummary: 'SDG 6: Clean Water \u2022 SDG 2: Zero Hunger',
-    title: 'Clean Water & Sustainable Agritech',
-    subtitle: 'Precision Irrigation & Food Supply Security',
-    summary:
-      'Water-quality analytics, groundwater alerts, and farm supply tracking.',
-    prompts: [
-      'Groundwater depletion alerts and drip-irrigation scheduling',
-      'Water contamination detection and distribution leak analytics',
-      'Cold-chain spoilage prevention and farm-to-market price transparency',
-    ],
-    evaluation:
-      'Field deployability, water/crop resource savings, and farmer usability.',
-    imgUrl: THEME_04_IMG,
-  },
-  {
-    id: 4,
-    sdgCode: 'SDG 9 & 17',
-    sdgGoals: [
-      'SDG 9: Industry, Innovation and Infrastructure',
-      'SDG 17: Partnerships for the Goals',
-    ],
-    labelSummary: 'SDG 9: Industry & Infrastructure \u2022 SDG 17: Partnerships',
-    title: 'Resilient Industry & Civic Infrastructure',
-    subtitle: 'Interoperable Public Systems & Predictive Maintenance',
-    summary:
-      'Predictive utility maintenance and interoperable civic data workflows.',
-    prompts: [
-      'Predictive fault detection for transit fleets and power grids',
-      'Consent-driven civic data exchange and citizen service workflows',
-      'Supply-chain disruption resilience for small regional enterprises',
-    ],
-    evaluation:
-      'System architecture robustness, API standards compliance, and security.',
-    imgUrl: THEME_05_IMG,
-  },
-  {
-    id: 5,
-    sdgCode: 'SDG 11 & 12',
-    sdgGoals: [
-      'SDG 11: Sustainable Cities and Communities',
-      'SDG 12: Responsible Consumption and Production',
-    ],
-    labelSummary: 'SDG 11: Sustainable Cities \u2022 SDG 12: Circularity',
-    title: 'Sustainable Cities & Circular Economy',
-    subtitle: 'Zero-Waste Urban Loops & Smart Mobility',
-    summary:
-      'Smart waste sorting, urban transit loops, and circular material tracking.',
-    prompts: [
-      'Vision-based waste sorting and municipal collection routing',
-      'First-and-last-mile public transit and commuter safety mapping',
-      'Industrial byproduct exchange and packaging lifecycle trackers',
-    ],
-    evaluation:
-      'Circularity impact, urban scalability, and operational cost reduction.',
-    imgUrl: THEME_06_IMG,
-  },
-  {
-    id: 6,
-    sdgCode: 'SDG 8 & 16',
-    sdgGoals: [
-      'SDG 8: Decent Work and Economic Growth',
-      'SDG 16: Peace, Justice and Strong Institutions',
-    ],
-    labelSummary: 'SDG 8: Decent Work \u2022 SDG 16: Strong Institutions',
-    title: 'Inclusive Livelihoods & Transparent Institutions',
-    subtitle: 'Worker Protection, Fair Access & Civic Trust',
-    summary:
-      'Worker safety credentials, fair credit, and civic accountability tools.',
-    prompts: [
-      'Multilingual gig-worker wage, safety, and skill verification',
-      'Tamper-evident public procurement and grievance tracking',
-      'Accessible legal-aid and public scheme eligibility navigation',
-    ],
-    evaluation:
-      'Auditability, user trust, and barrier-free access across literacy levels.',
-    imgUrl: THEME_07_IMG,
-  },
-  {
-    id: 7,
-    sdgCode: 'SDG 1, 5, 14 & 15',
-    sdgGoals: [
-      'SDG 1: No Poverty',
-      'SDG 5: Gender Equality',
-      'SDG 14 & 15: Life Below Water & On Land',
-    ],
-    labelSummary: 'SDG 1, 5, 14 & 15: Cross-Goal Social Impact',
-    title: 'Open Cross-SDG Social Innovation',
-    subtitle: 'Multi-Goal Engineering for Measurable Impact',
-    summary:
-      'Original software prototypes tackling any measurable UN SDG target.',
-    prompts: [
-      'Biodiversity, forest-fire, or coastal monitoring software',
-      'Safety, financial inclusion, and community health networks',
-      'Cross-cutting software tools for poverty and disaster relief',
-    ],
-    evaluation:
-      'Problem originality, working prototype completeness, and clear UN SDG target mapping.',
-    imgUrl: THEME_08_IMG,
-  },
-];
-
 const registrationLive = isRegistrationLive();
 
 export const TIMELINE_EVENTS = [
@@ -245,7 +73,7 @@ export const TIMELINE_EVENTS = [
     accent: 'gold',
     title: 'Registration on Unstop',
     details: registrationLive
-      ? 'Register a same-college team of 2\u20134 under any UN SDG track.'
+      ? 'Register a same-college team of 2\u20134 on the official Unstop portal.'
       : 'Register a same-college team of 2\u20134 on Unstop (link opening soon).',
     spec1Label: 'TEAM SIZE',
     spec1Value: '2\u20134 Students',
@@ -254,32 +82,33 @@ export const TIMELINE_EVENTS = [
   },
   {
     id: 1,
-    lane: -1,
-    date: 'JAN 15, 2027',
-    shortDate: 'JAN 15',
-    phase: 'RESOURCES',
-    accent: 'gold',
-    title: 'Official Pitch Deck Template',
-    details: 'Download the standardized Round 1 presentation deck template.',
-    spec1Label: 'DELIVERABLE',
-    spec1Value: 'Official PPT Format',
-    spec2Label: 'ACCESS',
-    spec2Value: 'Unstop & WhatsApp',
-  },
-  {
-    id: 2,
     lane: 1,
     date: 'FEB 12, 2027 \u2022 7:07 PM IST',
     shortDate: 'FEB 12',
     phase: 'DEADLINE',
     accent: 'gold',
-    title: 'Registration Close & Track Cutoff',
+    title: 'Registration Close & Team Roster Cutoff',
     details:
-      "You can't change your track or team members after this cutoff.",
+      'Team registrations close at 7:07 PM IST; team rosters are locked after cutoff.',
     spec1Label: 'CUTOFF TIME',
     spec1Value: '7:07 PM IST',
     spec2Label: 'RULE',
-    spec2Value: 'Track & Team Final',
+    spec2Value: 'Same-College Teams',
+  },
+  {
+    id: 2,
+    lane: -1,
+    date: 'FEB 13, 2027',
+    shortDate: 'FEB 13',
+    phase: 'CHALLENGE',
+    accent: 'gold',
+    title: 'Problem Statement Reveal',
+    details:
+      'One shared software problem statement and Report Guidelines PDF go live on Hackathon Day.',
+    spec1Label: 'FORMAT',
+    spec1Value: 'Single Shared Challenge',
+    spec2Label: 'RESOURCES',
+    spec2Value: 'Problem & Report PDFs',
   },
   {
     id: 3,
@@ -290,24 +119,24 @@ export const TIMELINE_EVENTS = [
     accent: 'gold',
     title: 'Online Round 1 Submissions',
     details:
-      'Submit PPT, prototype, repo, and demo video before Feb 14, 7:07 PM IST.',
+      'Submit code.zip, report.pdf (with screenshots), and chat_transcripts.zip by Feb 14, 7:07 PM IST.',
     spec1Label: 'CLOSES SHARPLY',
     spec1Value: 'Feb 14, 7:07 PM IST',
-    spec2Label: 'MODE',
-    spec2Value: '100% Online Remote',
+    spec2Label: 'DELIVERABLES',
+    spec2Value: '3 Required Files',
   },
   {
     id: 4,
     lane: -1,
-    date: 'FEB 18, 2027',
-    shortDate: 'FEB 18',
-    phase: 'SELECTION',
+    date: 'WITHIN 2 DAYS OF CLOSE',
+    shortDate: 'FEB 16',
+    phase: 'AI EVALUATION & RESULTS',
     accent: 'blue',
-    title: 'Finalist Shortlist Announcement',
+    title: 'Automated Evaluation & Results Portal',
     details:
-      'Shortlist announced on Unstop and WhatsApp; finalists pay no finale fee.',
-    spec1Label: 'ANNOUNCEMENT',
-    spec1Value: 'Unstop & WhatsApp',
+      'Automated AI-assisted evaluation runs post-close; scores, feedback, shortlists & certificates release within 2 days.',
+    spec1Label: 'DELIVERY',
+    spec1Value: 'Results Portal (2 Days)',
     spec2Label: 'FINALE FEE',
     spec2Value: 'Free (\u20b90) for Finalists',
   },
@@ -357,10 +186,10 @@ export const TIMELINE_EVENTS = [
 
 export const TIMELINE_BADGES = [
   registrationLive ? 'OPEN' : 'SOON',
-  'TEMPLATE',
   '7:07 PM IST',
-  '7:07 PM IST',
-  'SHORTLIST',
+  'REVEAL',
+  '3 FILES',
+  '2-DAY RESULTS',
   'KPRIET',
   '24 HOURS',
   'FINALE',
@@ -369,75 +198,48 @@ export const TIMELINE_BADGES = [
 export const ROUND1_CRITERIA = [
   {
     num: '01',
-    tag: 'MANDATORY GATE',
-    weight: 'Required',
-    title: 'Complete Required Submissions',
+    tag: 'ENGINEERING',
+    weight: '35%',
+    title: 'Technical Implementation & Code Quality',
     summary:
-      'Submit all four: official PPT, working prototype, code repo, and demo video.',
-    note: 'Incomplete entries are filtered before scoring.',
+      'Working core logic, clean architecture, modularity, and code quality inside code.zip.',
+    note: 'Core code functionality and clean structure.',
   },
   {
     num: '02',
-    tag: 'THEME FIT',
-    weight: '15%',
-    title: 'Problem Relevance to SDG Theme',
+    tag: 'AI WORKFLOW',
+    weight: '25%',
+    title: 'AI Orchestration & Chat Workflow',
     summary:
-      'Clear alignment with a genuine challenge inside your chosen SDG track.',
-    note: 'Grounded in real domain context.',
+      'Problem decomposition, prompt steering, iterative debugging, and multi-tool workflow logged in chat_transcripts.zip + general.txt.',
+    note: 'Clear multi-tool prompting and general.txt trail.',
   },
   {
     num: '03',
-    tag: 'SOLUTION FIT',
+    tag: 'PROBLEM FIT',
     weight: '20%',
-    title: 'Solution Relevance to Problem',
+    title: 'Problem Fit & Solution Depth',
     summary:
-      'Directly addresses the root problem with focused software features.',
-    note: 'Clear problem-to-feature traceability.',
+      'How accurately and thoroughly the solution satisfies the shared brief and its core constraints.',
+    note: 'Direct coverage of shared challenge goals.',
   },
   {
     num: '04',
-    tag: 'ENGINEERING',
-    weight: '20%',
-    title: 'Efficiency of the Solution',
+    tag: 'INNOVATION',
+    weight: '10%',
+    title: 'Innovation & Practical Feasibility',
     summary:
-      'Clean architecture, responsive execution, and sensible compute use.',
-    note: 'Optimized runtime and data design.',
+      'Smart, realistic technical approach delivering real value without over-engineered fluff.',
+    note: 'Grounded and buildable engineering.',
   },
   {
     num: '05',
-    tag: 'SDG IMPACT',
-    weight: '15%',
-    title: 'UN SDG Target Mapping',
-    summary:
-      'Measurable outcomes mapped cleanly to UN Sustainable Development Goals.',
-    note: 'Quantifiable sustainability impact.',
-  },
-  {
-    num: '06',
-    tag: 'EXECUTION',
-    weight: '15%',
-    title: 'Working Prototype & Demo Proof',
-    summary:
-      'Live working prototype shown in your demo video and source repository.',
-    note: 'Code-backed software required.',
-  },
-  {
-    num: '07',
-    tag: 'ORIGINALITY',
+    tag: 'PROOF & DOCS',
     weight: '10%',
-    title: 'Innovation & Technical Novelty',
+    title: 'Report Clarity & Execution Proof',
     summary:
-      'Original engineering depth beyond generic templates or wrappers.',
-    note: 'Thoughtful technical differentiation.',
-  },
-  {
-    num: '08',
-    tag: 'ADOPTION',
-    weight: '5%',
-    title: 'Usability & Practical Feasibility',
-    summary:
-      'Accessible interface built for realistic field or community adoption.',
-    note: 'Ready for target users.',
+      'Clear architecture, setup steps, and mandatory working screenshots in report.pdf matching the code.',
+    note: 'Screenshots must match code.zip execution.',
   },
 ];
 
@@ -462,42 +264,41 @@ export const FAQ_ITEMS = [
     num: '03',
     category: 'ROUND 01',
     filterGroup: 'ROUND 01 ONLINE',
-    question: 'What do we submit and when?',
+    question: 'What are the 3 Round 1 files we submit?',
     answer:
-      'Submit your official PPT, working prototype, code repository, and demo video. Round 1 submissions close sharply on Feb 14, 2027 at 7:07 PM IST (template and detailed guidelines shared via Unstop and the WhatsApp group).',
+      'Submit three files before Feb 14, 7:07 PM IST: (1) code.zip with clean source code (excluding node_modules, .venv, .git, and build artifacts), (2) report.pdf following the Report Guidelines PDF with mandatory working screenshots, and (3) chat_transcripts.zip containing .txt AI chat transcripts plus a general.txt workflow summary.',
   },
   {
     num: '04',
+    category: 'EVALUATION',
+    filterGroup: 'ROUND 01 ONLINE',
+    question: 'How does automated evaluation work and when do results come out?',
+    answer:
+      'After Round 1 closes on Feb 14 at 7:07 PM IST, automated AI-assisted evaluation scores all valid 3-file submissions (there is no live leaderboard). Within 2 days, teams receive their score breakdown, strengths and improvements feedback, shortlist status, and participation certificates on the centralized results portal.',
+  },
+  {
+    num: '05',
+    category: 'CHALLENGE',
+    filterGroup: 'ROUND 01 ONLINE',
+    question: 'Do all teams build for the same Round 1 problem statement?',
+    answer:
+      'Yes. One shared problem statement goes live on Hackathon Day (Feb 13, 2027) so every team competes fairly on the same challenge. Never include personal API keys, passwords, or secrets inside code.zip or chat logs.',
+  },
+  {
+    num: '06',
     category: 'PRIZES',
     filterGroup: 'ROUND 02 FINALE',
     question: 'What do we win?',
     answer:
-      'A \u20b930,000 total cash prize pool, plus participation certificates for every team completing a valid Round 1 submission.',
+      'A \u20b930,000 total cash prize pool, plus Round 1 participation certificates issued via the results portal.',
   },
   {
-    num: '05',
+    num: '07',
     category: 'CAMPUS & OD',
     filterGroup: 'ROUND 02 FINALE',
     question: 'What about travel, stay, food, and OD letters?',
     answer:
-      'Food and refreshments are provided on campus during the 24-hour finale along with Wi-Fi and power; reach out on the WhatsApp group or algo15@kpriet.ac.in for travel, accommodation, or OD letter queries.',
-  },
-  {
-    num: '06',
-    category: 'THEMES',
-    filterGroup: 'ROUND 01 ONLINE',
-    question:
-      'Can we combine multiple UN SDGs or pitch an original problem?',
-    answer:
-      'Yes. Pick any of the 7 SDG tracks or Track 08 (Open Cross-SDG) to tackle a real-world UN Sustainable Development Goal challenge.',
-  },
-  {
-    num: '07',
-    category: 'BUILD RULES',
-    filterGroup: 'ROUND 01 ONLINE',
-    question: 'Are open-source libraries, APIs, and AI tools allowed?',
-    answer:
-      'Yes. Public open-source packages, APIs, and AI tools are allowed when your team authors the core solution and discloses tool usage.',
+      'Food, refreshments, Wi-Fi, and power are provided on campus during the 24-hour finale; reach out on the WhatsApp group (for Unstop-registered teams) or algo15@kpriet.ac.in for travel, accommodation, or OD letter queries.',
   },
   {
     num: '08',
@@ -505,7 +306,7 @@ export const FAQ_ITEMS = [
     filterGroup: 'ROUND 02 FINALE',
     question: 'When are Round 2 timings and shortlist details shared?',
     answer:
-      'Shortlist notices, Round 2 check-in timings, and campus instructions will be announced via Unstop and the official WhatsApp group.',
+      'Shortlist decisions release within 2 days of Round 1 close on the results portal, with Round 2 check-in timings and campus instructions shared via Unstop and the approved WhatsApp group.',
   },
 ];
 
@@ -524,23 +325,23 @@ export const RULES_DATA = [
   },
   {
     num: '02',
-    label: 'Original Work',
-    text: 'Build during the hackathon; disclose AI tools and third-party libraries; plagiarism disqualifies.',
+    label: 'Original Work & AI Logs',
+    text: 'Build during the sprint; submit AI transcripts + general.txt; plagiarism disqualifies.',
   },
   {
     num: '03',
-    label: 'Entry Fee',
-    text: '\u20b9150 per person for Round 1 (non-refundable unless cancelled); Round 2 finale is free.',
+    label: 'Clean Code & Security',
+    text: 'Exclude node_modules/.venv/.git from code.zip; never include personal API keys or secrets.',
   },
   {
     num: '04',
-    label: 'IP & Conduct',
-    text: 'Teams keep ownership of their code; respectful conduct is mandatory.',
+    label: 'Entry Fee & IP',
+    text: '\u20b9150 per person for Round 1 (non-refundable unless cancelled); Round 2 is free; teams keep code IP.',
   },
   {
     num: '05',
-    label: 'Support & Appeals',
-    text: 'Contact algo15@kpriet.ac.in for clarifications or judging queries.',
+    label: 'Evaluation & Support',
+    text: 'Automated AI evaluation; results in 2 days. Contact algo15@kpriet.ac.in for queries.',
     email: 'algo15@kpriet.ac.in',
   },
 ];

@@ -1,5 +1,6 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import RegisterButton from './RegisterButton';
+import HeroMeadowCanvas from './HeroMeadowCanvas';
 import {
   HERO_BACKDROP_MOBILE_URL,
   HERO_BACKDROP_URL,
@@ -10,12 +11,9 @@ import {
 import { prefersReducedMotion } from '../utils/motion';
 import {
   createVisibilityGate,
-  observeProximity,
   observeResize,
 } from '../utils/canvasLifecycle';
 import { getCanvas2dDpr, getPerfProfile } from '../utils/perfProfile';
-
-const HeroMeadowCanvas = lazy(() => import('./HeroMeadowCanvas'));
 // =========================================================================
 // LAYER 1: SPARSE BLINKING SKY STARS (UPPER 60% ONLY)
 // =========================================================================
@@ -828,7 +826,6 @@ export default function HeroCountdownSection({
 }) {
   const [registerHovered, setRegisterHovered] = useState(false);
   const [macroDeskReady, setMacroDeskReady] = useState(false);
-  const [meadowNear, setMeadowNear] = useState(false);
   const [isMobileBackdrop, setIsMobileBackdrop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth <= 767 : false
   );
@@ -875,33 +872,6 @@ export default function HeroCountdownSection({
     ease: 0,
   });
   const applyScrollRef = useRef(null);
-
-  useEffect(() => {
-    if (!canvasesReady) return undefined;
-    const host = cardStageRef.current;
-    if (!host) return undefined;
-    let idleId = 0;
-    let timerId = 0;
-    const stopProx = observeProximity(
-      host,
-      () => {
-        if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
-          idleId = window.requestIdleCallback(
-            () => setMeadowNear(true),
-            { timeout: 650 }
-          );
-        } else {
-          timerId = setTimeout(() => setMeadowNear(true), 220);
-        }
-      },
-      '150px 0px'
-    );
-    return () => {
-      stopProx();
-      if (idleId && window.cancelIdleCallback) window.cancelIdleCallback(idleId);
-      if (timerId) clearTimeout(timerId);
-    };
-  }, [canvasesReady]);
 
   useEffect(() => {
     if (!canvasesReady || reducedMotion || macroDeskReady) return undefined;
@@ -1359,13 +1329,11 @@ export default function HeroCountdownSection({
 
                 <SkyStarsCanvas hostRef={cardStageRef} />
 
-                {canvasesReady && meadowNear ? (
-                  <Suspense fallback={null}>
-                    <HeroMeadowCanvas
-                      registerHovered={registerHovered}
-                      hostRef={cardStageRef}
-                    />
-                  </Suspense>
+                {canvasesReady ? (
+                  <HeroMeadowCanvas
+                    registerHovered={registerHovered}
+                    hostRef={cardStageRef}
+                  />
                 ) : null}
 
                 {canvasesReady ? (
@@ -1457,18 +1425,18 @@ export default function HeroCountdownSection({
                         className="leading-[1.06] tracking-[-0.5px] max-w-3xl font-normal text-white sky-text-shadow mt-1.5 sm:mt-2"
                         style={{
                           fontFamily: "'Instrument Serif', serif",
-                          fontSize: 'clamp(20px, 2.3vw, 32px)',
+                          fontSize: 'clamp(19px, 2.3vw, 32px)',
                         }}
                       >
-                        Build software for{' '}
+                        Where <em className="not-italic text-[#C8DCEF]">ideas</em>{' '}
+                        build{' '}
                         <em className="not-italic text-[#C8DCEF]">
-                          real-world goals,
-                        </em>{' '}
-                        in 24 hours.
+                          through the night.
+                        </em>
                       </h2>
                     </div>
 
-                    {/* 3. Concise Scannable Event Summary */}
+                    {/* 3. One Concise Event Line */}
                     <div
                       className={
                         entranceDone
@@ -1478,14 +1446,9 @@ export default function HeroCountdownSection({
                             : 'opacity-0'
                       }
                     >
-                      <div className="text-[#EDF3F9] sky-text-shadow text-sm sm:text-base font-normal max-w-2xl mt-2 sm:mt-2.5 leading-snug space-y-1">
-                        <p>
-                          {'Online round Feb 13\u201314 \u2022 Finale Feb 25\u201326 \u2022 Teams of 2\u20134 \u2022 \u20b9150 per person, finale free'}
-                        </p>
-                        <p className="text-[#C8DCEF]">
-                          {'Same-college teams (inter-department allowed) \u2022 CSE, KPRIET, Coimbatore'}
-                        </p>
-                      </div>
+                      <p className="text-[#EDF3F9] sky-text-shadow text-sm sm:text-base font-normal max-w-2xl mt-2.5 sm:mt-3 leading-snug">
+                        {'Feb 13\u201314 (Online) & Feb 25\u201326 (On-Campus) \u2022 CSE, KPRIET, Coimbatore'}
+                      </p>
                     </div>
 
                     {/* 4. Two Side-by-Side Action Buttons */}
@@ -1496,7 +1459,7 @@ export default function HeroCountdownSection({
                           : isReady
                             ? 'animate-fade-rise-delay-2 '
                             : 'opacity-0 ') +
-                        'mt-[clamp(10px,1.6svh,16px)] flex flex-wrap items-center justify-center gap-3 sm:gap-4'
+                        'mt-[clamp(14px,2svh,20px)] flex flex-wrap items-center justify-center gap-3 sm:gap-4'
                       }
                     >
                       <RegisterButton
@@ -1513,7 +1476,7 @@ export default function HeroCountdownSection({
                       </a>
                     </div>
 
-                    {/* 5. High-Visibility Prize Pool Spotlight Card */}
+                    {/* 5. Compact Non-Repetitive Prize Pool Spotlight Pill */}
                     <div
                       className={
                         (entranceDone
@@ -1521,16 +1484,16 @@ export default function HeroCountdownSection({
                           : isReady
                             ? 'animate-fade-rise-delay-3 '
                             : 'opacity-0 ') +
-                        'mt-[clamp(10px,1.6svh,16px)] max-w-full'
+                        'mt-[clamp(12px,1.8svh,18px)] max-w-full'
                       }
                     >
-                      <div className="prize-monolith rounded-2xl px-4 py-2 sm:px-7 sm:py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-center gap-2.5 sm:gap-5">
+                      <div className="prize-monolith rounded-2xl px-5 py-2.5 sm:px-8 sm:py-3 inline-flex items-center justify-center gap-3.5 sm:gap-5">
                         <span className="prize-sheen-bar" aria-hidden="true" />
                         <span className="relative z-10 text-xs font-medium uppercase tracking-[0.16em] text-[#FDE6B8] whitespace-nowrap">
-                          Prize pool
+                          Cash prize pool
                         </span>
                         <span
-                          className="relative z-10 hidden sm:inline-block w-px h-7 bg-amber-200/35 shrink-0"
+                          className="relative z-10 w-px h-6 sm:h-7 bg-amber-200/35 shrink-0"
                           aria-hidden="true"
                         />
                         <span
@@ -1538,9 +1501,6 @@ export default function HeroCountdownSection({
                           style={{ fontFamily: "'Instrument Serif', serif" }}
                         >
                           {'\u20b930,000'}
-                        </span>
-                        <span className="relative z-10 text-sm font-medium text-[#F5F7FA] whitespace-nowrap">
-                          Cash prize pool
                         </span>
                       </div>
                     </div>

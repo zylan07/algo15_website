@@ -433,14 +433,9 @@ html, body {
   font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-.format-codes-mask {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 7%);
-}
-
-.format-scanner-halo {
-  background: linear-gradient(90deg, rgba(255, 190, 85, 0.48), transparent);
-  filter: blur(6px);
+.criteria-track-mask {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5.5%, #000 94.5%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5.5%, #000 94.5%, transparent 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,9 @@
 import React, { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { TexturePass } from 'three/examples/jsm/postprocessing/TexturePass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { MEADOW_SPRITE_ATLAS_URL } from '../config/siteConfig';
 import { prefersReducedMotion } from '../utils/motion';
 import { createVisibilityGate, observeResize } from '../utils/canvasLifecycle';
@@ -477,50 +482,30 @@ export default function HeroMeadowCanvas({ registerHovered, hostRef }) {
     const hostEl = hostRef.current || container;
     if (!container || !hostEl) return undefined;
 
-    let cancelled = false;
-    let cleanupFn = null;
     const perf = getPerfProfile();
     const bypassBloom = perf.bypassHeroBloom;
+    let disposed = false;
+    let contextLost = false;
+    const reduced = prefersReducedMotion();
+    let dpr = getWebglDpr();
+    let width = hostEl.clientWidth || window.innerWidth;
+    let height = hostEl.clientHeight || window.innerHeight;
 
-    Promise.all([
-      import('three'),
-      bypassBloom
-        ? Promise.resolve(null)
-        : import('three/examples/jsm/postprocessing/EffectComposer.js'),
-      bypassBloom
-        ? Promise.resolve(null)
-        : import('three/examples/jsm/postprocessing/ShaderPass.js'),
-      bypassBloom
-        ? Promise.resolve(null)
-        : import('three/examples/jsm/postprocessing/TexturePass.js'),
-      bypassBloom
-        ? Promise.resolve(null)
-        : import('three/examples/jsm/postprocessing/UnrealBloomPass.js'),
-    ]).then(([THREE, EC, SP, TP, UB]) => {
-      if (cancelled) return;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(28, width / height, 1, 80);
+    camera.position.set(0, 2.35, 13.5);
+    camera.lookAt(0, 1.15, -10.0);
 
-      let disposed = false;
-      let contextLost = false;
-      const reduced = prefersReducedMotion();
-      let dpr = getWebglDpr();
-      let width = hostEl.clientWidth || window.innerWidth;
-      let height = hostEl.clientHeight || window.innerHeight;
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(28, width / height, 1, 80);
-      camera.position.set(0, 2.35, 13.5);
-      camera.lookAt(0, 1.15, -10.0);
-
-      let renderer;
-      try {
-        renderer = new THREE.WebGLRenderer({
-          alpha: true,
-          antialias: bypassBloom ? !perf.isMobile : false,
-          powerPreference: 'high-performance',
-        });
-      } catch {
-        return;
-      }
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: bypassBloom ? !perf.isMobile : false,
+        powerPreference: 'high-performance',
+      });
+    } catch {
+      return undefined;
+    }
       renderer.setPixelRatio(dpr);
       renderer.setSize(width, height);
       if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
@@ -791,7 +776,7 @@ export default function HeroMeadowCanvas({ registerHovered, hostRef }) {
       let bloomPass = null;
       let compositePass = null;
 
-      if (!bypassBloom && EC && SP && TP && UB) {
+      if (!bypassBloom) {
         const rtType = renderer.capabilities.isWebGL2
           ? THREE.HalfFloatType
           : THREE.UnsignedByteType;
@@ -807,14 +792,14 @@ export default function HeroMeadowCanvas({ registerHovered, hostRef }) {
         sceneRT = new THREE.WebGLRenderTarget(rtWidth, rtHeight, rtParams);
         composerRT = new THREE.WebGLRenderTarget(rtWidth, rtHeight, rtParams);
 
-        composer = new EC.EffectComposer(renderer, composerRT);
-        copyScenePass = new TP.TexturePass(sceneRT.texture);
+        composer = new EffectComposer(renderer, composerRT);
+        copyScenePass = new TexturePass(sceneRT.texture);
         copyScenePass.clear = true;
         composer.addPass(copyScenePass);
 
         const bloomW = Math.max(1, Math.floor(rtWidth * 0.5));
         const bloomH = Math.max(1, Math.floor(rtHeight * 0.5));
-        bloomPass = new UB.UnrealBloomPass(
+        bloomPass = new UnrealBloomPass(
           new THREE.Vector2(bloomW, bloomH),
           0.32,
           0.26,
@@ -858,7 +843,7 @@ export default function HeroMeadowCanvas({ registerHovered, hostRef }) {
           ].join('\n'),
         };
 
-        compositePass = new SP.ShaderPass(TransparentCompositeShader);
+        compositePass = new ShaderPass(TransparentCompositeShader);
         compositePass.uniforms.tSceneAlpha.value = sceneRT.texture;
         compositePass.renderToScreen = true;
         composer.addPass(compositePass);
@@ -1145,7 +1130,7 @@ export default function HeroMeadowCanvas({ registerHovered, hostRef }) {
         renderPassChain();
       }
 
-      cleanupFn = () => {
+      return () => {
         disposed = true;
         if (rafId !== 0) cancelAnimationFrame(rafId);
         stopGate();
@@ -1176,12 +1161,6 @@ export default function HeroMeadowCanvas({ registerHovered, hostRef }) {
           container.removeChild(domEl);
         }
       };
-    }).catch(() => {});
-
-    return () => {
-      cancelled = true;
-      if (cleanupFn) cleanupFn();
-    };
   }, [hostRef]);
 
   return (

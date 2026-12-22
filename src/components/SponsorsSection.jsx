@@ -54,7 +54,7 @@ export default function SponsorsSection() {
   return (
     <section
       id="sponsors"
-      className="section-contain relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-10 bg-[#001220]"
+      className="section-contain relative z-20 scroll-mt-24 pt-4 sm:pt-6 pb-6 sm:pb-8 bg-[#001220]"
     >
       <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
         <div className="h-auto rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 py-10 sm:py-12 lg:py-14 px-6 sm:px-10 flex flex-col items-center justify-center overflow-hidden relative">

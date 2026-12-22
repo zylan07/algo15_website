@@ -90,6 +90,35 @@ export default function CriteriaSection() {
 
     let rafId = 0;
     let isActive = false;
+    let measuredNaturalH = 0;
+    let measuredCardW = 0;
+
+    function measureNaturalCards(W) {
+      const cardW = Math.min(350, Math.max(300, W * 0.27));
+      if (Math.abs(cardW - measuredCardW) < 1 && measuredNaturalH > 0) {
+        return { cardW: measuredCardW, cardH: measuredNaturalH };
+      }
+      let tallest = 0;
+      for (let i = 0; i < ROUND1_CRITERIA.length; i++) {
+        const cardEl = cardRefs.current[i];
+        if (!cardEl) continue;
+        cardEl.style.width = `${cardW.toFixed(1)}px`;
+        cardEl.style.minHeight = '';
+        cardEl.style.height = 'auto';
+        tallest = Math.max(tallest, cardEl.offsetHeight || 0);
+      }
+      measuredCardW = cardW;
+      measuredNaturalH = Math.max(180, tallest);
+      const trackMinH = Math.ceil(measuredNaturalH * 1.16 + 76);
+      trackEl.style.height = `${trackMinH}px`;
+      for (let i = 0; i < ROUND1_CRITERIA.length; i++) {
+        const cardEl = cardRefs.current[i];
+        if (cardEl) {
+          cardEl.style.minHeight = `${measuredNaturalH}px`;
+        }
+      }
+      return { cardW: measuredCardW, cardH: measuredNaturalH };
+    }
 
     function layoutFrame(now) {
       const st = stateRef.current;
@@ -99,13 +128,10 @@ export default function CriteriaSection() {
       st.lastTime = now;
 
       const W = trackEl.clientWidth || 1280;
-      const H = trackEl.clientHeight || 340;
+      const { cardW, cardH: uniformH } = measureNaturalCards(W);
+      const H = trackEl.clientHeight || Math.ceil(uniformH * 1.16 + 76);
       const centerX = W * 0.5;
-      const isMobile = W <= 767;
-
-      const cardW = isMobile ? 224 : 246;
-      const cardH = Math.max(206, Math.min(254, H * 0.69));
-      const pitch = isMobile ? 248 : Math.max(280, W / 4.35);
+      const pitch = Math.max(cardW + 32, W / 3.7);
       const baseCenterY = H * 0.50;
       st.pitch = pitch;
 
@@ -173,8 +199,9 @@ export default function CriteriaSection() {
         st.cardOpacities[i] +=
           (targetOpacity - st.cardOpacities[i]) * blendAlpha;
 
+        const actualCardH = cardEl.offsetHeight || uniformH;
         const x = centerX + rawT - cardW * 0.5;
-        const y = baseCenterY - cardH * 0.5;
+        const y = baseCenterY - actualCardH * 0.5;
 
         const isVisible = x + cardW > -80 && x < W + 80;
         cardEl.style.visibility = isVisible ? 'visible' : 'hidden';
@@ -183,8 +210,6 @@ export default function CriteriaSection() {
         const finalRotY = isDirectFocus ? curveRotY * 0.25 : curveRotY;
         const finalRotZ = isDirectFocus ? curveRotZ * 0.25 : curveRotZ;
 
-        cardEl.style.width = `${cardW.toFixed(1)}px`;
-        cardEl.style.height = `${cardH.toFixed(1)}px`;
         cardEl.style.transform = `translate3d(${x.toFixed(1)}px, ${(y + arcY).toFixed(1)}px, 0) rotateY(${finalRotY.toFixed(2)}deg) rotateZ(${finalRotZ.toFixed(2)}deg) scale(${st.cardScales[i].toFixed(3)})`;
         cardEl.style.opacity = st.cardOpacities[i].toFixed(3);
         cardEl.style.zIndex = String(
@@ -295,6 +320,7 @@ export default function CriteriaSection() {
     trackEl.addEventListener('mouseleave', onMouseLeave);
 
     const stopResize = observeResize(trackEl, () => {
+      measuredCardW = 0;
       layoutFrame(performance.now());
     });
 
@@ -332,12 +358,12 @@ export default function CriteriaSection() {
     <section
       id="criteria"
       ref={sectionRef}
-      className="section-contain relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-10 bg-[#001220]"
+      className="section-contain relative z-20 scroll-mt-24 pt-4 sm:pt-6 pb-6 sm:pb-8 bg-[#001220]"
     >
       <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
-        <div className="rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:py-8 lg:px-10 flex flex-col justify-between overflow-hidden relative">
+        <div className="rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:py-9 lg:px-10 flex flex-col justify-between overflow-hidden relative">
           {/* Centered Editorial Header */}
-          <div className="shrink-0 relative z-10 text-center max-w-2xl mx-auto">
+          <div className="shrink-0 relative z-10 text-center max-w-7xl w-full mx-auto px-2 sm:px-6">
             <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#FDE6B8] font-medium">
               {'06 \u2022 EVALUATION RUBRIC'}
             </div>
@@ -351,10 +377,8 @@ export default function CriteriaSection() {
               Round 1{' '}
               <em className="not-italic text-[#C8DCEF]">judging criteria.</em>
             </h2>
-            <p className="text-[#B6C9DC] text-sm leading-relaxed mt-1.5">
-              {isMobileView
-                ? 'Submit all four: PPT, prototype, repo, video.'
-                : 'Round 1 online evaluation pillars. Click or hover any card to focus.'}
+            <p className="text-[#B6C9DC] text-sm leading-relaxed mt-1.5 max-w-2xl mx-auto">
+              Submit all three: Code ZIP, Report PDF (with screenshots), and AI Chat Transcripts ZIP.
             </p>
           </div>
 
@@ -406,7 +430,7 @@ export default function CriteriaSection() {
                 }
               }}
               style={{ perspective: '950px' }}
-              className="h-[clamp(310px,46svh,380px)] py-6 relative w-full select-none overflow-x-clip overflow-y-visible cursor-grab active:cursor-grabbing touch-pan-y focus:outline-none"
+              className="criteria-track-mask py-8 relative max-w-7xl w-full mx-auto px-2 sm:px-6 select-none overflow-x-clip overflow-y-visible cursor-grab active:cursor-grabbing touch-pan-y focus:outline-none"
             >
               {/* Top-Left Self-Drawing Calligraphic Note */}
               <div className="hidden md:flex items-center gap-1.5 left-6 top-0 absolute z-40 pointer-events-none">
@@ -414,7 +438,7 @@ export default function CriteriaSection() {
                   className="italic text-sm lg:text-base text-[#FFE8A3]"
                   style={{ fontFamily: "'Instrument Serif', serif" }}
                 >
-                  Submit all four: PPT, prototype, repo, video
+                  {'Automated AI evaluation \u2022 5 criteria = 100%'}
                 </span>
                 <svg
                   width="36"
@@ -475,7 +499,7 @@ export default function CriteriaSection() {
                         focusCardAtIndex(idx);
                       }
                     }}
-                    className="absolute top-0 left-0 rounded-2xl border border-[#FFD68C]/35 bg-gradient-to-b from-[#072138] via-[#041526] to-[#020C17] p-4 sm:p-5 flex flex-col items-center text-center justify-between will-change-transform cursor-pointer transition-colors duration-200 focus:outline-none"
+                    className="absolute top-0 left-0 rounded-2xl border border-[#FFD68C]/35 bg-gradient-to-b from-[#072138] via-[#041526] to-[#020C17] p-5 sm:p-6 flex flex-col items-center text-center gap-2.5 will-change-transform cursor-pointer transition-colors duration-200 focus:outline-none"
                   >
                     <div className="w-full flex items-center justify-between gap-2 shrink-0">
                       <span className="font-mono text-xs font-medium text-[#FFBE55]">
@@ -486,17 +510,17 @@ export default function CriteriaSection() {
                       </span>
                     </div>
 
-                    <div className="my-auto py-1 flex flex-col items-center">
+                    <div className="flex flex-col items-center gap-1.5">
                       <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#93C5FD]">
                         {item.tag}
                       </div>
                       <h3
-                        className="text-lg sm:text-xl text-white font-normal leading-tight mt-1"
+                        className="text-lg sm:text-xl text-white font-normal leading-tight"
                         style={{ fontFamily: "'Instrument Serif', serif" }}
                       >
                         {item.title}
                       </h3>
-                      <p className="text-sm text-[#DCE8F4] leading-snug mt-1.5">
+                      <p className="text-sm text-[#DCE8F4] leading-snug">
                         {item.summary}
                       </p>
                     </div>
@@ -538,7 +562,7 @@ export default function CriteriaSection() {
           )}
 
           {/* Centered Controls & Round 2 Notice Pill */}
-          <div className="shrink-0 mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 relative z-30">
+          <div className="shrink-0 mt-4 max-w-7xl w-full mx-auto px-2 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 relative z-30">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#061C30]/90 border border-[#FFBE55]/40 text-xs text-[#FDE6B8]">
               <span
                 className="w-1.5 h-1.5 rounded-full bg-[#FFBE55] animate-pulse shrink-0"

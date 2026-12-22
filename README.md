@@ -1,6 +1,6 @@
 # Algo15 — Software Edition
 
-Official web application for **Algo15 — Software Edition**, a 24-hour SDG-based inter-college software hackathon hosted by the Department of Computer Science and Engineering at KPR Institute of Engineering and Technology (KPRIET), Coimbatore (February 2027).
+Official web application for **Algo15 — Software Edition**, a 24-hour inter-college software hackathon hosted by the Department of Computer Science and Engineering at KPR Institute of Engineering and Technology (KPRIET), Coimbatore (February 2027).
 
 ## Project Structure
 
@@ -8,7 +8,7 @@ Official web application for **Algo15 — Software Edition**, a 24-hour SDG-base
 - `public/_headers` — Security and cache headers deployed with Cloudflare Workers Static Assets.
 - `public/robots.txt` & `public/sitemap.xml` — Search engine crawl and canonical URL configuration.
 - `404.html` — Dedicated Vite multi-page entry generating `dist/404.html` for HTTP 404 responses.
-- `src/config/siteConfig.js` — Centralized canonical domain, registration links, timelines, SDG tracks, Round 1/Round 2 details, rules, FAQs, sponsors, and coordinator contacts.
+- `src/config/siteConfig.js` — Centralized canonical domain, registration links, problem reveal config, timelines, Round 1/Round 2 details, rules, FAQs, sponsors, and coordinator contacts.
 - `src/components/` — Modular section components, Three.js scenes, interactive canvas widgets, navigation, and footer.
 - `src/utils/` — Device performance tiering, canvas visibility gating, resize helpers, and reduced-motion utilities.
 - `wrangler.jsonc` — Cloudflare Workers Static Assets deployment configuration.
@@ -22,7 +22,7 @@ All external event links and domain settings live in `src/config/siteConfig.js`:
 - `SITE_CONFIG.whatsappUrl` — Official participant WhatsApp community invite link
 - `SITE_CONFIG.instagramUrl` — Official Instagram profile URL
 - `SITE_CONFIG.contactEmail` / `mailtoUrl` — Organizing desk email (`algo15@kpriet.ac.in`)
-- `SITE_CONFIG.pptTemplateUrl` — Official Round 1 presentation template download URL
+- `PROBLEM_STATEMENT_CONFIG` — Round 1 challenge reveal toggle (`isRevealed`), title/summary/highlights, Problem PDF URL, and Report Guidelines PDF URL
 - `SPONSORS_DATA` — Partner tiers, logos, and outbound links
 
 ## Local Development

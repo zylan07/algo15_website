@@ -589,13 +589,13 @@ export default function AboutSection() {
     {
       num: '/01',
       title: 'Online Round to 24-Hr Finale',
-      desc: 'Build a Round 1 prototype with open tools; shortlisted squads code live for 24 hours at KPRIET.',
+      desc: 'Solve the shared Round 1 software challenge online; shortlisted squads code live for 24 hours at KPRIET.',
       kind: 'globe',
     },
     {
       num: '/02',
-      title: 'Two-Stage Merit Path',
-      desc: 'Get shortlisted online, then compete at KPRIET with no finale fee.',
+      title: 'Automated 2-Day Evaluation',
+      desc: 'AI-assisted Round 1 scoring delivers feedback and certificates in 2 days; finalists pay no finale fee.',
       kind: 'monoliths',
     },
     {
@@ -632,10 +632,10 @@ export default function AboutSection() {
     <section
       id="about"
       ref={sectionRef}
-      className="section-contain relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-3 bg-[#001220]"
+      className="section-contain relative z-20 pt-[84px] pb-6 sm:pb-8 lg:pb-3 bg-[#001220]"
     >
       <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
-        <div className="h-auto lg:h-[calc(100svh-88px)] min-h-0 rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:py-6 lg:px-10 flex flex-col justify-between overflow-hidden relative">
+        <div className="h-auto lg:h-[calc(100svh-96px)] min-h-0 rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:py-6 lg:px-10 flex flex-col justify-between overflow-hidden relative">
           {/* Centered Editorial Header */}
           <div className="shrink-0 relative z-10 text-center max-w-2xl mx-auto">
             <div className="font-mono text-xs uppercase tracking-[0.2em] text-[#FDE6B8] font-medium">
@@ -653,7 +653,7 @@ export default function AboutSection() {
               }}
             >
               Built for practical{' '}
-              <em className="not-italic text-[#C8DCEF]">SDG engineering.</em>
+              <em className="not-italic text-[#C8DCEF]">software engineering.</em>
             </h2>
             <p
               className={
@@ -662,7 +662,7 @@ export default function AboutSection() {
                 ' hidden sm:block text-[#B6C9DC] text-sm leading-relaxed mt-1.5'
               }
             >
-              A 24-hour SDG software hackathon uniting teams of 2\u20134 within their college.
+              {'A 24-hour inter-college software hackathon uniting teams of 2\u20134 within their college.'}
             </p>
             <div className="mt-2.5 lg:mt-3">
               <a

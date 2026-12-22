@@ -232,7 +232,7 @@ export default function ConnectSection() {
     <section
       id="connect"
       ref={sectionRef}
-      className="section-contain relative z-20 pt-2 pb-10 sm:pb-14 bg-[#001220]"
+      className="section-contain relative z-20 scroll-mt-24 pt-4 sm:pt-6 pb-10 sm:pb-14 bg-[#001220]"
     >
       <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
         <div className="h-auto rounded-[24px] sm:rounded-[30px] bg-[#001220] border border-[#93C5FD]/22 p-6 sm:p-8 lg:p-10 relative overflow-hidden">

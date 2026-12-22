@@ -1567,7 +1567,7 @@ export default function PrizesSection() {
     <section
       id="prizes"
       ref={sectionRef}
-      className="section-contain relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-10 bg-[#001220]"
+      className="section-contain relative z-20 pt-[84px] pb-6 sm:pb-8 bg-[#001220]"
     >
       <div className="max-w-[1380px] w-full mx-auto px-3 sm:px-5">
         <div

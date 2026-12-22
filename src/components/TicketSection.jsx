@@ -289,7 +289,7 @@ export default function TicketSection() {
   return (
     <section
       id="tickets"
-      className="section-contain relative z-20 pt-[76px] pb-6 sm:pb-8 lg:pb-10 bg-[#001220]"
+      className="section-contain relative z-20 scroll-mt-24 pt-4 sm:pt-6 pb-6 sm:pb-8 bg-[#001220]"
     >
       <div className="sr-only" aria-live="polite">
         {statusAnnouncement}

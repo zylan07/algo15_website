@@ -162,11 +162,11 @@ export default function NotFoundPage({ onNavigate }) {
               </a>
 
               <a
-                href="/#themes"
-                onClick={(e) => handleNavClick(e, '/#themes')}
+                href="/#problem"
+                onClick={(e) => handleNavClick(e, '/#problem')}
                 className="secondary-cta-404 w-full sm:w-auto min-h-[44px] px-6 rounded-full inline-flex items-center justify-center gap-2 text-sm font-medium whitespace-nowrap"
               >
-                <span>Explore Themes</span>
+                <span>Problem Statement</span>
                 <svg
                   width="14"
                   height="14"

@@ -14,7 +14,7 @@ export default function Navbar({ isReady, navScrolled, activeSection }) {
     { id: 'countdown', label: 'Countdown', href: '#countdown', active: activeSection === 'countdown' },
     { id: 'about', label: 'About', href: '#about', active: activeSection === 'about' },
     { id: 'format', label: 'Format', href: '#format', active: activeSection === 'format' },
-    { id: 'themes', label: 'Themes', href: '#themes', active: activeSection === 'themes' },
+    { id: 'problem', label: 'Problem', href: '#problem', active: activeSection === 'problem' },
     { id: 'timeline', label: 'Timeline', href: '#timeline', active: activeSection === 'timeline' },
     { id: 'prizes', label: 'Prizes', href: '#prizes', active: activeSection === 'prizes' },
     { id: 'criteria', label: 'Criteria', href: '#criteria', active: activeSection === 'criteria' },
