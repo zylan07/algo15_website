@@ -12,7 +12,8 @@ export const CANONICAL_BASE_URL = 'https://algo15.kprcse.workers.dev';
 // Centralized Site Configuration
 export const SITE_CONFIG = {
   canonicalBaseUrl: CANONICAL_BASE_URL,
-  unstopUrl: '', // Paste live Unstop URL here to activate all Register buttons
+  unstopUrl:
+    'https://unstop.com/p/algo15-24-hour-sdg-challenge-software-edition-kpr-institute-of-engineering-and-technology-kpriet-coimbatore-1882198',
   countdownTargetISO: '2027-02-12T19:07:00+05:30',
   contactEmail: 'algo15@kpriet.ac.in',
   mailtoUrl: 'mailto:algo15@kpriet.ac.in',
